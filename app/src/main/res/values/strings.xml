@@ -264,4 +264,16 @@
     <string name="edit_routine_on_open_none">No apps chosen</string>
     <string name="edit_routine_on_open_choose">Choose apps</string>
     <string name="edit_routine_on_open_picker_title">Check in when I open…</string>
+
+    <!-- Main screen status line -->
+    <string name="main_status_no_usage">Not tracking yet: Usage Access is needed.</string>
+    <string name="main_status_paused">Check-ins are paused. Turn them back on in Settings.</string>
+    <string name="main_status_snoozed">Snoozed until %1$s.</string>
+    <string name="main_status_away">You\'re away from home, so check-ins are paused.</string>
+    <string name="main_status_no_routine">No routine right now, so no check-ins.</string>
+    <string name="main_status_active">%1$s %2$s until %3$s · check-in after %4$d min</string>
+    <plurals name="main_status_on_open_apps">
+        <item quantity="one">, or as soon as you open %d chosen app</item>
+        <item quantity="other">, or as soon as you open %d chosen apps</item>
+    </plurals>
 </resources>

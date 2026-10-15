@@ -21,6 +21,13 @@ import com.example.goodintentions.ui.stats.StatsActivity
 import com.example.goodintentions.utils.PermissionManager
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import android.text.format.DateFormat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.goodintentions.domain.TrackingStatus
+import kotlinx.coroutines.delay
+import java.util.Calendar
+import java.util.Date
 
 class MainActivity : AppCompatActivity() {
 
@@ -55,6 +62,7 @@ class MainActivity : AppCompatActivity() {
         setupNavButtons()
         setupDevTools()
         observeIntentions()
+        refreshStatusWhileVisible()
     }
 
     override fun onResume() {
@@ -102,6 +110,53 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             else -> binding.cardPermissionNeeded.visibility = View.GONE
+        }
+    }
+
+    // ─── Status line ──────────────────────────────────────────────────────────
+
+    /** Re-evaluates the status every 30 s while the screen is visible (routines change by the hour). */
+    private fun refreshStatusWhileVisible() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    updateTrackingStatus()
+                    delay(30_000L)
+                }
+            }
+        }
+    }
+
+    private suspend fun updateTrackingStatus() {
+        val status = TrackingStatus.of(
+            hasUsageAccess = permissionManager.hasUsageStatsPermission(),
+            paused         = configRepository.areCheckInsPaused(),
+            nowMs          = System.currentTimeMillis(),
+            snoozedUntilMs = configRepository.getSnoozedUntilMs(),
+            homeSet        = configRepository.getHomeLocation() != null,
+            atHome         = configRepository.isAtHome(),
+            enforced       = configRepository.getActiveResolvedRoutine()
+        )
+        binding.tvTrackingStatus.text = when (status) {
+            TrackingStatus.NoUsageAccess -> getString(R.string.main_status_no_usage)
+            TrackingStatus.Paused        -> getString(R.string.main_status_paused)
+            TrackingStatus.AwayFromHome  -> getString(R.string.main_status_away)
+            TrackingStatus.NoRoutineNow  -> getString(R.string.main_status_no_routine)
+            is TrackingStatus.Snoozed    -> getString(
+                R.string.main_status_snoozed,
+                DateFormat.getTimeFormat(this).format(Date(status.untilMs))
+            )
+            is TrackingStatus.Active -> {
+                val until = DateFormat.getTimeFormat(this).format(
+                    Calendar.getInstance().apply {
+                        set(Calendar.HOUR_OF_DAY, status.endHour); set(Calendar.MINUTE, 0)
+                    }.time
+                )
+                getString(R.string.main_status_active, status.emoji, status.name, until, status.thresholdMinutes) +
+                    if (status.onOpenAppCount > 0) {
+                        resources.getQuantityString(R.plurals.main_status_on_open_apps, status.onOpenAppCount, status.onOpenAppCount)
+                    } else ""
+            }
         }
     }
 

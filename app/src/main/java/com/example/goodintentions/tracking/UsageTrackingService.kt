@@ -246,7 +246,7 @@ class UsageTrackingService : Service() {
 
         // Home detection: when a home is set, check-ins only run while the user is there.
         val away = configRepository.getHomeLocation() != null && !configRepository.isAtHome()
-        if (away != lastTickWasAway) {
+        if (away != lastTickWasAway && configRepository.getHomeLocation() != null) {
             lastTickWasAway = away
             com.example.goodintentions.context.HomeEventLog.add(
                 this, if (away) "Service: away, skipping check-ins" else "Service: home, check-ins active"

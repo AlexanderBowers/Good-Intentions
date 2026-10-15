@@ -36,6 +36,7 @@ class SettingsActivity : AppCompatActivity() {
     private val homeLocationManager by lazy { HomeLocationManager(this) }
     private val permissionManager by lazy { PermissionManager(this) }
     private var backgroundRequestStartedAt = 0L
+    private var lastKnownBackgroundPermission: Boolean? = null
 
     private val foregroundLocationLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -84,9 +85,15 @@ class SettingsActivity : AppCompatActivity() {
         val usage = permissionManager.hasUsageStatsPermission()
         binding.btnGrantUsageAccess.setText(if (usage) R.string.settings_usage_granted else R.string.settings_grant)
         binding.btnGrantUsageAccess.isEnabled = !usage
-        // The user may have changed location access in system settings.
         lifecycleScope.launch {
-            if (configRepository.getHomeLocation() != null) homeLocationManager.registerGeofence()
+            // Only re-register when coming back from system settings could have changed
+            // something (background access just granted); otherwise just refresh the status.
+            val background = homeLocationManager.hasBackgroundPermission()
+            if (background && lastKnownBackgroundPermission == false &&
+                configRepository.getHomeLocation() != null) {
+                homeLocationManager.registerGeofence()
+            }
+            lastKnownBackgroundPermission = background
             refreshHomeStatus()
         }
     }
