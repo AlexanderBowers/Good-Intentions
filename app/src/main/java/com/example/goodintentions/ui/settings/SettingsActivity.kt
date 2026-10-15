@@ -89,6 +89,9 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val overlay = permissionManager.hasOverlayPermission()
+        binding.btnOverlayPermission.setText(if (overlay) R.string.settings_overlay_granted else R.string.settings_overlay)
+        binding.btnOverlayPermission.isEnabled = !overlay
         // The user may have changed location access in system settings.
         lifecycleScope.launch {
             if (configRepository.getHomeLocation() != null) homeLocationManager.registerGeofence()
@@ -118,6 +121,10 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.btnManageExclusions.setOnClickListener {
             startActivity(Intent(this, ExcludedAppsActivity::class.java))
+        }
+
+        binding.btnOverlayPermission.setOnClickListener {
+            permissionManager.requestOverlayPermission(this)
         }
 
         binding.btnGrantUsageAccess.setOnClickListener {

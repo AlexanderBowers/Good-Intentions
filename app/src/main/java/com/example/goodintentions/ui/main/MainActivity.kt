@@ -10,6 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.BuildConfig
+import com.example.goodintentions.R
 import com.example.goodintentions.databinding.ActivityMainBinding
 import com.example.goodintentions.tracking.UsageTrackingService
 import com.example.goodintentions.ui.intentions.IntentionListActivity
@@ -64,19 +65,43 @@ class MainActivity : AppCompatActivity() {
 
     // ─── Permission banner ────────────────────────────────────────────────────
 
+    /**
+     * Shows what is stopping check-ins, most important first:
+     *   1. Usage Access: without it nothing is tracked.
+     *   2. Display over other apps: without it Android blocks the check-in screen.
+     */
     private fun updatePermissionBanner() {
-        val granted = permissionManager.hasUsageStatsPermission()
-        Log.d(TAG, "Usage stats permission granted: $granted")
-        binding.cardPermissionNeeded.visibility = if (granted) View.GONE else View.VISIBLE
-        binding.btnGrantPermission.setOnClickListener {
-            // In debug: simulate granting permission without touching system settings
-            if (BuildConfig.DEBUG) {
-                PermissionManager.devUsageGranted = true
-                updatePermissionBanner()
-                maybeStartTrackingService()
-            } else {
-                permissionManager.requestUsageStatsPermission(this)
+        val usageGranted   = permissionManager.hasUsageStatsPermission()
+        val overlayGranted = permissionManager.hasOverlayPermission()
+        Log.d(TAG, "Permissions: usage=$usageGranted overlay=$overlayGranted")
+
+        when {
+            !usageGranted -> {
+                binding.cardPermissionNeeded.visibility = View.VISIBLE
+                binding.tvPermissionTitle.setText(R.string.permission_usage_title)
+                binding.tvPermissionBody.setText(R.string.permission_usage_body)
+                binding.btnGrantPermission.setText(R.string.permission_usage_button)
+                binding.btnGrantPermission.setOnClickListener {
+                    if (BuildConfig.DEBUG && PermissionManager.isEmulator) {
+                        // Emulator: simulate the grant (it pre-grants usage access anyway)
+                        PermissionManager.devUsageGranted = true
+                        updatePermissionBanner()
+                        maybeStartTrackingService()
+                    } else {
+                        permissionManager.requestUsageStatsPermission(this)
+                    }
+                }
             }
+            !overlayGranted -> {
+                binding.cardPermissionNeeded.visibility = View.VISIBLE
+                binding.tvPermissionTitle.setText(R.string.permission_overlay_title)
+                binding.tvPermissionBody.setText(R.string.permission_overlay_body)
+                binding.btnGrantPermission.setText(R.string.permission_overlay_button)
+                binding.btnGrantPermission.setOnClickListener {
+                    permissionManager.requestOverlayPermission(this)
+                }
+            }
+            else -> binding.cardPermissionNeeded.visibility = View.GONE
         }
     }
 

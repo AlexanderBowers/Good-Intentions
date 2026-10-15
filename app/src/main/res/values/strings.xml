@@ -246,4 +246,14 @@
     <string name="home_background_rationale_continue">Continue</string>
     <string name="onboarding_btn_set_home">Set home to my current location</string>
     <string name="onboarding_home_saved">Home saved ✓</string>
+
+    <!-- Main-screen permission banner -->
+    <string name="permission_usage_title">⚠️ Tracking is off</string>
+    <string name="permission_usage_body">Usage Access is needed for the app to work. Without it, no check-ins can happen.</string>
+    <string name="permission_usage_button">Open Settings to fix this →</string>
+    <string name="permission_overlay_title">One more step</string>
+    <string name="permission_overlay_body">Allow Good Intentions to appear over other apps. Without it, Android blocks check-ins from showing up.</string>
+    <string name="permission_overlay_button">Allow check-ins to appear →</string>
+    <string name="settings_overlay">Let check-ins appear over other apps</string>
+    <string name="settings_overlay_granted">Check-ins can appear over other apps ✓</string>
 </resources>

@@ -117,6 +117,14 @@
                 android:text="@string/settings_grant" />
 
             <Button
+                android:id="@+id/btnOverlayPermission"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:text="@string/settings_overlay" />
+
+            <Button
                 android:id="@+id/btnUpgradePro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

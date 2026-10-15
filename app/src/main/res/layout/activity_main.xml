@@ -37,20 +37,22 @@
                 android:padding="18dp">
 
                 <TextView
+                    android:id="@+id/tvPermissionTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="⚠️ Tracking is off"
+                    android:text="@string/permission_usage_title"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorOnErrorContainer"
+                    android:textColor="@color/on_error_container"
                     android:textStyle="bold"
                     android:layout_marginBottom="6dp" />
 
                 <TextView
+                    android:id="@+id/tvPermissionBody"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Usage Access permission is needed for the app to work. Without it, no alerts will fire."
+                    android:text="@string/permission_usage_body"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnErrorContainer"
+                    android:textColor="@color/on_error_container"
                     android:lineSpacingMultiplier="1.4"
                     android:layout_marginBottom="14dp" />
 
@@ -58,7 +60,7 @@
                     android:id="@+id/btnGrantPermission"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Open Settings to fix this →"
+                    android:text="@string/permission_usage_button"
                     app:cornerRadius="999dp" />
 
             </LinearLayout>
