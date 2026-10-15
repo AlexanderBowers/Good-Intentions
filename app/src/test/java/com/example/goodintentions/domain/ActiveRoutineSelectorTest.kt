@@ -1,0 +1,88 @@
+package com.example.goodintentions.domain
+
+import com.example.goodintentions.config.ExcludedAppOverrides
+import com.example.goodintentions.config.Routine
+import com.example.goodintentions.config.RoutinePresets
+import com.example.goodintentions.config.RoutineSchedule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Scheduling rules: which routine the tracking service enforces at a given day/hour. */
+class ActiveRoutineSelectorTest {
+
+    private val SUN = 1; private val MON = 2; private val THU = 5; private val SAT = 7
+    private val everyDay = setOf(1, 2, 3, 4, 5, 6, 7)
+    private val youtube = "com.google.android.youtube"
+
+    /** Overnight routine like the personal "Critical Count" one: 11 PM – 2 AM. */
+    private val lateNight = Routine(
+        id = 200L, name = "Late night", startHour = 23, endHour = 2, alertThresholdMinutes = 2,
+        schedule = RoutineSchedule.DaysOfWeek(everyDay),
+        onOpenPromptOverrides = ExcludedAppOverrides.adding(youtube)
+    )
+
+    @Test
+    fun `overnight routine is active after midnight`() {
+        val r = ActiveRoutineSelector.enforced(listOf(lateNight), THU, 0)
+        assertEquals(200L, r?.id)
+        assertEquals(setOf(youtube), r?.onOpenPromptPackages)
+    }
+
+    @Test
+    fun `overnight routine is active at 11 PM and inactive at 2 AM`() {
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(lateNight), THU, 23))
+        assertNull(ActiveRoutineSelector.enforced(listOf(lateNight), THU, 2))
+        assertNull(ActiveRoutineSelector.enforced(listOf(lateNight), THU, 22))
+    }
+
+    @Test
+    fun `weekday routine does not run on Saturday`() {
+        assertNull(ActiveRoutineSelector.enforced(listOf(RoutinePresets.WEEKDAY), SAT, 12))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(RoutinePresets.WEEKDAY), MON, 12))
+    }
+
+    @Test
+    fun `routine outside its hours does not run`() {
+        // Weekday preset is 8–22
+        assertNull(ActiveRoutineSelector.enforced(listOf(RoutinePresets.WEEKDAY), MON, 7))
+        assertNull(ActiveRoutineSelector.enforced(listOf(RoutinePresets.WEEKDAY), MON, 22))
+    }
+
+    @Test
+    fun `manual routine runs only when switched on`() {
+        val gym = RoutinePresets.GYM // 5–9, manual
+        assertNull(ActiveRoutineSelector.enforced(listOf(gym), MON, 6))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(gym.copy(isManuallyActive = true)), MON, 6))
+    }
+
+    @Test
+    fun `overlapping routines use the strictest threshold and combine exclusions`() {
+        val everyDayRoutine = RoutinePresets.EVERYDAY.copy(   // 8–22, 5 min
+            excludedAppOverrides = ExcludedAppOverrides.adding("com.spotify.music")
+        )
+        val work = RoutinePresets.WORK.copy(                  // Mon–Fri from 9, 9–17, 3 min
+            excludedAppOverrides = ExcludedAppOverrides.adding("com.slack")
+        )
+        val r = ActiveRoutineSelector.enforced(listOf(everyDayRoutine, work), MON, 10, setOf("com.global"))!!
+        assertEquals(3, r.alertThresholdMinutes)
+        assertEquals(setOf("com.spotify.music", "com.slack", "com.global"), r.excludedApps)
+    }
+
+    @Test
+    fun `child routine inherits hours and schedule from its parent`() {
+        val parent = RoutinePresets.WEEKDAY                    // Mon–Fri 8–22, 5 min
+        val child  = Routine(id = 300L, name = "Deep work", parentId = parent.id, alertThresholdMinutes = 1)
+        val r = ActiveRoutineSelector.enforced(listOf(parent, child), MON, 10)!!
+        assertEquals(300L, r.id)
+        assertEquals(1, r.alertThresholdMinutes)
+        assertTrue(ActiveRoutineSelector.activeRoutines(listOf(parent, child), SUN, 10).isEmpty())
+    }
+
+    @Test
+    fun `no routines means nothing is enforced`() {
+        assertNull(ActiveRoutineSelector.enforced(emptyList(), MON, 12))
+    }
+}

@@ -13,9 +13,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.IOException
 import com.example.goodintentions.domain.ResolvedRoutine
-import com.example.goodintentions.domain.RoutineError
-import com.example.goodintentions.domain.RoutineMerger
-import com.example.goodintentions.domain.RoutineResolver
+import com.example.goodintentions.domain.ActiveRoutineSelector
 import java.util.Calendar
 import com.example.goodintentions.context.HomeLocation
 import com.example.goodintentions.data.LegacyStorageMigration
@@ -142,21 +140,11 @@ class ConfigRepository(private val context: Context) {
     /** Alias so callers using either name compile. */
     val routinesFlow get() = routineListFlow
 
-    /**
-     * Every routine that applies right now: scheduled for today (or manually switched on)
-     * and inside its active hours, fully resolved through its inheritance chain.
-     * Broken routines (missing parent, incomplete root) are skipped.
-     */
+    /** Every routine that applies right now. See [ActiveRoutineSelector]. */
     suspend fun getActiveResolvedRoutines(
         dayOfWeek: Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK),
         hour: Int      = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    ): List<ResolvedRoutine> {
-        val all    = routineListFlow.first()
-        val errors = mutableListOf<RoutineError>()
-        return RoutineResolver.resolveCurrentlyActive(all, dayOfWeek, hour)
-            .mapNotNull { RoutineResolver.resolve(it, all, errors) }
-            .filter { RoutineMerger.HourRange(it.startHour, it.endHour).contains(hour) }
-    }
+    ): List<ResolvedRoutine> = ActiveRoutineSelector.activeRoutines(routineListFlow.first(), dayOfWeek, hour)
 
     /** The stored routine behind [getActiveResolvedRoutine], or null if none is active. */
     suspend fun getActiveRoutine(): Routine? {
@@ -170,11 +158,12 @@ class ConfigRepository(private val context: Context) {
      * global excluded-apps list from Settings. Null when nothing is active.
      */
     suspend fun getActiveResolvedRoutine(): ResolvedRoutine? {
-        val active    = getActiveResolvedRoutines()
-        val strictest = active.minByOrNull { it.alertThresholdMinutes } ?: return null
-        return strictest.copy(
-            excludedApps         = active.flatMap { it.excludedApps }.toSet() + getExcludedApps(),
-            onOpenPromptPackages = active.flatMap { it.onOpenPromptPackages }.toSet()
+        val now = Calendar.getInstance()
+        return ActiveRoutineSelector.enforced(
+            all                = routineListFlow.first(),
+            dayOfWeek          = now.get(Calendar.DAY_OF_WEEK),
+            hour               = now.get(Calendar.HOUR_OF_DAY),
+            globalExcludedApps = getExcludedApps()
         )
     }
 

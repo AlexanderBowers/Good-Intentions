@@ -1,0 +1,84 @@
+package com.example.goodintentions.ui.alert
+
+import android.content.Intent
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.Visibility
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.goodintentions.R
+import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.containsString
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * On-device UI tests for the check-in screen: what the user sees for each kind of
+ * check-in. Launches AlertActivity directly with the extras UsageTrackingService sends.
+ *
+ * Run without uninstalling the app (connectedAndroidTest would uninstall it):
+ *   gradlew assembleDebug assembleDebugAndroidTest, adb install -r both APKs, then
+ *   adb shell am instrument -w com.example.goodintentions.debug.test/androidx.test.runner.AndroidJUnitRunner
+ */
+@RunWith(AndroidJUnit4::class)
+class AlertActivityTest {
+
+    private fun launch(configure: Intent.() -> Unit): ActivityScenario<AlertActivity> =
+        ActivityScenario.launch(
+            Intent(ApplicationProvider.getApplicationContext(), AlertActivity::class.java).apply(configure)
+        )
+
+    @Test
+    fun onOpenCheckInShowsAppNameRoutineAndIntention() {
+        launch {
+            putExtra(AlertActivity.EXTRA_TRIGGER_TYPE, AlertActivity.TRIGGER_TYPE_ON_OPEN)
+            putExtra(AlertActivity.EXTRA_APP_PACKAGE, "com.android.settings")
+            putExtra(AlertActivity.EXTRA_INTENTION_TEXT, "Write the tests")
+            putExtra(AlertActivity.EXTRA_ROUTINE_LABEL, "🎮 Critical Count")
+        }.use {
+            onView(withId(R.id.tvRoutineLabel)).check(matches(allOf(isDisplayed(), withText("🎮 Critical Count"))))
+            onView(withId(R.id.tvTitle)).check(matches(withText(R.string.alert_greeting_on_open)))
+            // App label, not the package name
+            onView(withId(R.id.tvMessage)).check(matches(withText(containsString("Settings"))))
+            onView(withId(R.id.tvMessage)).check(matches(withText(org.hamcrest.Matchers.not(containsString("com.android")))))
+            onView(withId(R.id.tvIntentionText)).check(matches(withText("Write the tests")))
+        }
+    }
+
+    @Test
+    fun thresholdCheckInShowsMinutes() {
+        launch {
+            putExtra(AlertActivity.EXTRA_TRIGGER_TYPE, AlertActivity.TRIGGER_TYPE_THRESHOLD)
+            putExtra(AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+            putExtra(AlertActivity.EXTRA_APP_PACKAGE, "com.android.settings")
+        }.use {
+            onView(withId(R.id.tvTitle)).check(matches(withText(R.string.alert_greeting_first)))
+            onView(withId(R.id.tvMessage)).check(matches(withText(containsString("5 minutes"))))
+        }
+    }
+
+    @Test
+    fun repeatLevelUsesGentleEscalation() {
+        launch {
+            putExtra(AlertActivity.EXTRA_DURATION_MS, 2 * 60_000L)
+            putExtra(AlertActivity.EXTRA_ALERT_LEVEL, "REPEAT")
+        }.use {
+            onView(withId(R.id.tvTitle)).check(matches(withText(R.string.alert_greeting_repeat)))
+        }
+    }
+
+    @Test
+    fun noRoutineOrIntentionHidesThoseViews() {
+        launch {
+            putExtra(AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+        }.use {
+            onView(withId(R.id.tvRoutineLabel)).check(matches(withEffectiveVisibility(Visibility.GONE)))
+            onView(withId(R.id.cardIntention)).check(matches(withEffectiveVisibility(Visibility.GONE)))
+        }
+    }
+}
