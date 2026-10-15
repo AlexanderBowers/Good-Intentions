@@ -22,6 +22,7 @@ import com.example.goodintentions.utils.PermissionManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.example.goodintentions.utils.applySystemBarPadding
 
@@ -153,8 +154,14 @@ class OnboardingActivity : AppCompatActivity() {
         lifecycleScope.launch {
             configRepository.setOnboardingComplete()
             selectedRoutineId?.let { id ->
-                RoutinePresets.all.firstOrNull { it.id == id }
-                    ?.let { configRepository.saveRoutine(it) }
+                RoutinePresets.all.firstOrNull { it.id == id }?.let { preset ->
+                    // The chosen preset replaces the implicit "Default" routine; keeping both
+                    // would leave Default (every day, 8–22) firing alongside the user's choice.
+                    val defaultId = ConfigRepository.buildDefaultRoutine().id
+                    val existing  = configRepository.routineListFlow.first()
+                        .filterNot { it.id == defaultId || it.id == preset.id }
+                    configRepository.updateRoutineList(existing + preset)
+                }
             }
             goToMain()
         }

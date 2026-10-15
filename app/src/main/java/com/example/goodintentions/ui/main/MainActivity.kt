@@ -46,7 +46,7 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.root.setPadding(0, 0, 0, bars.bottom)
+            binding.root.setPadding(0, bars.top, 0, bars.bottom)
             insets
         }
 

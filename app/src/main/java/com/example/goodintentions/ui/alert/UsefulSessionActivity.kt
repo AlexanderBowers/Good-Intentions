@@ -25,7 +25,7 @@ class UsefulSessionActivity : AppCompatActivity() {
         val scrollView = findViewById<ScrollView>(R.id.scrollViewUseful)
         ViewCompat.setOnApplyWindowInsetsListener(scrollView) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            scrollView.setPadding(0, 0, 0, bars.bottom)
+            scrollView.setPadding(0, bars.top, 0, bars.bottom)
             insets
         }
 

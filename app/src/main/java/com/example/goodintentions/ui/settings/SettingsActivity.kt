@@ -287,6 +287,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.root.setPadding(0, bars.top, 0, 0)
             binding.scrollViewSettings.setPadding(0, 0, 0, bars.bottom)
             insets
         }

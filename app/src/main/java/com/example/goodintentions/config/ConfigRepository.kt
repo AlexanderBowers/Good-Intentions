@@ -13,6 +13,10 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.IOException
 import com.example.goodintentions.domain.ResolvedRoutine
+import com.example.goodintentions.domain.RoutineError
+import com.example.goodintentions.domain.RoutineMerger
+import com.example.goodintentions.domain.RoutineResolver
+import java.util.Calendar
 import com.example.goodintentions.context.HomeLocation
 
 // ─── DataStore singleton ──────────────────────────────────────────────────────
@@ -137,26 +141,39 @@ class ConfigRepository(private val context: Context) {
     /** Alias so callers using either name compile. */
     val routinesFlow get() = routineListFlow
 
-    suspend fun getActiveRoutine(): Routine? {
-        val routines = routineListFlow.first()
-        return routines.firstOrNull { it.isManuallyActive } ?: routines.firstOrNull()
+    /**
+     * Every routine that applies right now: scheduled for today (or manually switched on)
+     * and inside its active hours, fully resolved through its inheritance chain.
+     * Broken routines (missing parent, incomplete root) are skipped.
+     */
+    suspend fun getActiveResolvedRoutines(
+        dayOfWeek: Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK),
+        hour: Int      = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    ): List<ResolvedRoutine> {
+        val all    = routineListFlow.first()
+        val errors = mutableListOf<RoutineError>()
+        return RoutineResolver.resolveCurrentlyActive(all, dayOfWeek, hour)
+            .mapNotNull { RoutineResolver.resolve(it, all, errors) }
+            .filter { RoutineMerger.HourRange(it.startHour, it.endHour).contains(hour) }
     }
 
+    /** The stored routine behind [getActiveResolvedRoutine], or null if none is active. */
+    suspend fun getActiveRoutine(): Routine? {
+        val activeId = getActiveResolvedRoutine()?.id ?: return null
+        return routineListFlow.first().firstOrNull { it.id == activeId }
+    }
+
+    /**
+     * What the tracking service enforces right now. When routines overlap, the strictest
+     * (lowest) threshold wins, and excluded apps / on-open prompts are combined, plus the
+     * global excluded-apps list from Settings. Null when nothing is active.
+     */
     suspend fun getActiveResolvedRoutine(): ResolvedRoutine? {
-        val active = getActiveRoutine() ?: buildDefaultRoutine()
-        return ResolvedRoutine(
-            id                    = active.id,
-            name                  = active.name,
-            startHour             = active.startHour ?: 8,
-            endHour               = active.endHour ?: 22,
-            alertThresholdMinutes = active.alertThresholdMinutes ?: 5,
-            excludedApps          = getExcludedApps(),
-            onOpenPromptPackages  = emptySet(),
-            emoji                 = active.emoji,
-            schedule              = active.schedule ?: RoutineSchedule.DaysOfWeek(setOf(1, 2, 3, 4, 5, 6, 7)),
-            isManuallyActive      = active.isManuallyActive,
-            inheritanceChain      = listOf(active.name),
-            locationName          = active.locationName
+        val active    = getActiveResolvedRoutines()
+        val strictest = active.minByOrNull { it.alertThresholdMinutes } ?: return null
+        return strictest.copy(
+            excludedApps         = active.flatMap { it.excludedApps }.toSet() + getExcludedApps(),
+            onOpenPromptPackages = active.flatMap { it.onOpenPromptPackages }.toSet()
         )
     }
 

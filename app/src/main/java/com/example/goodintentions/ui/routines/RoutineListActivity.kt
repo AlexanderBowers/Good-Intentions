@@ -43,6 +43,7 @@ class RoutineListActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.root.setPadding(0, bars.top, 0, 0)
             binding.recyclerView.setPadding(0, 0, 0, bars.bottom + 200)
             insets
         }

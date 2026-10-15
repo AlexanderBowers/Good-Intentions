@@ -175,7 +175,13 @@ class UsageTrackingService : Service() {
             return
         }
 
-        val routine = configRepository.getActiveResolvedRoutine() ?: return
+        // No routine active right now (off-day, outside hours, manual routine switched off)
+        val routine = configRepository.getActiveResolvedRoutine()
+        if (routine == null) {
+            resetTracking()
+            heuristicsEngine.resetBuffer()
+            return
+        }
 
         if (!isWithinActiveHours(routine.startHour, routine.endHour)) {
             resetTracking()

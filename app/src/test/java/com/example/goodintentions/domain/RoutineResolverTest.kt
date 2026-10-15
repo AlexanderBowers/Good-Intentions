@@ -146,4 +146,39 @@ class RoutineResolverTest {
         assertNotNull(merged)
         assertTrue(merged!!.activeRoutineNames.containsAll(listOf("Work", "Evening")))
     }
+
+    // ─── resolveCurrentlyActive ────────────────────────────────────────────────
+
+    private val MONDAY   = 2
+    private val SATURDAY = 7
+
+    @Test
+    fun `child that inherits schedule is active when parent schedule matches`() {
+        val weekday = rootRoutine(id = 1L, name = "Weekday", schedule = RoutineSchedule.DaysOfWeek(setOf(2, 3, 4, 5, 6)))
+        val child   = childRoutine(id = 2L, name = "Deep work", parentId = 1L, alertThresholdMinutes = 2)
+        val active  = RoutineResolver.resolveCurrentlyActive(listOf(weekday, child), MONDAY, 10)
+        assertTrue(active.any { it.id == 2L })
+    }
+
+    @Test
+    fun `child that inherits schedule is inactive on parent off-day`() {
+        val weekday = rootRoutine(id = 1L, name = "Weekday", schedule = RoutineSchedule.DaysOfWeek(setOf(2, 3, 4, 5, 6)))
+        val child   = childRoutine(id = 2L, name = "Deep work", parentId = 1L)
+        val active  = RoutineResolver.resolveCurrentlyActive(listOf(weekday, child), SATURDAY, 10)
+        assertTrue(active.isEmpty())
+    }
+
+    @Test
+    fun `manual routine is active only when switched on`() {
+        val off = rootRoutine(id = 1L, name = "Gym", schedule = RoutineSchedule.Manual)
+        val on  = off.copy(id = 2L, isManuallyActive = true)
+        val active = RoutineResolver.resolveCurrentlyActive(listOf(off, on), MONDAY, 10)
+        assertEquals(listOf(2L), active.map { it.id })
+    }
+
+    @Test
+    fun `child of missing parent is never active`() {
+        val orphan = childRoutine(id = 2L, name = "Orphan", parentId = 99L)
+        assertTrue(RoutineResolver.resolveCurrentlyActive(listOf(orphan), MONDAY, 10).isEmpty())
+    }
 }

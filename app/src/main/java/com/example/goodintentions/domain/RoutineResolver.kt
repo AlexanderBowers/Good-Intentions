@@ -39,7 +39,13 @@ object RoutineResolver {
         allRoutines: List<Routine>,
         currentDayOfWeek: Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK),
         currentHour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    ): List<Routine> = allRoutines.filter { isActiveNow(it, currentDayOfWeek, currentHour) }
+    ): List<Routine> = allRoutines.filter { routine ->
+        // A child with schedule == null inherits it, so look it up through the chain.
+        val schedule = routine.schedule
+            ?: resolve(routine, allRoutines)?.schedule
+            ?: return@filter false
+        isActiveNow(schedule, routine.isManuallyActive, currentDayOfWeek, currentHour)
+    }
 
     fun childrenOf(parentId: Long, allRoutines: List<Routine>): List<Routine> =
         allRoutines.filter { it.parentId == parentId }
@@ -150,9 +156,9 @@ object RoutineResolver {
         if (root.schedule == null)             add(RoutineField.SCHEDULE)
     }
 
-    private fun isActiveNow(routine: Routine, dow: Int, hour: Int): Boolean =
-        when (val s = routine.schedule ?: return false) {
-            is RoutineSchedule.Manual     -> routine.isManuallyActive
+    private fun isActiveNow(s: RoutineSchedule, isManuallyActive: Boolean, dow: Int, hour: Int): Boolean =
+        when (s) {
+            is RoutineSchedule.Manual     -> isManuallyActive
             is RoutineSchedule.DaysOfWeek -> dow in s.days
             is RoutineSchedule.TimedDays  -> dow in s.days && hour >= s.activateHour
         }
