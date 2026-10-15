@@ -32,16 +32,19 @@
     <string name="alert_greeting_on_open">Quick intention check</string>
     <string name="alert_message_on_open">You just opened &lt;b>%1$s&lt;/b>.\nWhat\'s your intention for this session?</string>
 
-    <string name="alert_grounding_label">What brought you here?</string>
+    <string name="alert_grounding_label">What brought you here? (optional)</string>
     <string name="alert_chip_browsing">Just browsing</string>
     <string name="alert_chip_lookup">Looking something up</string>
     <string name="alert_chip_fun">Something fun</string>
-    <string name="alert_chip_work">Work stuff</string>
+    <string name="alert_chip_work">Work</string>
+    <string name="alert_chip_music">Music / podcast</string>
+    <string name="alert_chip_messaging">Messaging someone</string>
+    <string name="alert_chip_navigation">Navigation</string>
     <string name="alert_chip_social">Catching up</string>
 
-    <string name="alert_btn_done">Alright, wrapping up 👍</string>
-    <string name="alert_btn_useful">Actually doing something useful ✨</string>
-    <string name="alert_btn_continue">Keep going for now</string>
+    <string name="alert_btn_done">I\'m done — take me home</string>
+    <string name="alert_btn_useful">Give me 15 more minutes</string>
+    <string name="alert_btn_continue">Keep going · check in again in %1$d min</string>
 
     <string name="grounding_emoji">🌱</string>
     <string name="grounding_title">Nice one.</string>
@@ -50,17 +53,6 @@
     <string name="grounding_top_intention">📋 Next up</string>
     <string name="grounding_cta">Let\'s go 🚀</string>
 
-    <string name="useful_title">Sounds useful</string>
-    <string name="useful_subtitle">No problem at all. What are you working on?\nI\'ll give you some space.</string>
-    <string name="useful_opt_navigation">🗺 Navigation</string>
-    <string name="useful_opt_music">🎵 Music / Podcast</string>
-    <string name="useful_opt_work">📝 Work task</string>
-    <string name="useful_opt_reading">📰 Reading</string>
-    <string name="useful_opt_messaging">💬 Messaging someone</string>
-    <string name="useful_opt_photos">📸 Taking photos</string>
-    <string name="useful_btn_space">Give me %1$d minutes ⏱</string>
-    <string name="useful_btn_default">Give me some space ⏱</string>
-    <string name="useful_btn_nevermind">Never mind, I\'m done</string>
 
     <string name="adaptive_title">Want to adjust your timing? 🤔</string>
     <string name="adaptive_message">You\'ve been continuing past your check-ins a lot lately — and that\'s totally okay. Want to try checking in every %1$d minutes instead of %2$d? We can always change it back.</string>

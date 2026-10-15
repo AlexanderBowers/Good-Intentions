@@ -31,16 +31,16 @@
     <string name="alert_emoji_many">😄</string>
     <string name="alert_message_many">Llevas un buen rato aquí. ¿Quieres intentar dejarlo por esta vez?\nSiempre puedes volver.</string>
 
-    <string name="alert_grounding_label">¿Qué te trajo aquí?</string>
+    <string name="alert_grounding_label">¿Qué te trajo aquí? (opcional)</string>
     <string name="alert_chip_browsing">Solo navegando</string>
     <string name="alert_chip_lookup">Buscando algo</string>
     <string name="alert_chip_fun">Algo divertido</string>
     <string name="alert_chip_work">Trabajo</string>
     <string name="alert_chip_social">Poniéndome al día</string>
 
-    <string name="alert_btn_done">Bueno, terminando 👍</string>
-    <string name="alert_btn_useful">En realidad estoy haciendo algo útil ✨</string>
-    <string name="alert_btn_continue">Seguir por ahora</string>
+    <string name="alert_btn_done">Ya terminé — llévame al inicio</string>
+    <string name="alert_btn_useful">Dame 15 minutos más</string>
+    <string name="alert_btn_continue">Seguir · avísame otra vez en %1$d min</string>
 
     <string name="grounding_emoji">🌱</string>
     <string name="grounding_title">Bien hecho.</string>
@@ -50,17 +50,6 @@
     <string name="grounding_cta">¡Vamos! 🚀</string>
 
     <!-- Flujo "Estoy haciendo algo útil" -->
-    <string name="useful_title">Suena útil 🙌</string>
-    <string name="useful_subtitle">Sin problema. ¿En qué estás trabajando?\nTe doy espacio.</string>
-    <string name="useful_opt_navigation">🗺 Navegación</string>
-    <string name="useful_opt_music">🎵 Música / Podcast</string>
-    <string name="useful_opt_work">📝 Tarea de trabajo</string>
-    <string name="useful_opt_reading">📰 Leyendo</string>
-    <string name="useful_opt_messaging">💬 Escribiendo a alguien</string>
-    <string name="useful_opt_photos">📸 Tomando fotos</string>
-    <string name="useful_btn_space">Dame %1$d minutos ⏱</string>
-    <string name="useful_btn_default">Dame un poco de espacio ⏱</string>
-    <string name="useful_btn_nevermind">No importa, ya terminé</string>
 
     <!-- Sugerencia adaptativa -->
     <string name="adaptive_title">¿Quieres ajustar tu tiempo? 🤔</string>

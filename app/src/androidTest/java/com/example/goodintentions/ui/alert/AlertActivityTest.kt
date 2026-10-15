@@ -81,4 +81,17 @@ class AlertActivityTest {
             onView(withId(R.id.cardIntention)).check(matches(withEffectiveVisibility(Visibility.GONE)))
         }
     }
+
+    @Test
+    fun buttonsSayWhatHappens() {
+        launch {
+            putExtra(AlertActivity.EXTRA_DURATION_MS, 2 * 60_000L)
+            putExtra(AlertActivity.EXTRA_THRESHOLD_MINUTES, 2)
+        }.use {
+            onView(withId(R.id.btnDone)).check(matches(withText(R.string.alert_btn_done)))
+            onView(withId(R.id.btnUseful)).check(matches(withText(R.string.alert_btn_useful)))
+            // The keep-going button names the routine's real timer
+            onView(withId(R.id.btnContinue)).check(matches(withText(containsString("2 min"))))
+        }
+    }
 }

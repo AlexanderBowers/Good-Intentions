@@ -36,10 +36,11 @@ import kotlinx.coroutines.launch
  *   REPEAT -- "Hey again! \uD83D\uDE0A"
  *   MANY   -- "We keep meeting like this \uD83D\uDE04"
  *
- * Flow:
- *   -> "Wrapping up"        -> grounding moment -> close
- *   -> "Doing something useful" -> UsefulSessionActivity + snooze
- *   -> "Keep going"         -> log + close
+ * Three outcomes, each labeled with exactly what happens:
+ *   -> "I'm done — take me home"     -> grounding moment -> home screen   (MOVED)
+ *   -> "Give me 15 more minutes"     -> quiet for 15 min, back to the app (USEFUL)
+ *   -> "Keep going · check in again in N min" -> back to the app, normal timer (IGNORED)
+ * Plus one optional "What brought you here?" question, saved with the answer.
  *
  * Back button disabled -- user must make an active choice.
  * The moment of choosing is the intervention.
@@ -54,6 +55,11 @@ class AlertActivity : AppCompatActivity() {
         const val EXTRA_TRIGGER_TYPE   = "trigger_type"
         const val EXTRA_ROUTINE_ID     = "routine_id"
         const val EXTRA_ROUTINE_LABEL  = "routine_label"
+        /** The routine's timer, shown on "Keep going · check in again in N min". */
+        const val EXTRA_THRESHOLD_MINUTES = "threshold_minutes"
+
+        /** Quiet period for "Give me 15 more minutes". */
+        const val MORE_TIME_MINUTES = 15
 
         /** Alert fired by the time-based continuous-usage threshold. */
         const val TRIGGER_TYPE_THRESHOLD = "threshold"
@@ -216,6 +222,9 @@ class AlertActivity : AppCompatActivity() {
             getString(R.string.alert_chip_lookup),
             getString(R.string.alert_chip_fun),
             getString(R.string.alert_chip_work),
+            getString(R.string.alert_chip_music),
+            getString(R.string.alert_chip_messaging),
+            getString(R.string.alert_chip_navigation),
             getString(R.string.alert_chip_social),
         )
 
@@ -249,6 +258,8 @@ class AlertActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
+        val minutes = intent.getIntExtra(EXTRA_THRESHOLD_MINUTES, 5).coerceAtLeast(1)
+        binding.btnContinue.text = getString(R.string.alert_btn_continue, minutes)
         binding.btnDone.setOnClickListener     { handleDone() }
         binding.btnUseful.setOnClickListener   { handleUseful() }
         binding.btnContinue.setOnClickListener { handleContinue() }
@@ -260,18 +271,13 @@ class AlertActivity : AppCompatActivity() {
         showGroundingMoment()
     }
 
+    /** "Give me 15 more minutes": quiet for [MORE_TIME_MINUTES], straight back to the app. */
     private fun handleUseful() {
         startService(UsageTrackingService.alertResponseIntent(this, "USEFUL"))
-        sendSnoozeToService(15)
+        sendSnoozeToService(MORE_TIME_MINUTES)
         lifecycleScope.launch {
             // Save before leaving: finishing first would cancel this coroutine
-            offerTimingSuggestionThen(logAction("USEFUL")) {
-                startActivity(
-                    Intent(this@AlertActivity, UsefulSessionActivity::class.java)
-                        .putExtra(UsefulSessionActivity.EXTRA_ROUTINE_ID, routineId ?: -1L)
-                )
-                finish()
-            }
+            offerTimingSuggestionThen(logAction("USEFUL")) { finish() }
         }
     }
 

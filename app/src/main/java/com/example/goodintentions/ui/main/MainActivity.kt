@@ -217,6 +217,8 @@ class MainActivity : AppCompatActivity() {
                         .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_INTENTION_TEXT,
                             configRepository.getTopIntention()?.text)
                         .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
+                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_THRESHOLD_MINUTES,
+                            routine?.alertThresholdMinutes ?: 5)
                         .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_LABEL,
                             routine?.let { "${it.emoji} ${it.name}" })
                 )

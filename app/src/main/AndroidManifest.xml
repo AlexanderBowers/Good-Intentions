@@ -73,10 +73,6 @@
             android:showOnLockScreen="true"
             android:theme="@style/Theme.GoodIntentions.Transparent" />
 
-        <activity
-            android:name=".ui.alert.UsefulSessionActivity"
-            android:excludeFromRecents="true" />
-
         <!-- Must match FOREGROUND_SERVICE_TYPE_SPECIAL_USE in UsageTrackingService.startForegroundCompat() -->
         <service
             android:name=".tracking.UsageTrackingService"

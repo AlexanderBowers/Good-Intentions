@@ -374,6 +374,7 @@ class UsageTrackingService : Service() {
             )
             putExtra(AlertActivity.EXTRA_ROUTINE_ID, routine.id)
             putExtra(AlertActivity.EXTRA_ROUTINE_LABEL, "${routine.emoji} ${routine.name}")
+            putExtra(AlertActivity.EXTRA_THRESHOLD_MINUTES, routine.alertThresholdMinutes)
         }
         startActivity(alertIntent)
     }
