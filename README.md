@@ -31,9 +31,10 @@ No ads. Ever. Free tier is genuinely useful. Optional $0.99 Pro upgrade for rout
 app/src/main/java/com/example/goodintentions/
 ├── billing/          Google Play In-App Purchases
 ├── config/           DataStore-based settings & routine models
+├── context/          Home detection: geofence, home event log
 ├── data/             Room database (event log)
 ├── domain/           Pure logic — resolver, merger, adaptive threshold
-├── tracking/         Foreground service, boot receiver, session summary
+├── tracking/         Foreground service, session logic, session summary
 └── ui/
     ├── alert/        Check-in screen (the core UX)
     ├── excluded/     Intentional-apps list (Pro)
@@ -93,54 +94,60 @@ cd good-intentions
 
 | Permission | When requested | Purpose |
 |---|---|---|
-| `PACKAGE_USAGE_STATS` | Onboarding (manual — system settings) | Detect foreground app |
-| `FOREGROUND_SERVICE` | Always declared, no dialog | Run background service |
-| `POST_NOTIFICATIONS` | When background toggle is enabled | Persistent service notification |
-| `RECEIVE_BOOT_COMPLETED` | Always declared, no dialog | Restart service after reboot |
+| `PACKAGE_USAGE_STATS` | Onboarding (manual, in system settings) | Know which app is in the foreground |
+| `SYSTEM_ALERT_WINDOW` ("Display over other apps") | Main-screen banner / Settings | Android 10+ blocks a background service from showing the check-in screen without it |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` | Declared, no dialog | The tracking service (type `specialUse`) |
+| `POST_NOTIFICATIONS` | Optional | The service's ongoing notification |
+| `RECEIVE_BOOT_COMPLETED` | Declared, no dialog | Restart tracking after a reboot or app update |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Only if the user sets up home detection | Save the home point |
+| `ACCESS_BACKGROUND_LOCATION` ("Allow all the time") | Only for home detection | Geofence enter/exit while the app is closed |
+| `ACTIVITY_RECOGNITION` | Declared | Movement heuristics (optional) |
 
-The app never requests camera, contacts, location, microphone, or any sensitive permission. No data ever leaves the device.
+Location is used only for the optional home geofence. The home point is stored on the device and never leaves it. No analytics, no server.
 
 ---
 
-## Project structure — file inventory
+## How check-ins work
 
-### Kotlin source files
+1. `UsageTrackingService` (foreground service) ticks every 30 s.
+2. It skips the tick if check-ins are paused, snoozed, or a home is set and the user is away.
+3. `ActiveRoutineSelector` picks what applies now: routines scheduled for today (inheritance resolved by `RoutineResolver`) and inside their hours (overnight ranges like 23 to 2 wrap). Overlaps use the strictest threshold and combine excluded / on-open apps.
+4. `ForegroundAppTracker` folds `UsageEvents` RESUMED/PAUSED into the current foreground app.
+5. `UsageSessionEvaluator` decides: on-open prompt, threshold reached, grace-period resume (90 s), resets for the launcher and excluded apps; this app's own screens are ignored.
+6. An alert opens `AlertActivity` (own task, light palette) with the app label, routine badge and top intention. Responses feed `ReAlertTracker` for the gentle escalation wording.
 
-| File | Purpose |
-|---|---|
-| `billing/BillingManager.kt` | Google Play Billing, purchase flow, Pro status |
-| `config/ConfigRepository.kt` | DataStore-based settings, all app preferences |
-| `config/Routine.kt` | Routine & ResolvedRoutine models, presets, ExcludedAppOverrides |
-| `data/Database.kt` | Room database, ActivityEvent entity, DAOs, migration |
-| `domain/AdaptiveThresholdManager.kt` | Tracks "keep going" patterns, suggests threshold adjustments |
-| `domain/RoutineResolver.kt` | Inheritance chain resolution, routine merger |
-| `domain/TriggerClause.kt` | Which rule fired an alert, with inheritance attribution |
-| `tracking/UsageTrackingService.kt` | Foreground service, 30s polling loop |
-| `tracking/SessionSummaryManager.kt` | Screen-off summary notification, re-alert level tracker |
-| `ui/alert/AlertActivity.kt` | Check-in screen — three language levels, grounding flow |
-| `ui/excluded/ExcludedAppsActivity.kt` | Intentional-apps list (Pro) |
-| `ui/routines/RoutineListActivity.kt` | Routine management with conflict info (Pro) |
-| `ui/settings/SettingsActivity.kt` | Settings, Pro billing, background toggle |
-| `BootReceiver.kt` | Boot restart |
-| `ui/intentions/IntentionListActivity.kt` | Intentions list |
+Home detection: `HomeLocationManager` saves the home point and registers a 150 m geofence; `GeofenceBroadcastReceiver` flips an at-home flag. Geofences are re-registered at app start and after boot.
 
-### Resources
+---
 
-| File | Purpose |
-|---|---|
-| `res/values/strings.xml` | All UI copy — zero judgment, warm companion tone |
-| `res/values-es/strings.xml` | Spanish translation (partial — falls back to English) |
-| `res/values/colors.xml` | Warm amber palette — no reds, no clinical blues |
-| `res/values/themes.xml` | Material 3 theme — rounded corners, Nunito font |
+## Development
 
 ### Tests
 
-| File | Location | Purpose |
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1            # unit + on-device
+powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1 -UnitOnly  # no phone needed
+```
+
+The script installs the APKs with `adb install -r` and runs `am instrument`, because Gradle's
+`connectedAndroidTest` uninstalls the app afterwards and wipes its data.
+
+| Test | Location | Covers |
 |---|---|---|
-| `RoutineResolverTest.kt` | `src/test/` | 26 tests — inheritance, delta exclusions, merge |
-| `UsageEvaluatorTest.kt` | `src/test/` | 11 tests — timer logic, resets, exclusions |
-| `IntentionLogicTest.kt` | `src/test/` | Intention list ordering and mutation |
-| `ActivityEventDaoTest.kt` | `src/androidTest/` | Room DAO — requires emulator |
+| `UsageEvaluatorTest` | `src/test/` | Threshold, on-open, grace period, A to B to A, launcher/excluded resets, check-in screen not resetting |
+| `ForegroundAppTrackerTest` | `src/test/` | Foreground app from RESUMED/PAUSED events |
+| `ActiveRoutineSelectorTest` | `src/test/` | Overnight hours, weekday/weekend, manual, overlaps, inheritance |
+| `RoutineResolverTest` | `src/test/` | Inheritance chains, validation, merge |
+| `TrackingStatusTest` | `src/test/` | Main-screen status priority |
+| `AlertActivityTest` | `src/androidTest/` | Check-in screen content (Espresso, on device) |
+| `ActivityEventDaoTest` | `src/androidTest/` | Room DAO (in-memory) |
+
+### Debug-only helpers (never in release builds)
+
+- **Personal routines** (`src/debug/.../dev/DevRoutines.kt`): seed or refresh them with
+  `adb shell am broadcast -n com.example.goodintentions.debug/com.example.goodintentions.dev.DevSeedReceiver`
+- **Home detection log**: `adb shell run-as com.example.goodintentions.debug cat files/home_events.log`
+- **Emulator**: usage access is pre-granted there, so `PermissionManager.devUsageGranted` simulates a fresh install (emulator only).
 
 ---
 
