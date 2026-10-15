@@ -23,6 +23,9 @@ import com.example.goodintentions.BuildConfig
  * OnboardingActivity sets devUsageGranted = true when it advances past page 1.
  * MainActivity reset button sets devUsageGranted = false before restarting.
  *
+ * Only applies on an emulator (which pre-grants usage access). On a real device the
+ * real AppOps state is always used, so the service starts normally after a reinstall.
+ *
  * Release builds: devUsageGranted is ignored; only real OS state matters.
  */
 class PermissionManager(private val context: Context) {
@@ -39,12 +42,21 @@ class PermissionManager(private val context: Context) {
          * Set to false in the DEV reset button before relaunching onboarding.
          */
         var devUsageGranted: Boolean = false
+
+        /** True on the Android Studio emulator, where usage access comes pre-granted. */
+        val isEmulator: Boolean by lazy {
+            Build.FINGERPRINT.startsWith("generic") ||
+            Build.FINGERPRINT.contains("emulator") ||
+            Build.HARDWARE.contains("ranchu") ||
+            Build.HARDWARE.contains("goldfish") ||
+            Build.PRODUCT.contains("sdk")
+        }
     }
 
     // ─── Usage Stats ──────────────────────────────────────────────────────────
 
     fun hasUsageStatsPermission(): Boolean {
-        if (BuildConfig.DEBUG && !devUsageGranted) return false
+        if (BuildConfig.DEBUG && isEmulator && !devUsageGranted) return false
 
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

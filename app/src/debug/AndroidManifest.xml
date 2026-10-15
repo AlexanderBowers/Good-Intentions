@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only additions. Merged into debug builds; never part of release. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- adb shell am broadcast -n com.example.goodintentions.debug/com.example.goodintentions.dev.DevSeedReceiver -->
+        <receiver
+            android:name="com.example.goodintentions.dev.DevSeedReceiver"
+            android:exported="true" />
+    </application>
+</manifest>
