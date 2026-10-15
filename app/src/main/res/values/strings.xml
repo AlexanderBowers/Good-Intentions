@@ -257,4 +257,11 @@
     <string name="settings_overlay">Let check-ins appear over other apps</string>
     <string name="settings_usage_granted">Usage access granted ✓</string>
     <string name="settings_overlay_granted">Check-ins can appear over other apps ✓</string>
+
+    <!-- Edit routine: on-open prompts -->
+    <string name="edit_routine_on_open_label">Check in as soon as I open…</string>
+    <string name="edit_routine_on_open_desc">For apps you tend to open on autopilot. Other apps still get a check-in after the time above.</string>
+    <string name="edit_routine_on_open_none">No apps chosen</string>
+    <string name="edit_routine_on_open_choose">Choose apps</string>
+    <string name="edit_routine_on_open_picker_title">Check in when I open…</string>
 </resources>

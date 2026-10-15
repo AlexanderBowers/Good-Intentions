@@ -5,14 +5,17 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
 import com.example.goodintentions.config.ConfigRepository
+import com.example.goodintentions.config.ExcludedAppOverrides
 import com.example.goodintentions.config.Routine
 import com.example.goodintentions.config.RoutineSchedule
 import com.example.goodintentions.databinding.ActivityEditRoutineBinding
+import com.example.goodintentions.ui.excluded.ExcludedAppsActivity
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -49,6 +52,21 @@ class EditRoutineActivity : AppCompatActivity() {
     private var selectedEmoji: String = "🧠"
     private var selectedDays: MutableSet<Int> = mutableSetOf(1, 2, 3, 4, 5, 6, 7)
 
+    // Apps that get a check-in the moment they open (this routine's own additions)
+    private var onOpenPackages: Set<String> = emptySet()
+    private var loadedOnOpenPackages: Set<String> = emptySet()
+
+    private val pickOnOpenApps = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            onOpenPackages = result.data
+                ?.getStringArrayListExtra(ExcludedAppsActivity.EXTRA_SELECTED)
+                ?.toSet() ?: emptySet()
+            updateOnOpenSummary()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityEditRoutineBinding.inflate(layoutInflater)
@@ -73,6 +91,7 @@ class EditRoutineActivity : AppCompatActivity() {
         }
 
         setupTimePickers()
+        setupOnOpenApps()
         setupSaveButton()
     }
 
@@ -95,6 +114,10 @@ class EditRoutineActivity : AppCompatActivity() {
             loadedEndHour   = endHour
             loadedThreshold = routine.alertThresholdMinutes ?: 5
             loadedDays      = selectedDays.toSet()
+
+            onOpenPackages       = routine.onOpenPromptOverrides?.add ?: emptySet()
+            loadedOnOpenPackages = onOpenPackages
+            updateOnOpenSummary()
 
             setupEmojiChips(selectedEmoji)
             setupDayChips(selectedDays)
@@ -159,6 +182,36 @@ class EditRoutineActivity : AppCompatActivity() {
         return String.format(Locale.getDefault(), "%d:00 %s", h, amPm)
     }
 
+    private fun setupOnOpenApps() {
+        updateOnOpenSummary()
+        binding.btnChooseOnOpenApps.setOnClickListener {
+            pickOnOpenApps.launch(
+                ExcludedAppsActivity.pickIntent(
+                    this, getString(R.string.edit_routine_on_open_picker_title), onOpenPackages
+                )
+            )
+        }
+    }
+
+    private fun updateOnOpenSummary() {
+        binding.tvOnOpenApps.text = if (onOpenPackages.isEmpty()) {
+            getString(R.string.edit_routine_on_open_none)
+        } else {
+            onOpenPackages.map { pkg ->
+                runCatching {
+                    packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+                }.getOrElse { pkg }
+            }.sorted().joinToString(", ")
+        }
+    }
+
+    /** Keeps the stored delta untouched unless the user changed the selection. */
+    private fun editedOnOpenOverrides(stored: ExcludedAppOverrides?): ExcludedAppOverrides? {
+        if (onOpenPackages == loadedOnOpenPackages) return stored
+        return ExcludedAppOverrides(add = onOpenPackages, remove = stored?.remove ?: emptySet())
+            .takeUnless { it.isEmpty }
+    }
+
     private fun setupThresholdSlider(initial: Int) {
         binding.sliderThreshold.value = initial.toFloat().coerceIn(1f, 60f)
         updateThresholdLabel(initial)
@@ -191,7 +244,8 @@ class EditRoutineActivity : AppCompatActivity() {
                     startHour             = keepInherited(existing.startHour, loadedStartHour, startHour),
                     endHour               = keepInherited(existing.endHour, loadedEndHour, endHour),
                     alertThresholdMinutes = keepInherited(existing.alertThresholdMinutes, loadedThreshold, threshold),
-                    schedule              = editedSchedule(existing.schedule)
+                    schedule              = editedSchedule(existing.schedule),
+                    onOpenPromptOverrides = editedOnOpenOverrides(existing.onOpenPromptOverrides)
                 )
             } else {
                 Routine(
@@ -204,6 +258,7 @@ class EditRoutineActivity : AppCompatActivity() {
                     alertThresholdMinutes = threshold,
                     schedule              = RoutineSchedule.DaysOfWeek(selectedDays.toSet()),
                     excludedAppOverrides  = null,
+                    onOpenPromptOverrides = editedOnOpenOverrides(null),
                     isManuallyActive      = false
                 )
             }

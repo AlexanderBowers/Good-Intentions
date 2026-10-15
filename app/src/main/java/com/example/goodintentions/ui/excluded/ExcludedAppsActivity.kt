@@ -34,6 +34,25 @@ import com.example.goodintentions.utils.applySystemBarPadding
  */
 class ExcludedAppsActivity : AppCompatActivity() {
 
+    companion object {
+        /**
+         * Pick mode: instead of editing the global excluded-apps list, show
+         * [EXTRA_SELECTED] as the initial selection and return the user's choice in
+         * the result under the same key. Used by EditRoutineActivity for on-open apps.
+         */
+        const val EXTRA_PICK_MODE = "pick_mode"
+        const val EXTRA_SELECTED  = "selected_packages"
+        const val EXTRA_TITLE     = "title"
+
+        fun pickIntent(context: android.content.Context, title: String, selected: Set<String>): Intent =
+            Intent(context, ExcludedAppsActivity::class.java)
+                .putExtra(EXTRA_PICK_MODE, true)
+                .putExtra(EXTRA_TITLE, title)
+                .putStringArrayListExtra(EXTRA_SELECTED, ArrayList(selected))
+    }
+
+    private val pickMode get() = intent.getBooleanExtra(EXTRA_PICK_MODE, false)
+
     data class AppItem(
         val name: String,
         val packageName: String,
@@ -55,7 +74,7 @@ class ExcludedAppsActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(R.string.excluded_title)
+        supportActionBar?.title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.excluded_title)
 
         adapter = AppAdapter { app, isChecked ->
             app.isExcluded = isChecked
@@ -78,7 +97,11 @@ class ExcludedAppsActivity : AppCompatActivity() {
         binding.recyclerViewApps.visibility = View.GONE
 
         lifecycleScope.launch {
-            savedExclusions = configRepository.getExcludedApps()
+            savedExclusions = if (pickMode) {
+                intent.getStringArrayListExtra(EXTRA_SELECTED)?.toSet() ?: emptySet()
+            } else {
+                configRepository.getExcludedApps()
+            }
 
             val apps = withContext(Dispatchers.IO) {
                 queryLaunchableApps()
@@ -138,6 +161,12 @@ class ExcludedAppsActivity : AppCompatActivity() {
     }
 
     private fun saveAndFinish() {
+        if (pickMode) {
+            val selected = allApps.filter { it.isExcluded }.map { it.packageName }
+            setResult(RESULT_OK, Intent().putStringArrayListExtra(EXTRA_SELECTED, ArrayList(selected)))
+            finish()
+            return
+        }
         lifecycleScope.launch {
             val newExclusions = allApps.filter { it.isExcluded }.map { it.packageName }.toSet()
             configRepository.setExcludedApps(newExclusions)
