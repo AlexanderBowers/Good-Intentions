@@ -1,19 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Dark overrides for the calm informational palette -->
 <resources>
-    <!-- Dark mode overrides (Warm Companion palette) -->
-    <color name="primary">#FFB870</color>
-    <color name="on_primary">#542C00</color>
-    <color name="primary_container">#764000</color>
-    <color name="on_primary_container">#FFDDB8</color>
+    <color name="primary">#82C4B7</color>
+    <color name="on_primary">#0B332C</color>
+    <color name="primary_container">#1D4B42</color>
+    <color name="on_primary_container">#D8ECE7</color>
+    <color name="primary_dark">#6AAE9F</color>
 
-    <color name="background">#181008</color>
-    <color name="surface">#1E1408</color>
-    <color name="on_background">#F5E8D0</color>
-    <color name="on_surface">#F5E8D0</color>
-    <color name="on_surface_variant">#D0C4B4</color>
-    <color name="outline">#998F80</color>
+    <color name="secondary">#95B8D1</color>
+    <color name="on_secondary">#0F2A3B</color>
+    <color name="secondary_container">#233E52</color>
+    <color name="on_secondary_container">#DCE8F0</color>
+
+    <color name="tertiary">#C2B5D8</color>
+    <color name="tertiary_container">#3A3248</color>
+
+    <color name="background">#121817</color>
+    <color name="surface">#1A2220</color>
+    <color name="surface_variant">#242F2C</color>
+    <color name="surface_container">#1F2927</color>
+
+    <color name="on_background">#E6EFEC</color>
+    <color name="on_surface">#E6EFEC</color>
+    <color name="on_surface_variant">#A3B5AF</color>
+
+    <color name="outline">#3D4D48</color>
+    <color name="outline_variant">#2B3834</color>
+
+    <color name="error">#F2B8AE</color>
+    <color name="on_error">#4A1A12</color>
     <color name="error_container">#4A2018</color>
     <color name="on_error_container">#FFDAD2</color>
-    <color name="secondary_container">#13402B</color>
-    <color name="on_secondary_container">#C9F2DC</color>
+
+    <color name="alert_gradient_top">#151F1D</color>
+    <color name="alert_gradient_mid">#182623</color>
+    <color name="alert_gradient_bot">#1C2E2A</color>
+    <color name="grounding_bg">#16211F</color>
+
+    <color name="chip_bg">#1F2927</color>
 </resources>

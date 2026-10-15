@@ -1,66 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Calm informational palette (teal / sage / slate). Light values here,
+  dark overrides in values-night/colors.xml. Screens use these semantic
+  names only, so both themes follow automatically.
+-->
 <resources>
-    <!-- Primary: warm amber — energising without being alarming -->
-    <color name="primary">#D4823A</color>
+    <!-- Primary: calm teal -->
+    <color name="primary">#2F6B60</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#FFE4C0</color>
-    <color name="on_primary_container">#2C1200</color>
-    <color name="primary_dark">#C07028</color>
+    <color name="primary_container">#D8ECE7</color>
+    <color name="on_primary_container">#0E2E27</color>
+    <color name="primary_dark">#24554C</color>
 
-    <!-- Secondary: soft sage green — used for completion / positive moments -->
-    <color name="secondary">#4EA878</color>
+    <!-- Secondary: informational slate -->
+    <color name="secondary">#4A6B82</color>
     <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_container">#DFFAED</color>
-    <color name="on_secondary_container">#00210F</color>
+    <color name="secondary_container">#DCE8F0</color>
+    <color name="on_secondary_container">#142A38</color>
 
-    <!-- Tertiary: warm dusty rose — for variety, not used for alerts -->
-    <color name="tertiary">#A0687A</color>
-    <color name="tertiary_container">#FFD8E2</color>
+    <color name="tertiary">#6B5E82</color>
+    <color name="tertiary_container">#E8E0F0</color>
 
-    <!-- Backgrounds: warm cream — not white, not sterile -->
-    <color name="background">#FFFBF3</color>
-    <color name="surface">#FFFDF8</color>
-    <color name="surface_variant">#F5EAD8</color>
-    <color name="surface_container">#FFF4E4</color>
+    <!-- Surfaces: mist -->
+    <color name="background">#F6F8F7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EAEFED</color>
+    <color name="surface_container">#EFF3F1</color>
 
-    <!-- Text on surfaces -->
-    <color name="on_background">#2C1600</color>
-    <color name="on_surface">#2C1600</color>
-    <color name="on_surface_variant">#7A5530</color>
+    <color name="on_background">#1A2421</color>
+    <color name="on_surface">#1A2421</color>
+    <color name="on_surface_variant">#53635E</color>
 
-    <!-- Outline / dividers — warm, not cold grey -->
-    <color name="outline">#E0C8A8</color>
-    <color name="outline_variant">#F0DCBC</color>
+    <color name="outline">#C5D1CD</color>
+    <color name="outline_variant">#DFE7E4</color>
 
-    <!-- Error: soft terracotta — warmer than standard red -->
-    <color name="error">#C0533A</color>
+    <!-- Error (rarely used; the UI prefers calm informational cards) -->
+    <color name="error">#A8473A</color>
     <color name="on_error">#FFFFFF</color>
-    <color name="error_container">#FFE0D8</color>
-    <color name="on_error_container">#5A1E10</color>
+    <color name="error_container">#F6E1DC</color>
+    <color name="on_error_container">#4A1A12</color>
 
-    <!-- Alert screen: sunrise gradient endpoints -->
-    <color name="alert_gradient_top">#FFF8EE</color>
-    <color name="alert_gradient_mid">#FFE8C0</color>
-    <color name="alert_gradient_bot">#FFD8A0</color>
+    <!-- Check-in screen: soft morning-mist gradient -->
+    <color name="alert_gradient_top">#F6F9F8</color>
+    <color name="alert_gradient_mid">#EBF2F0</color>
+    <color name="alert_gradient_bot">#DFECE8</color>
+    <color name="grounding_bg">#EEF5F3</color>
 
-    <!-- Grounding / completion screen: warm green -->
-    <color name="grounding_bg">#F0FBF4</color>
+    <!-- Chips -->
+    <color name="chip_bg">#F0F4F3</color>
+    <color name="chip_bg_selected">@color/primary_container</color>
+    <color name="chip_border_selected">@color/primary</color>
 
-    <!-- Chip backgrounds -->
-    <color name="chip_bg">#FFF3E4</color>
-    <color name="chip_bg_selected">#FFE0B0</color>
-    <color name="chip_border_selected">#D4823A</color>
-
-    <!-- Night mode overrides in res/values-night/colors.xml:
-         surface → #1E1408  (warm dark, not cold grey)
-         background → #181008
-         primary → #FFB870  (lighter amber on dark)
-         on_surface → #F5E8D0
-    -->
-
-    <color name="background_dark">#FF121212</color>
-    <color name="text_primary">#FFFFFFFF</color>
-    <color name="text_secondary">#FF9E9E9E</color>
-    <color name="accent_purple">#FFBB86FC</color>
-    <color name="accent_green">#FF4CAF50</color>
-    <color name="error_red">#FFCF6679</color>
+    <!-- Legacy names kept as aliases so older references follow the theme -->
+    <color name="background_dark">@color/background</color>
+    <color name="text_primary">@color/on_surface</color>
+    <color name="text_secondary">@color/on_surface_variant</color>
+    <color name="accent_purple">@color/primary</color>
+    <color name="accent_green">@color/primary</color>
+    <color name="error_red">@color/error</color>
 </resources>

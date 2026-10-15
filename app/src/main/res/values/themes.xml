@@ -43,7 +43,7 @@
 
     <style name="Theme.GoodIntentions.Alert" parent="Theme.GoodIntentions">
         <item name="android:windowBackground">@color/alert_gradient_top</item>
-        <item name="android:statusBarColor">@color/alert_gradient_top</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.GoodIntentions.Onboarding" parent="Theme.GoodIntentions">
@@ -76,12 +76,77 @@
         <item name="android:fontFamily">@font/nunito</item>
     </style>
 
+    <!-- Filled tonal button (sage container) used for primary navigation rows -->
+    <style name="Widget.GoodIntentions.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="backgroundTint">@color/primary_container</item>
+        <item name="android:textColor">@color/on_primary_container</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+    </style>
+
+    <!-- Outlined navigation row -->
+    <style name="Widget.GoodIntentions.Button.OutlinedRow" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+    </style>
+
+    <!-- Small uppercase section label ("ASSISTANT STATUS", "SYSTEM PERMISSIONS") -->
+    <style name="TextAppearance.GoodIntentions.Eyebrow" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">@font/nunito</item>
+    </style>
+
+    <!-- Screen title (in-content header, 22sp extra-bold) -->
+    <style name="TextAppearance.GoodIntentions.ScreenTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
     <style name="Widget.GoodIntentions.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">24dp</item>
+        <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">@color/outline_variant</item>
         <item name="strokeWidth">1dp</item>
         <item name="cardBackgroundColor">@color/surface</item>
+        <item name="contentPadding">16dp</item>
+    </style>
+
+    <!-- Tinted cards: sage (primary container) and slate (secondary container) -->
+    <style name="Widget.GoodIntentions.Card.Primary">
+        <item name="cardBackgroundColor">@color/primary_container</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+    <style name="Widget.GoodIntentions.Card.Info">
+        <item name="cardBackgroundColor">@color/secondary_container</item>
+        <item name="strokeColor">@color/outline</item>
+    </style>
+    <!-- Highlighted card with a teal outline ("On your list right now") -->
+    <style name="Widget.GoodIntentions.Card.Highlight">
+        <item name="strokeColor">@color/primary</item>
+        <item name="strokeWidth">1.5dp</item>
+    </style>
+    <style name="Widget.GoodIntentions.Card.Container">
+        <item name="cardBackgroundColor">@color/surface_container</item>
     </style>
 
     <style name="TextAppearance.GoodIntentions.Chip" parent="TextAppearance.Material3.LabelLarge">

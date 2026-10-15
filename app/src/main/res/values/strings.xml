@@ -240,12 +240,12 @@
     <string name="onboarding_home_saved">Home saved ✓</string>
 
     <!-- Main-screen permission banner -->
-    <string name="permission_usage_title">⚠️ Tracking is off</string>
-    <string name="permission_usage_body">Usage Access is needed for the app to work. Without it, no check-ins can happen.</string>
-    <string name="permission_usage_button">Open Settings to fix this →</string>
-    <string name="permission_overlay_title">One more step</string>
-    <string name="permission_overlay_body">Allow Good Intentions to appear over other apps. Without it, Android blocks check-ins from showing up.</string>
-    <string name="permission_overlay_button">Allow check-ins to appear →</string>
+    <string name="permission_usage_title">Setup needed: Usage Access</string>
+    <string name="permission_usage_body">Enable Usage Access so your assistant can see how long the current app has been open and provide timely check-ins.</string>
+    <string name="permission_usage_button">Configure Usage Access</string>
+    <string name="permission_overlay_title">Setup needed: Display over other apps</string>
+    <string name="permission_overlay_body">Allow Good Intentions to show check-ins over the app you\'re using. Android blocks them without it.</string>
+    <string name="permission_overlay_button">Allow check-ins to appear</string>
     <string name="settings_overlay">Let check-ins appear over other apps</string>
     <string name="settings_usage_granted">Usage access granted ✓</string>
     <string name="settings_overlay_granted">Check-ins can appear over other apps ✓</string>
@@ -258,19 +258,32 @@
     <string name="edit_routine_on_open_picker_title">Check in when I open…</string>
 
     <!-- Main screen status line -->
-    <string name="main_status_no_usage">Not tracking yet: Usage Access is needed.</string>
-    <string name="main_status_paused">Check-ins are paused. Turn them back on in Settings.</string>
-    <string name="main_status_snoozed">Snoozed until %1$s.</string>
-    <string name="main_status_away">You\'re away from home, so check-ins are paused.</string>
-    <string name="main_status_no_routine">No routine right now, so no check-ins.</string>
-    <string name="main_status_active">%1$s %2$s until %3$s · check-in after %4$d min</string>
+    <string name="main_status_no_usage">Setup needed · Enable Usage Access to start session timing.</string>
+    <string name="main_status_paused">Check-ins are paused · Resume anytime in Settings.</string>
+    <string name="main_status_snoozed">Quiet until %1$s · Check-ins resume after that.</string>
+    <string name="main_status_away">Away from home · Check-ins paused automatically.</string>
+    <string name="main_status_no_routine">No routine scheduled right now · Check-ins are off until the next one.</string>
+    <string name="main_status_active">%1$s %2$s active until %3$s · %4$d min check-in interval</string>
     <plurals name="main_status_on_open_apps">
-        <item quantity="one">, or as soon as you open %d chosen app</item>
-        <item quantity="other">, or as soon as you open %d chosen apps</item>
+        <item quantity="one"> · %d on-open app</item>
+        <item quantity="other"> · %d on-open apps</item>
     </plurals>
 
     <!-- Adaptive timing suggestion -->
     <string name="adaptive_accept">Yes, every %1$d min</string>
     <string name="adaptive_not_now">Not now</string>
     <string name="adaptive_accepted">%1$s now checks in after %2$d minutes</string>
+    <string name="main_tagline">Quiet time awareness &amp; focus assistant</string>
+    <string name="main_status_label">Assistant status</string>
+    <string name="main_up_next_label">Up next on your list</string>
+    <string name="main_section_assistant">Your assistant</string>
+    <string name="main_nav_intentions">📋   My intentions &amp; focus list</string>
+    <string name="main_nav_routines">🗓️   Routines &amp; check-in schedules</string>
+    <string name="main_nav_stats">📊   Weekly overview</string>
+    <string name="main_nav_settings">⚙️   Settings &amp; permissions</string>
+    <string name="main_dev_label">Developer preview tools</string>
+    <string name="main_dev_preview_checkin">Preview check-in screen</string>
+    <string name="main_dev_tick">Run a tracking check now</string>
+    <string name="main_dev_reset">Reset state &amp; replay onboarding</string>
+    <string name="main_more_on_list">+ %1$d more on your list</string>
 </resources>

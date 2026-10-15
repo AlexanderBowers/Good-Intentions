@@ -137,6 +137,9 @@ class MainActivity : AppCompatActivity() {
             atHome         = configRepository.isAtHome(),
             enforced       = configRepository.getActiveResolvedRoutine()
         )
+        binding.viewStatusDot.setBackgroundResource(
+            if (status is TrackingStatus.Active) R.drawable.indicator_dot_active else R.drawable.indicator_dot_inactive
+        )
         binding.tvTrackingStatus.text = when (status) {
             TrackingStatus.NoUsageAccess -> getString(R.string.main_status_no_usage)
             TrackingStatus.Paused        -> getString(R.string.main_status_paused)
@@ -170,7 +173,8 @@ class MainActivity : AppCompatActivity() {
                     binding.cardIntention.visibility = View.VISIBLE
                     binding.tvTopIntention.text = top.text
                     binding.tvIntentionMore.text =
-                        if (intentions.size > 1) "+ ${intentions.size - 1} more" else ""
+                        if (intentions.size > 1) getString(R.string.main_more_on_list, intentions.size - 1) else ""
+                    binding.tvIntentionMore.visibility = if (intentions.size > 1) View.VISIBLE else View.GONE
                 } else {
                     binding.cardIntention.visibility = View.GONE
                 }
@@ -181,6 +185,9 @@ class MainActivity : AppCompatActivity() {
     // ─── Navigation ───────────────────────────────────────────────────────────
 
     private fun setupNavButtons() {
+        binding.cardIntention.setOnClickListener {
+            startActivity(Intent(this, IntentionListActivity::class.java))
+        }
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
