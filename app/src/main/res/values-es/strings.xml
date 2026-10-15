@@ -110,8 +110,8 @@
     <string name="settings_checkin_after">Check-in después de</string>
     <string name="settings_checkin_unit">minutos</string>
     <string name="settings_active_hours">Cuándo hacer check-in</string>
-    <string name="settings_background">Seguir rastreando en segundo plano</string>
-    <string name="settings_background_desc">El rastreo continúa incluso cuando la app está cerrada.</string>
+    <string name="settings_background">Recordatorios</string>
+    <string name="settings_background_desc">Desactívalo para pausar todos los recordatorios. No se rastrea nada mientras estén desactivados.</string>
     <string name="settings_excluded">Apps que uso intencionalmente (Pro)</string>
     <string name="settings_excluded_desc">Estas no activarán un check-in.</string>
     <string name="settings_upgrade">Desbloquear Pro · %1$s</string>

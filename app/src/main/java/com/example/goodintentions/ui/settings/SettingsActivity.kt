@@ -58,17 +58,6 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            enableBackgroundService()
-        } else {
-            binding.switchBackground.isChecked = false
-            Toast.makeText(this, "Notification permission required for background tracking", Toast.LENGTH_LONG).show()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
@@ -110,16 +99,21 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupUI() {
         lifecycleScope.launch {
             val isPro = configRepository.isProVersion()
-            val runInBg = configRepository.isRunInBackground()
-
-            binding.switchBackground.isChecked = runInBg
-            binding.switchBackground.isEnabled = isPro
+            binding.switchCheckIns.isChecked = !configRepository.areCheckInsPaused()
             binding.btnManageExclusions.isEnabled = isPro
             updateProButton(isPro)
         }
 
-        binding.switchBackground.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) requestNotificationPermissionIfNeeded() else disableBackgroundService()
+        binding.switchCheckIns.setOnCheckedChangeListener { button, isChecked ->
+            if (!button.isPressed) return@setOnCheckedChangeListener // ignore programmatic changes
+            lifecycleScope.launch {
+                configRepository.setCheckInsPaused(!isChecked)
+                if (isChecked) {
+                    UsageTrackingService.start(this@SettingsActivity)
+                } else {
+                    stopService(Intent(this@SettingsActivity, UsageTrackingService::class.java))
+                }
+            }
         }
 
         binding.btnManageExclusions.setOnClickListener {
@@ -230,12 +224,7 @@ class SettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             billingManager.proStatus.collectLatest { isPro ->
                 updateProButton(isPro)
-                binding.switchBackground.isEnabled = isPro
                 binding.btnManageExclusions.isEnabled = isPro
-                if (!isPro) {
-                    binding.switchBackground.isChecked = false
-                    disableBackgroundService()
-                }
             }
         }
     }
@@ -269,29 +258,6 @@ class SettingsActivity : AppCompatActivity() {
             binding.btnUpgradePro.isEnabled = true
             binding.btnRestorePurchase.isEnabled = true
         }
-    }
-
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            when {
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                        == PackageManager.PERMISSION_GRANTED -> enableBackgroundService()
-                else -> notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        } else {
-            enableBackgroundService()
-        }
-    }
-
-    private fun enableBackgroundService() {
-        lifecycleScope.launch { configRepository.setRunInBackground(true) }
-        startForegroundService(Intent(this, UsageTrackingService::class.java))
-        Toast.makeText(this, "Background tracking enabled", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun disableBackgroundService() {
-        lifecycleScope.launch { configRepository.setRunInBackground(false) }
-        stopService(Intent(this, UsageTrackingService::class.java))
     }
 
     private fun applyWindowInsets() {

@@ -116,8 +116,8 @@
     <string name="settings_checkin_after">Check in after</string>
     <string name="settings_checkin_unit">minutes</string>
     <string name="settings_active_hours">When to check in</string>
-    <string name="settings_background">Keep tracking in background</string>
-    <string name="settings_background_desc">Tracking continues even when the app is closed.</string>
+    <string name="settings_background">Check-ins</string>
+    <string name="settings_background_desc">Turn off to pause all check-ins. Nothing is tracked while they\'re off.</string>
     <string name="settings_excluded">Apps I use intentionally (Pro)</string>
     <string name="settings_excluded_desc">These won\'t trigger a check-in.</string>
     <string name="settings_upgrade">Unlock Pro · %1$s</string>

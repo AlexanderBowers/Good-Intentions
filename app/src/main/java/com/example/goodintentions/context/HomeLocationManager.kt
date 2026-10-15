@@ -81,6 +81,7 @@ class HomeLocationManager(context: Context) {
         config.setHomeLocation(home)
         config.setAtHome(true) // the user is standing at home right now
         Log.d(TAG, "Home saved (accuracy ${location.accuracy}m)")
+        HomeEventLog.add(appContext, "Home saved (GPS accuracy ${location.accuracy.toInt()} m, radius ${home.radiusMeters.toInt()} m)")
 
         return SetHomeResult.Saved(geofenceActive = registerGeofence(home))
     }
@@ -91,6 +92,7 @@ class HomeLocationManager(context: Context) {
         val target = home ?: config.getHomeLocation() ?: return false
         if (!permissions.hasBackgroundLocationPermission()) {
             Log.w(TAG, "Background location not granted; home geofence not registered")
+            HomeEventLog.add(appContext, "Geofence NOT registered: 'Allow all the time' location missing")
             return false
         }
 
@@ -112,9 +114,11 @@ class HomeLocationManager(context: Context) {
             geofenceClient.removeGeofences(listOf(GEOFENCE_ID)).awaitTask()
             geofenceClient.addGeofences(request, geofencePendingIntent).awaitTask()
             Log.d(TAG, "Home geofence registered (${target.radiusMeters}m)")
+            HomeEventLog.add(appContext, "Geofence registered")
             true
         } catch (e: Exception) {
             Log.e(TAG, "Failed to register home geofence", e)
+            HomeEventLog.add(appContext, "Geofence registration FAILED: ${e.message}")
             false
         }
     }
@@ -127,6 +131,7 @@ class HomeLocationManager(context: Context) {
         }
         config.clearHomeLocation()
         config.setAtHome(true)
+        HomeEventLog.add(appContext, "Home cleared")
     }
 
     private suspend fun <T> Task<T>.awaitTask(): T = suspendCancellableCoroutine { cont ->

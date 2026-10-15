@@ -68,6 +68,20 @@ class UsageTrackingService : Service() {
         fun snoozeIntent(context: Context, minutes: Int): Intent =
             Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_SNOOZE_MINUTES, minutes)
 
+        /**
+         * Starts tracking from a foreground screen. Debug builds use startService()
+         * (project convention: avoids Android 14 foreground-type crash loops while
+         * iterating); release uses startForegroundService() so the OS keeps it alive.
+         */
+        fun start(context: Context) {
+            val intent = Intent(context, UsageTrackingService::class.java)
+            if (com.example.goodintentions.BuildConfig.DEBUG || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                context.startService(intent)
+            } else {
+                context.startForegroundService(intent)
+            }
+        }
+
         /** How the user answered a check-in: MOVED, USEFUL, IGNORED or SNOOZED. */
         fun alertResponseIntent(context: Context, action: String): Intent =
             Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_ALERT_RESPONSE, action)
@@ -82,6 +96,7 @@ class UsageTrackingService : Service() {
     private val foregroundTracker = ForegroundAppTracker()
     private val reAlertTracker    = ReAlertTracker()
     private var lastEventQueryMs  = 0L
+    private var lastTickWasAway: Boolean? = null
     private val launcherPackages by lazy { findLauncherPackages() }
 
     private val heuristicsEngine = MovementHeuristicsEngine()
@@ -219,13 +234,25 @@ class UsageTrackingService : Service() {
         val now = System.currentTimeMillis()
         val foreground = getForegroundPackage(now)
 
+        if (configRepository.areCheckInsPaused()) {
+            evaluator.reset()
+            return
+        }
+
         if (now < configRepository.getSnoozedUntilMs()) {
             evaluator.reset()
             return
         }
 
         // Home detection: when a home is set, check-ins only run while the user is there.
-        if (configRepository.getHomeLocation() != null && !configRepository.isAtHome()) {
+        val away = configRepository.getHomeLocation() != null && !configRepository.isAtHome()
+        if (away != lastTickWasAway) {
+            lastTickWasAway = away
+            com.example.goodintentions.context.HomeEventLog.add(
+                this, if (away) "Service: away, skipping check-ins" else "Service: home, check-ins active"
+            )
+        }
+        if (away) {
             evaluator.reset()
             heuristicsEngine.resetBuffer()
             return

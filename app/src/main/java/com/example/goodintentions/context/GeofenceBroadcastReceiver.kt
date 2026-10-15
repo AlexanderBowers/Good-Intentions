@@ -26,7 +26,9 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val event = GeofencingEvent.fromIntent(intent) ?: return
         if (event.hasError()) {
-            Log.e(TAG, "Geofence error: ${GeofenceStatusCodes.getStatusCodeString(event.errorCode)}")
+            val error = GeofenceStatusCodes.getStatusCodeString(event.errorCode)
+            Log.e(TAG, "Geofence error: $error")
+            HomeEventLog.add(context, "Geofence error: $error")
             return
         }
 
@@ -41,7 +43,9 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 config.setAtHome(atHome)
-                Log.d(TAG, if (atHome) "Arrived home: check-ins resume" else "Left home: check-ins paused")
+                val msg = if (atHome) "ENTER home: check-ins resume" else "EXIT home: check-ins paused"
+                Log.d(TAG, msg)
+                HomeEventLog.add(context, msg)
             } finally {
                 pending.finish()
             }

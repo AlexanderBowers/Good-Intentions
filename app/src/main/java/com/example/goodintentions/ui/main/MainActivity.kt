@@ -197,27 +197,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun maybeStartTrackingService() {
         val hasPermission = permissionManager.hasUsageStatsPermission()
-        Log.d(TAG, "maybeStartTrackingService: hasUsageStats=$hasPermission")
-
-        if (hasPermission) {
-            val intent = Intent(this, UsageTrackingService::class.java)
+        if (!hasPermission) {
+            Log.w(TAG, "Skipping service start — usage access not granted")
+            return
+        }
+        lifecycleScope.launch {
+            if (configRepository.areCheckInsPaused()) {
+                Log.d(TAG, "Check-ins paused in Settings; not starting tracking")
+                return@launch
+            }
             try {
-                // Debug: use startService to avoid Android 14 foreground-type crash.
-                // The service may still call startForeground() internally, which is fine.
-                // Release: use startForegroundService so the OS keeps it alive.
-                if (BuildConfig.DEBUG) {
-                    startService(intent)
-                } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    startForegroundService(intent)
-                } else {
-                    startService(intent)
-                }
+                UsageTrackingService.start(this@MainActivity)
                 Log.d(TAG, "UsageTrackingService start command sent")
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start service: ${e.message}", e)
             }
-        } else {
-            Log.w(TAG, "Skipping service start — usage access not granted")
         }
     }
 }

@@ -26,7 +26,7 @@ class ConfigRepository(private val context: Context) {
     private object Keys {
         val IS_PRO                       = booleanPreferencesKey("is_pro")
         val IS_ONBOARDING_COMPLETE       = booleanPreferencesKey("is_onboarding_complete")
-        val IS_RUN_IN_BACKGROUND         = booleanPreferencesKey("is_run_in_background")
+        val CHECK_INS_PAUSED             = booleanPreferencesKey("check_ins_paused")
         val LAST_SUMMARY_NOTIFICATION_MS = longPreferencesKey("last_summary_notification_ms")
         val ADAPTIVE_THRESHOLD_STATE     = stringPreferencesKey("adaptive_threshold_state")
         val EXCLUDED_APPS                = stringSetPreferencesKey("excluded_apps")
@@ -57,11 +57,12 @@ class ConfigRepository(private val context: Context) {
         dataStore.edit { it[Keys.IS_ONBOARDING_COMPLETE] = complete }
     }
 
-    fun isRunInBackground(): Boolean =
-        runBlocking { dataStore.data.map { it[Keys.IS_RUN_IN_BACKGROUND] ?: false }.first() }
+    /** Master switch in Settings. When paused nothing is tracked and the service is stopped. */
+    suspend fun areCheckInsPaused(): Boolean =
+        dataStore.data.map { it[Keys.CHECK_INS_PAUSED] ?: false }.first()
 
-    suspend fun setRunInBackground(run: Boolean) {
-        dataStore.edit { it[Keys.IS_RUN_IN_BACKGROUND] = run }
+    suspend fun setCheckInsPaused(paused: Boolean) {
+        dataStore.edit { it[Keys.CHECK_INS_PAUSED] = paused }
     }
 
     fun getLastSummaryNotificationMs(): Long =

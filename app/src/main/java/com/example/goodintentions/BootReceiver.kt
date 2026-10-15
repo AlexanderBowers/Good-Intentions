@@ -36,6 +36,7 @@ class BootReceiver : BroadcastReceiver() {
                 HomeLocationManager(context).registerGeofence()
 
                 val ready = app.configRepository.isOnboardingComplete() &&
+                            !app.configRepository.areCheckInsPaused() &&
                             PermissionManager(context).hasUsageStatsPermission()
                 if (ready) {
                     val service = Intent(context, UsageTrackingService::class.java)
