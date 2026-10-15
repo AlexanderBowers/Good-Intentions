@@ -266,7 +266,7 @@ private fun Routine.listSummary(): String {
     } else "Inherits hours"
 
     val thresholdStr = if (alertThresholdMinutes != null) {
-        "${alertThresholdMinutes}min"
+        "$alertThresholdMinutes min interval"
     } else "Inherits threshold"
 
     return "$scheduleStr · $timeStr · $thresholdStr"

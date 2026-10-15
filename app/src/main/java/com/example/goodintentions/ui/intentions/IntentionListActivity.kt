@@ -3,22 +3,37 @@ package com.example.goodintentions.ui.intentions
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.goodintentions.GoodIntentionsApplication
-import androidx.recyclerview.widget.*
+import com.example.goodintentions.R
 import com.example.goodintentions.config.ConfigRepository
 import com.example.goodintentions.config.IntentionItem
 import com.example.goodintentions.databinding.ActivityIntentionListBinding
+import com.example.goodintentions.utils.applySystemBarPadding
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.util.Collections
-import com.example.goodintentions.utils.applySystemBarPadding
 
+/**
+ * File: app/src/main/java/com/example/goodintentions/ui/intentions/IntentionListActivity.kt
+ *
+ * "My intentions". The top item is what check-ins show ("On your list right now"),
+ * so it is outlined and labelled. Reorder by dragging or with ↑ (move to top);
+ * remove with ✕ or a left swipe (both undoable). Changes save immediately.
+ */
 class IntentionListActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityIntentionListBinding
@@ -36,17 +51,19 @@ class IntentionListActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         configRepository = (application as GoodIntentionsApplication).configRepository
-        adapter = IntentionAdapter(intentions)
+        adapter = IntentionAdapter(
+            items      = intentions,
+            onPromote  = ::promote,
+            onRemove   = ::removeAt
+        )
 
-        // LayoutManager before any data reaches the adapter
         binding.recyclerViewIntentions.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewIntentions.adapter = adapter
-        binding.recyclerViewIntentions.setHasFixedSize(false)
 
         attachDragAndSwipe()
         setupAddButton()
         observeIntentions()
-        setupSaveButton()
+        binding.btnSaveIntentions.setOnClickListener { saveNow(); finish() }
     }
 
     private fun observeIntentions() {
@@ -79,13 +96,32 @@ class IntentionListActivity : AppCompatActivity() {
         intentions.add(IntentionItem(text = text))
         adapter.notifyItemInserted(intentions.size - 1)
         binding.etNewIntention.text?.clear()
-        binding.btnAddIntention.isEnabled = false
         updateEmptyState()
         saveNow()
     }
 
-    private fun setupSaveButton() {
-        binding.btnSaveIntentions.setOnClickListener { saveNow(); finish() }
+    /** ↑: make this the item check-ins show. */
+    private fun promote(position: Int) {
+        if (position <= 0 || position >= intentions.size) return
+        intentions.add(0, intentions.removeAt(position))
+        adapter.notifyDataSetChanged() // the "Shown on check-ins" highlight moves too
+        saveNow()
+    }
+
+    /** ✕ or swipe: remove, with undo. */
+    private fun removeAt(position: Int) {
+        if (position !in intentions.indices) return
+        val removed = intentions.removeAt(position)
+        adapter.notifyDataSetChanged()
+        updateEmptyState()
+        saveNow()
+        Snackbar.make(binding.root, getString(R.string.intentions_removed, removed.text), Snackbar.LENGTH_LONG)
+            .setAction(R.string.intentions_undo_remove) {
+                intentions.add(position.coerceAtMost(intentions.size), removed)
+                adapter.notifyDataSetChanged()
+                updateEmptyState()
+                saveNow()
+            }.show()
     }
 
     private fun saveNow() {
@@ -112,27 +148,16 @@ class IntentionListActivity : AppCompatActivity() {
                 return true
             }
 
-            // ── FIX: persist order when the user releases the dragged item ──
+            // Persist the order and refresh the "shown on check-ins" highlight on release
             override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(recyclerView, viewHolder)
+                recyclerView.post { adapter.notifyDataSetChanged() }
                 saveNow()
             }
 
             override fun onSwiped(holder: RecyclerView.ViewHolder, direction: Int) {
                 val pos = holder.bindingAdapterPosition
-                if (pos == RecyclerView.NO_POSITION) return
-                val removed = intentions[pos]
-                intentions.removeAt(pos)
-                adapter.notifyItemRemoved(pos)
-                updateEmptyState()
-                saveNow()
-                Snackbar.make(binding.root, "'${removed.text}' removed", Snackbar.LENGTH_LONG)
-                    .setAction(getString(com.example.goodintentions.R.string.intentions_undo_remove)) {
-                        intentions.add(pos.coerceAtMost(intentions.size), removed)
-                        adapter.notifyItemInserted(pos.coerceAtMost(intentions.size - 1))
-                        updateEmptyState()
-                        saveNow()
-                    }.show()
+                if (pos != RecyclerView.NO_POSITION) removeAt(pos)
             }
         }).attachToRecyclerView(binding.recyclerViewIntentions)
     }
@@ -142,20 +167,41 @@ class IntentionListActivity : AppCompatActivity() {
         binding.tvSwipeHint.visibility = if (intentions.isNotEmpty()) View.VISIBLE else View.GONE
     }
 
-    class IntentionAdapter(private val items: MutableList<IntentionItem>) :
-        RecyclerView.Adapter<IntentionAdapter.ViewHolder>() {
+    class IntentionAdapter(
+        private val items: MutableList<IntentionItem>,
+        private val onPromote: (Int) -> Unit,
+        private val onRemove: (Int) -> Unit
+    ) : RecyclerView.Adapter<IntentionAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-            val tvName: TextView = view.findViewById(com.example.goodintentions.R.id.tvIntentionName)
+            val card: MaterialCardView    = view.findViewById(R.id.cardRow)
+            val tvName: TextView          = view.findViewById(R.id.tvIntentionName)
+            val tvTopLabel: TextView      = view.findViewById(R.id.tvTopLabel)
+            val btnPromote: MaterialButton = view.findViewById(R.id.btnPromote)
+            val btnRemove: MaterialButton  = view.findViewById(R.id.btnRemove)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(com.example.goodintentions.R.layout.item_intention, parent, false)
+            LayoutInflater.from(parent.context).inflate(R.layout.item_intention, parent, false)
         )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.tvName.text = items[position].text
+            val context = holder.itemView.context
+            val isTop   = position == 0
+            holder.tvName.text           = items[position].text
+            holder.tvTopLabel.visibility = if (isTop) View.VISIBLE else View.GONE
+            holder.btnPromote.visibility = if (isTop) View.GONE else View.VISIBLE
+
+            val density = context.resources.displayMetrics.density
+            holder.card.strokeColor = ContextCompat.getColor(context, if (isTop) R.color.primary else R.color.outline_variant)
+            holder.card.strokeWidth = ((if (isTop) 1.5f else 1f) * density).toInt()
+
+            holder.btnPromote.setOnClickListener {
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(onPromote)
+            }
+            holder.btnRemove.setOnClickListener {
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(onRemove)
+            }
         }
 
         override fun getItemCount() = items.size

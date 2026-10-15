@@ -67,21 +67,21 @@
     <string name="summary_few">%1$d check-ins today. Each one is a moment of self-awareness.\nThat\'s genuinely great.</string>
     <string name="summary_many">%1$d check-ins today — you\'re really paying attention to yourself.\n🌟 That matters a lot.</string>
 
-    <string name="intentions_screen_title">Intentions 📋</string>
-    <string name="intentions_screen_subtitle">These show up on your check-ins as a gentle reminder of what you were doing.</string>
-    <string name="intentions_hint">What do you want to get done?</string>
+    <string name="intentions_screen_title">My intentions</string>
+    <string name="intentions_screen_subtitle">Your top item is shown during check-ins as a calm reminder of what you planned to get back to.</string>
+    <string name="intentions_hint">Add a task or focus item…</string>
     <string name="intentions_add">Add</string>
-    <string name="intentions_save">Save Intentions</string>
-    <string name="intentions_empty">Nothing here yet.\nAdd what you\'re planning to do today.</string>
-    <string name="intentions_hint_reorder">Drag to reorder · swipe left to remove</string>
+    <string name="intentions_save">Save intentions</string>
+    <string name="intentions_empty">No intentions listed right now.\nAdd what you\'d like to be reminded of today.</string>
+    <string name="intentions_hint_reorder">Top item appears on check-ins · tap ↑ to promote or ✕ to remove</string>
     <string name="intentions_undo_remove">Undo</string>
     <string name="intentions_on_alert">On your list right now</string>
 
     <string name="routines_title">Routines</string>
-    <string name="routines_subtitle">Different rhythms for different parts of your day.</string>
-    <string name="routines_active_now">Active now ✓</string>
-    <string name="routines_auto_label">Auto</string>
-    <string name="routines_add">New Routine</string>
+    <string name="routines_subtitle">Set different check-in intervals and schedules for different parts of your day.</string>
+    <string name="routines_active_now">Active now</string>
+    <string name="routines_auto_label">Scheduled</string>
+    <string name="routines_add">New routine</string>
     <string name="routines_delete_confirm">Remove \"%1$s\"?</string>
     <string name="routines_delete_confirm_detail">This can\'t be undone. Child routines that inherit from it will lose their parent.</string>
     <string name="routines_delete_yes">Remove it</string>
@@ -91,14 +91,14 @@
     <string name="routines_conflict_cancel">Never mind</string>
     <string name="routines_edit">Edit</string>
     <string name="routines_delete">Delete</string>
-    <string name="edit_routine_title_edit">Edit Routine</string>
-    <string name="edit_routine_title_new">New Routine</string>
+    <string name="edit_routine_title_edit">Edit routine</string>
+    <string name="edit_routine_title_new">New routine</string>
     <string name="edit_routine_name_required">Give your routine a name</string>
     <string name="edit_routine_name_hint">Routine name</string>
     <string name="edit_routine_emoji_label">Icon</string>
     <string name="edit_routine_days_label">Active days</string>
     <string name="edit_routine_hours_label">Active hours</string>
-    <string name="edit_routine_threshold_label">Alert me after</string>
+    <string name="edit_routine_threshold_label">Check-in interval</string>
     <string name="edit_routine_save">Save routine</string>
 
     <string name="settings_title">Settings</string>
@@ -251,9 +251,9 @@
     <string name="settings_overlay_granted">Check-ins can appear over other apps ✓</string>
 
     <!-- Edit routine: on-open prompts -->
-    <string name="edit_routine_on_open_label">Check in as soon as I open…</string>
-    <string name="edit_routine_on_open_desc">For apps you tend to open on autopilot. Other apps still get a check-in after the time above.</string>
-    <string name="edit_routine_on_open_none">No apps chosen</string>
+    <string name="edit_routine_on_open_label">Immediate intention check on open</string>
+    <string name="edit_routine_on_open_desc">Prompt right when selected apps open, before the regular timer begins.</string>
+    <string name="edit_routine_on_open_none">No apps selected for on-open check-in</string>
     <string name="edit_routine_on_open_choose">Choose apps</string>
     <string name="edit_routine_on_open_picker_title">Check in when I open…</string>
 
@@ -287,4 +287,12 @@
     <string name="main_dev_reset">Reset state &amp; replay onboarding</string>
     <string name="main_more_on_list">+ %1$d more on your list</string>
     <string name="alert_emoji_on_open">🎯</string>
+    <string name="intentions_top_label">Shown on check-ins</string>
+    <string name="intentions_cd_promote">Move to top</string>
+    <string name="intentions_cd_remove">Remove</string>
+    <string name="intentions_removed">“%1$s” removed</string>
+    <string name="routines_empty">No routines yet.\nTap New routine to create one.</string>
+    <string name="routines_needs_setup">Needs setup</string>
+    <string name="edit_routine_window_label">Active window</string>
+    <string name="edit_routine_to">to</string>
 </resources>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared styles for the reworked list/detail screens -->
+<resources>
+    <!-- Toolbar sitting on the screen background with a bold title -->
+    <style name="Widget.GoodIntentions.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/background</item>
+        <item name="titleTextAppearance">@style/TextAppearance.GoodIntentions.ToolbarTitle</item>
+        <item name="navigationIconTint">@color/on_surface_variant</item>
+    </style>
+    <style name="TextAppearance.GoodIntentions.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <!-- Full-width primary action at the bottom of a screen -->
+    <style name="Widget.GoodIntentions.Button.Primary" parent="Widget.Material3.Button">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/nunito</item>
+    </style>
+
+    <!-- Small square-ish tonal action inside a row (↑ promote) -->
+    <style name="Widget.GoodIntentions.Button.RowAction" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">10dp</item>
+        <item name="android:minWidth">40dp</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/primary_container</item>
+        <item name="android:textColor">@color/on_primary_container</item>
+    </style>
+
+    <!-- Plain text row action (✕ remove, Edit) -->
+    <style name="Widget.GoodIntentions.Button.RowText" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minWidth">40dp</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+    </style>
+
+    <!-- Small status pills -->
+    <style name="Widget.GoodIntentions.Pill" parent="">
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/nunito</item>
+    </style>
+    <style name="Widget.GoodIntentions.Pill.Primary">
+        <item name="android:background">@drawable/bg_pill_primary</item>
+        <item name="android:textColor">@color/on_primary_container</item>
+    </style>
+    <style name="Widget.GoodIntentions.Pill.Muted">
+        <item name="android:background">@drawable/bg_pill_muted</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+    </style>
+    <style name="Widget.GoodIntentions.Pill.Info">
+        <item name="android:background">@drawable/bg_pill_info</item>
+        <item name="android:textColor">@color/on_secondary_container</item>
+    </style>
+</resources>
