@@ -1,0 +1,319 @@
+package com.example.goodintentions.ui.onboarding
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.viewpager2.adapter.FragmentStateAdapter
+import androidx.viewpager2.widget.ViewPager2
+import com.example.goodintentions.GoodIntentionsApplication
+import com.example.goodintentions.R
+import com.example.goodintentions.config.ConfigRepository
+import com.example.goodintentions.config.RoutinePresets
+import com.example.goodintentions.context.HomeLocationManager
+import com.example.goodintentions.databinding.ActivityOnboardingBinding
+import com.example.goodintentions.ui.main.MainActivity
+import com.example.goodintentions.utils.PermissionManager
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.launch
+import com.example.goodintentions.utils.applySystemBarPadding
+
+class OnboardingActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityOnboardingBinding
+    private lateinit var configRepository: ConfigRepository
+    private lateinit var permissionManager: PermissionManager
+
+    private val pageCount = 4
+    var selectedRoutineId: Long? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        configRepository  = ConfigRepository(applicationContext)
+        permissionManager = PermissionManager(this)
+
+        lifecycleScope.launch {
+            if (configRepository.isOnboardingComplete()) {
+                goToMain()
+                return@launch
+            }
+            initOnboarding()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!::binding.isInitialized) return
+        val page = binding.viewPager.currentItem
+        if (page == 1 && permissionManager.hasUsageStatsPermission()) {
+            showUsageGrantedStatus()
+            markCompleteAndAdvance()
+        }
+        if (page == 2) refreshLocationPage()
+    }
+
+    private fun initOnboarding() {
+        binding = ActivityOnboardingBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.root.applySystemBarPadding()
+        setupViewPager()
+        setupButtons()
+        setupIndicators()
+        updateButtonLabel(0)
+    }
+
+    private fun setupViewPager() {
+        binding.viewPager.adapter = OnboardingAdapter(this)
+        binding.viewPager.isUserInputEnabled = false
+        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                updateButtonLabel(position)
+                updateIndicators(position)
+                if (position == 2) refreshLocationPage()
+            }
+        })
+    }
+
+    private fun setupButtons() {
+        binding.btnNext.setOnClickListener {
+            when (binding.viewPager.currentItem) {
+                0 -> advanceTo(1)
+                1 -> handleUsageAccessPage()
+                2 -> advanceTo(3)
+                3 -> finishOnboarding()
+            }
+        }
+        binding.btnSkip.setOnClickListener {
+            when (binding.viewPager.currentItem) {
+                2 -> advanceTo(3)
+                3 -> finishOnboarding()
+                else -> { }
+            }
+        }
+    }
+
+    private fun updateButtonLabel(page: Int) {
+        binding.btnNext.text = when (page) {
+            0    -> getString(R.string.onboarding_btn_next)
+            1    -> getString(R.string.onboarding_btn_grant_usage)
+            2    -> getString(R.string.onboarding_btn_next)
+            else -> getString(R.string.onboarding_btn_finish)
+        }
+        // Skip NOT shown on page 1 — usage access is required
+        binding.btnSkip.visibility = if (page >= 2) View.VISIBLE else View.GONE
+        binding.btnSkip.text = getString(R.string.onboarding_btn_skip)
+    }
+
+    // ─── Usage Access ─────────────────────────────────────────────────────────
+
+    private fun handleUsageAccessPage() {
+        if (permissionManager.hasUsageStatsPermission()) {
+            showUsageGrantedStatus()
+            markCompleteAndAdvance()
+        } else {
+            // Order matters: set the debug flag first, then open the real system
+            // settings screen. When the user comes back, onResume() runs the real
+            // AppOps check and auto-advances only if access was actually granted.
+            PermissionManager.devUsageGranted = true
+            permissionManager.requestUsageStatsPermission(this)
+        }
+    }
+
+    private fun showUsageGrantedStatus() {
+        supportFragmentManager.fragments.forEach { frag ->
+            frag.view?.findViewById<TextView>(R.id.tvUsageStatus)?.apply {
+                text = "Permission granted ✓"
+                visibility = View.VISIBLE
+            }
+            frag.view?.findViewById<TextView>(R.id.tvUsageTitle)?.text = "Access granted 🎉"
+        }
+    }
+
+    private fun markCompleteAndAdvance() {
+        lifecycleScope.launch { configRepository.setOnboardingComplete() }
+        advanceTo(2)
+    }
+
+    private fun refreshLocationPage() {
+        supportFragmentManager.fragments
+            .filterIsInstance<LocationFragment>()
+            .forEach { it.refreshState() }
+    }
+
+    // ─── Finish ───────────────────────────────────────────────────────────────
+
+    fun finishOnboarding() {
+        lifecycleScope.launch {
+            configRepository.setOnboardingComplete()
+            selectedRoutineId?.let { id ->
+                RoutinePresets.all.firstOrNull { it.id == id }
+                    ?.let { configRepository.saveRoutine(it) }
+            }
+            goToMain()
+        }
+    }
+
+    private fun goToMain() {
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
+
+    private fun advanceTo(page: Int) {
+        binding.viewPager.currentItem = page
+    }
+
+    private fun setupIndicators() {
+        repeat(pageCount) {
+            val dot = View(this).apply {
+                val size   = resources.getDimensionPixelSize(R.dimen.indicator_dot_size)
+                val margin = resources.getDimensionPixelSize(R.dimen.indicator_dot_margin)
+                layoutParams = ViewGroup.MarginLayoutParams(size, size).apply {
+                    leftMargin = margin; rightMargin = margin
+                }
+                setBackgroundResource(R.drawable.indicator_dot_inactive)
+            }
+            binding.layoutIndicators.addView(dot)
+        }
+        updateIndicators(0)
+    }
+
+    private fun updateIndicators(active: Int) {
+        for (i in 0 until binding.layoutIndicators.childCount) {
+            binding.layoutIndicators.getChildAt(i).setBackgroundResource(
+                if (i == active) R.drawable.indicator_dot_active
+                else R.drawable.indicator_dot_inactive
+            )
+        }
+    }
+
+    private inner class OnboardingAdapter(activity: AppCompatActivity) :
+        FragmentStateAdapter(activity) {
+        override fun getItemCount() = pageCount
+        override fun createFragment(position: Int): Fragment = when (position) {
+            0    -> WelcomeFragment()
+            1    -> UsageAccessFragment()
+            2    -> LocationFragment()
+            else -> PickRoutineFragment(
+                onRoutineSelected = { id -> selectedRoutineId = id },
+                onSkip            = { finishOnboarding() }
+            )
+        }
+    }
+
+    class WelcomeFragment : Fragment(R.layout.fragment_onboarding_welcome)
+
+    class UsageAccessFragment : Fragment(R.layout.fragment_onboarding_usage) {
+        override fun onResume() {
+            super.onResume()
+            if (PermissionManager.devUsageGranted) {
+                view?.findViewById<TextView>(R.id.tvUsageStatus)?.apply {
+                    text = "Permission granted ✓"
+                    visibility = View.VISIBLE
+                }
+                view?.findViewById<TextView>(R.id.tvUsageTitle)?.text = "Access granted 🎉"
+            }
+        }
+    }
+
+    /**
+     * Home detection page. Three states:
+     *   no location permission -> button requests it
+     *   permission, no home    -> button saves the current location as home
+     *   home saved             -> confirmation text
+     * After saving, "Allow all the time" is requested so the geofence can run.
+     */
+    class LocationFragment : Fragment(R.layout.fragment_onboarding_location) {
+
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            view.findViewById<MaterialButton>(R.id.btnEnableLocation)?.setOnClickListener { onButtonClicked() }
+            refreshState()
+        }
+
+        private fun onButtonClicked() {
+            val activity = requireActivity()
+            val pm = PermissionManager(activity)
+            if (!pm.hasLocationPermission()) {
+                pm.requestLocationPermission(activity)
+                return
+            }
+            val btn = view?.findViewById<MaterialButton>(R.id.btnEnableLocation) ?: return
+            btn.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
+                val result = HomeLocationManager(activity).setHomeToCurrentLocation()
+                btn.isEnabled = true
+                when (result) {
+                    is HomeLocationManager.SetHomeResult.Saved -> {
+                        // Ask for "Allow all the time" so arrivals and departures are detected.
+                        if (!result.geofenceActive) pm.requestLocationPermission(activity)
+                    }
+                    HomeLocationManager.SetHomeResult.NoLocationPermission ->
+                        pm.requestLocationPermission(activity)
+                    HomeLocationManager.SetHomeResult.LocationUnavailable ->
+                        Toast.makeText(activity, R.string.home_location_unavailable_toast, Toast.LENGTH_LONG).show()
+                }
+                refreshState()
+            }
+        }
+
+        fun refreshState() {
+            val view = view ?: return
+            val btn  = view.findViewById<MaterialButton>(R.id.btnEnableLocation) ?: return
+            val done = view.findViewById<TextView>(R.id.tvLocationGranted) ?: return
+            val pm   = PermissionManager(requireActivity())
+            val config = (requireActivity().application as GoodIntentionsApplication).configRepository
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                val homeSaved = config.getHomeLocation() != null
+                when {
+                    !pm.hasLocationPermission() -> {
+                        btn.setText(R.string.onboarding_btn_enable_location)
+                        btn.visibility  = View.VISIBLE
+                        done.visibility = View.GONE
+                    }
+                    !homeSaved -> {
+                        btn.setText(R.string.onboarding_btn_set_home)
+                        btn.visibility  = View.VISIBLE
+                        done.visibility = View.GONE
+                    }
+                    else -> {
+                        btn.visibility  = View.GONE
+                        done.setText(R.string.onboarding_home_saved)
+                        done.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+    }
+
+    class PickRoutineFragment(
+        private val onRoutineSelected: (Long?) -> Unit,
+        private val onSkip: () -> Unit
+    ) : Fragment(R.layout.fragment_onboarding_routine) {
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupPresets) ?: return
+            RoutinePresets.rootRoutines.forEach { routine ->
+                val chip = Chip(requireContext()).apply {
+                    text             = "${routine.emoji} ${routine.name}"
+                    isCheckable      = true
+                    chipCornerRadius = 999f
+                }
+                chip.setOnCheckedChangeListener { _, isChecked ->
+                    if (isChecked) onRoutineSelected(routine.id)
+                }
+                chipGroup.addView(chip)
+            }
+            view.findViewById<TextView>(R.id.tvSkipRoutine)?.setOnClickListener {
+                onRoutineSelected(null); onSkip()
+            }
+        }
+    }
+}

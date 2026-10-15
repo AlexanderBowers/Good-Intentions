@@ -48,7 +48,7 @@
             <!-- Intention card — shown only if an intention is set -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardIntention"
-                style="@style/Widget.ADHDAssistant.Card"
+                style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
@@ -99,7 +99,7 @@
             <!-- Action buttons -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDone"
-                style="@style/Widget.ADHDAssistant.Button"
+                style="@style/Widget.GoodIntentions.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
@@ -107,7 +107,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnUseful"
-                style="@style/Widget.ADHDAssistant.Button.Outlined"
+                style="@style/Widget.GoodIntentions.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -115,7 +115,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinue"
-                style="@style/Widget.ADHDAssistant.Button.Text"
+                style="@style/Widget.GoodIntentions.Button.Text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -169,7 +169,7 @@
             <!-- Next intention prompt — shown only if intention is set -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardGroundingIntention"
-                style="@style/Widget.ADHDAssistant.Card"
+                style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
@@ -203,7 +203,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGroundingDone"
-                style="@style/Widget.ADHDAssistant.Button"
+                style="@style/Widget.GoodIntentions.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"

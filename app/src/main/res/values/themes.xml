@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ADHDAssistant" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.GoodIntentions" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -20,7 +20,8 @@
         <item name="android:colorBackground">@color/background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/surface</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
 
         <item name="shapeAppearanceSmallComponent">@style/ShapeSmall</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeMedium</item>
@@ -40,16 +41,16 @@
         <item name="cornerRadius">28dp</item>
     </style>
 
-    <style name="Theme.ADHDAssistant.Alert" parent="Theme.ADHDAssistant">
+    <style name="Theme.GoodIntentions.Alert" parent="Theme.GoodIntentions">
         <item name="android:windowBackground">@color/alert_gradient_top</item>
         <item name="android:statusBarColor">@color/alert_gradient_top</item>
     </style>
 
-    <style name="Theme.ADHDAssistant.Onboarding" parent="Theme.ADHDAssistant">
+    <style name="Theme.GoodIntentions.Onboarding" parent="Theme.GoodIntentions">
         <item name="android:windowBackground">@color/background</item>
     </style>
 
-    <style name="Widget.ADHDAssistant.Button" parent="Widget.Material3.Button">
+    <style name="Widget.GoodIntentions.Button" parent="Widget.Material3.Button">
         <item name="cornerRadius">999dp</item>
         <item name="android:paddingTop">14dp</item>
         <item name="android:paddingBottom">14dp</item>
@@ -58,7 +59,7 @@
         <item name="android:fontFamily">@font/nunito</item>
     </style>
 
-    <style name="Widget.ADHDAssistant.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="Widget.GoodIntentions.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="cornerRadius">999dp</item>
         <item name="android:paddingTop">14dp</item>
         <item name="android:paddingBottom">14dp</item>
@@ -68,14 +69,14 @@
         <item name="strokeWidth">1.5dp</item>
     </style>
 
-    <style name="Widget.ADHDAssistant.Button.Text" parent="Widget.Material3.Button.TextButton">
+    <style name="Widget.GoodIntentions.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="cornerRadius">999dp</item>
         <item name="android:textColor">@color/on_surface_variant</item>
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">@font/nunito</item>
     </style>
 
-    <style name="Widget.ADHDAssistant.Card" parent="Widget.Material3.CardView.Elevated">
+    <style name="Widget.GoodIntentions.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardCornerRadius">24dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">@color/outline_variant</item>
@@ -83,12 +84,12 @@
         <item name="cardBackgroundColor">@color/surface</item>
     </style>
 
-    <style name="TextAppearance.ADHDAssistant.Chip" parent="TextAppearance.Material3.LabelLarge">
+    <style name="TextAppearance.GoodIntentions.Chip" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:fontFamily">@font/nunito</item>
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="Theme.ADHDAssistant.Transparent" parent="Theme.ADHDAssistant">
+    <style name="Theme.GoodIntentions.Transparent" parent="Theme.GoodIntentions">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>

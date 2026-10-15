@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ADHD Assistant</string>
+    <string name="app_name">Good Intentions</string>
     <string name="app_tagline">A friendly nudge, when you need it</string>
 
-    <!-- ── Home Screen ──────────────────────────────────────────────── -->
     <string name="status_tracking">Tracking quietly in the background</string>
     <string name="status_paused">Paused</string>
     <string name="status_needs_permission">One quick setup step needed</string>
@@ -18,27 +17,21 @@
     <string name="nav_settings">⚙️ Settings</string>
     <string name="nav_routines">🗂 Routines</string>
 
-    <!-- ── Alert Screen ────────────────────────────────────────────── -->
-    <!-- First check-in -->
     <string name="alert_greeting_first">Quick check-in!</string>
     <string name="alert_emoji_first">👋</string>
     <string name="alert_message_first">You\'ve been here for about &lt;b>%1$s minutes&lt;/b>.\nTotally fine — just wanted to say hi 🙂</string>
 
-    <!-- Repeat check-in (2nd+ without putting it down) -->
     <string name="alert_greeting_repeat">Hey again!</string>
     <string name="alert_emoji_repeat">😊</string>
     <string name="alert_message_repeat">Still here — you\'ve been here about &lt;b>%1$s minutes&lt;/b> now.\nNo worries, still with you.</string>
 
-    <!-- Many repeats (5+) -->
     <string name="alert_greeting_many">We keep meeting like this!</string>
     <string name="alert_emoji_many">😄</string>
     <string name="alert_message_many">You\'ve been here a while. Want to try putting it down, just this once?\nYou can always come back.</string>
 
-    <!-- On-open intention prompt -->
     <string name="alert_greeting_on_open">Quick intention check 🎯</string>
     <string name="alert_message_on_open">You just opened &lt;b>%1$s&lt;/b>.\nWhat\'s your intention for this session?</string>
 
-    <!-- What brought you here section -->
     <string name="alert_grounding_label">What brought you here?</string>
     <string name="alert_chip_browsing">Just browsing</string>
     <string name="alert_chip_lookup">Looking something up</string>
@@ -46,12 +39,10 @@
     <string name="alert_chip_work">Work stuff</string>
     <string name="alert_chip_social">Catching up</string>
 
-    <!-- Action buttons — zero judgment, present tense, positive framing -->
     <string name="alert_btn_done">Alright, wrapping up 👍</string>
     <string name="alert_btn_useful">Actually doing something useful ✨</string>
     <string name="alert_btn_continue">Keep going for now</string>
 
-    <!-- Grounding moment (after "wrapping up") -->
     <string name="grounding_emoji">🌱</string>
     <string name="grounding_title">Nice one.</string>
     <string name="grounding_message_with_chip">You were %1$s — and now you\'re moving on.\nThat\'s the whole game. 🙂</string>
@@ -59,7 +50,6 @@
     <string name="grounding_top_intention">📋 Next up</string>
     <string name="grounding_cta">Let\'s go 🚀</string>
 
-    <!-- ── "I'm doing something useful" flow ──────────────────────── -->
     <string name="useful_title">Sounds useful 🙌</string>
     <string name="useful_subtitle">No problem at all. What are you working on?\nI\'ll give you some space.</string>
     <string name="useful_opt_navigation">🗺 Navigation</string>
@@ -72,13 +62,11 @@
     <string name="useful_btn_default">Give me some space ⏱</string>
     <string name="useful_btn_nevermind">Never mind, I\'m done</string>
 
-    <!-- ── Adaptive threshold suggestion ─────────────────────────── -->
     <string name="adaptive_title">Want to adjust your timing? 🤔</string>
     <string name="adaptive_message">You\'ve been continuing past your check-ins a lot lately — and that\'s totally okay. Want to try checking in every %1$d minutes instead of %2$d? We can always change it back.</string>
     <string name="adaptive_btn_yes">Yeah, let\'s try that</string>
     <string name="adaptive_btn_no">Keep it as is</string>
 
-    <!-- ── Session summary (screen-off notification) ─────────────── -->
     <string name="summary_channel_name">Daily Summary</string>
     <string name="summary_channel_desc">A gentle end-of-session note</string>
     <string name="summary_title">That\'s a wrap for now 🌙</string>
@@ -87,7 +75,6 @@
     <string name="summary_few">%1$d check-ins today. Each one is a moment of self-awareness.\nThat\'s genuinely great.</string>
     <string name="summary_many">%1$d check-ins today — you\'re really paying attention to yourself.\n🌟 That matters a lot.</string>
 
-    <!-- ── Intentions (renamed from Chores) ───────────────────────── -->
     <string name="intentions_screen_title">Intentions 📋</string>
     <string name="intentions_screen_subtitle">These show up on your check-ins as a gentle reminder of what you were doing.</string>
     <string name="intentions_hint">What do you want to get done?</string>
@@ -98,7 +85,6 @@
     <string name="intentions_undo_remove">Undo</string>
     <string name="intentions_on_alert">You were planning to:</string>
 
-    <!-- ── Routines / Routines (Pro) ──────────────────────────────── -->
     <string name="routines_title">Routines</string>
     <string name="routines_subtitle">Different rhythms for different parts of your day.</string>
     <string name="routines_active_now">Active now ✓</string>
@@ -113,8 +99,16 @@
     <string name="routines_conflict_cancel">Never mind</string>
     <string name="routines_edit">Edit</string>
     <string name="routines_delete">Delete</string>
+    <string name="edit_routine_title_edit">Edit Routine</string>
+    <string name="edit_routine_title_new">New Routine</string>
+    <string name="edit_routine_name_required">Give your routine a name</string>
+    <string name="edit_routine_name_hint">Routine name</string>
+    <string name="edit_routine_emoji_label">Icon</string>
+    <string name="edit_routine_days_label">Active days</string>
+    <string name="edit_routine_hours_label">Active hours</string>
+    <string name="edit_routine_threshold_label">Alert me after</string>
+    <string name="edit_routine_save">Save routine</string>
 
-    <!-- ── Settings ───────────────────────────────────────────────── -->
     <string name="settings_title">Settings</string>
     <string name="settings_usage_permission">Usage access</string>
     <string name="settings_usage_permission_desc">Needed to see which app is in the foreground. Your data stays on your device.</string>
@@ -133,7 +127,6 @@
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_privacy_note">Your data never leaves your device. No ads. Ever.</string>
 
-    <!-- ── Billing ────────────────────────────────────────────────── -->
     <string name="pro_title">Unlock Pro</string>
     <string name="pro_desc">Routines, weekly patterns, and intentional-app lists. One-time, yours forever.</string>
     <string name="pro_success">Pro unlocked! Thank you for supporting the app 🙏</string>
@@ -141,7 +134,6 @@
     <string name="pro_restored">Purchase restored! Welcome back 🙌</string>
     <string name="pro_none_found">No previous purchase found.</string>
 
-    <!-- ── Onboarding ─────────────────────────────────────────────── -->
     <string name="onboarding_p1_title">For people with\nhonest intentions</string>
     <string name="onboarding_p1_body">You opened your phone to Google something.\nNext thing you know, it\'s been an hour.\n\nThis app gently taps your shoulder — no judgment, no alarm — just a friendly check-in.</string>
     <string name="onboarding_p2_title">One permission needed</string>
@@ -152,14 +144,12 @@
     <string name="onboarding_p3_cta">Start with this one</string>
     <string name="onboarding_done">Let\'s go 🚀</string>
 
-    <!-- ── Excluded Apps (Pro) ────────────────────────────────────── -->
     <string name="excluded_title">Apps I use intentionally</string>
     <string name="excluded_subtitle">These won\'t trigger a check-in. Good for navigation, music, or anything you use on purpose.</string>
     <string name="excluded_search">Search apps…</string>
     <string name="excluded_save">Save</string>
     <string name="excluded_count">%1$d apps found</string>
 
-    <!-- ── Stats / Weekly (Pro) ──────────────────────────────────── -->
     <string name="stats_title">Your Week</string>
     <string name="stats_subtitle">No grades. Just patterns. 🌿</string>
     <string name="stats_total_checkins">Check-ins</string>
@@ -172,18 +162,14 @@
     <string name="stats_routine_trigger">%1$s · %2$s rule</string>
     <string name="stats_no_data">No check-ins yet this week.\nTracking is ready when you are.</string>
 
-    <!-- ── Errors — always kind ───────────────────────────────────── -->
     <string name="error_no_permission">Usage access isn\'t set up yet — tap here to fix that quickly.</string>
     <string name="error_generic">Something went wrong. Let\'s try that again.</string>
     <string name="error_billing_unavailable">Store not available right now. Try again in a moment.</string>
 
-    <!-- ── Service notification ────────────────────────────────────────── -->
     <string name="status_active">Tracking focus…</string>
 
-    <!-- ── Excluded Apps empty state ───────────────────────────────── -->
     <string name="excluded_empty">No apps added yet. Tap + to add one.</string>
 
-    <!-- ── Accessibility ──────────────────────────────────────────── -->
     <string name="cd_check_excluded">Mark app as intentional — won\'t trigger check-ins</string>
     <string name="cd_exclude_toggle">Mark app as intentional — won\'t trigger check-ins</string>
     <string name="cd_drag_handle">Drag to reorder intention</string>
@@ -195,7 +181,6 @@
     <string name="cd_app_icon_excluded">App icon</string>
     <string name="btn_remove_app">Remove</string>
 
-    <!-- ── Geofencing & Permissions ────────────────────────────────── -->
     <string name="msg_location_required">Location permission is needed to know when you\'re home.</string>
     <string name="msg_tracker_active">Tracker active! We\'ll check in when you\'re at home.</string>
     <string name="msg_geofence_failed">Couldn\'t set up the home boundary: %1$s</string>
@@ -204,37 +189,61 @@
     <string name="btn_grant">Grant access</string>
     <string name="btn_cancel">Not now</string>
 
-
-
-    <!-- __ Next Up label (main screen intention card) ______________ -->
     <string name="next_up">Next up &#x1F4CB;</string>
 
-    <!-- __ Onboarding v2 buttons ___________________________________ -->
     <string name="onboarding_btn_next">Let\'s go &#x2192;</string>
     <string name="onboarding_btn_skip">Skip for now</string>
+    <string name="onboarding_btn_skip_permission">Skip for now</string>
     <string name="onboarding_btn_finish">Get started &#x1F680;</string>
     <string name="onboarding_btn_grant_usage">Set up access</string>
     <string name="onboarding_btn_enable_location">Enable home detection</string>
     <string name="onboarding_optional_badge">Optional</string>
 
-    <!-- Page 1 - Welcome -->
     <string name="onboarding_welcome_title">For people with\nhonest intentions</string>
-    <string name="onboarding_welcome_body">You opened your phone to Google something.\nNext thing you know, it\'s been an hour.\n\nADHD Assistant gently checks in when you\'ve been on an app longer than you planned.\n\nNo alarms. No judgment. Just a friendly tap on the shoulder.</string>
+    <string name="onboarding_welcome_body">You opened your phone to Google something.\nNext thing you know, it\'s been an hour.\n\nGood Intentions gently checks in when you\'ve been on an app longer than you planned.\n\nNo alarms. No judgment. Just a friendly tap on the shoulder.</string>
     <string name="onboarding_privacy_note">&#x1F512; Your data never leaves your phone.\nNo ads. No server. Just you.</string>
 
-    <!-- Page 2 - Usage Access -->
     <string name="onboarding_usage_title">One permission needed</string>
     <string name="onboarding_usage_body">To know which app you\'re in, I need Usage Access. This is a special Android permission &#8212; there\'s no pop-up dialog. You\'ll need to flip a toggle in your system settings.</string>
-    <string name="onboarding_usage_steps">1. Tap &#8220;Set up access&#8221; below\n2. Find &#8220;ADHD Assistant&#8221; in the list\n3. Tap it and turn on &#8220;Permit usage access&#8221;\n4. Come back here &#8212; I\'ll continue automatically</string>
+    <string name="onboarding_usage_steps">1. Tap &#8220;Set up access&#8221; below\n2. Find &#8220;Good Intentions&#8221; in the list\n3. Tap it and turn on &#8220;Permit usage access&#8221;\n4. Come back here &#8212; I\'ll continue automatically</string>
+    <string name="onboarding_usage_return_hint">Come back here when done — I\'ll continue automatically ✓</string>
 
-    <!-- Page 3 - Location (optional) -->
     <string name="onboarding_location_title">Home detection</string>
     <string name="onboarding_location_body">If you tell me where home is, I can automatically pause check-ins when you\'re out and resume when you\'re back.\n\nThis is completely optional &#8212; the app works perfectly without it.</string>
-    <string name="onboarding_location_privacy">Your location is only used to detect when you\'re home. It\'s never stored, shared, or sent anywhere.</string>
+    <string name="onboarding_location_privacy">Your home location is saved only on this phone. It\'s never shared or sent anywhere.</string>
 
-    <!-- Page 4 - Pick a routine -->
     <string name="onboarding_routine_title">Pick a starting point</string>
     <string name="onboarding_routine_body">Choose a routine to start with &#8212; you can tweak everything later, or add more.\nOr skip this and start fresh.</string>
     <string name="onboarding_routine_skip">Skip &#8212; I\'ll set up my own</string>
 
+
+
+
+    <plurals name="threshold_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+
+
+    <!-- Home detection -->
+    <string name="settings_home_title">Home detection</string>
+    <string name="settings_home_desc">Check-ins only happen while you\'re home, and pause automatically when you leave.</string>
+    <string name="settings_home_set">Set home to my current location</string>
+    <string name="settings_home_reset">Move home to my current location</string>
+    <string name="settings_home_clear">Turn off home detection</string>
+    <string name="settings_home_allow_always">Allow location all the time</string>
+    <string name="home_status_not_set">Off: check-ins happen wherever you are.</string>
+    <string name="home_status_locating">Finding your location…</string>
+    <string name="home_status_needs_background">Home is saved, but location must be set to \"Allow all the time\" to notice when you arrive or leave.</string>
+    <string name="home_status_at_home">On: you\'re home, so check-ins are active.</string>
+    <string name="home_status_away">On: you\'re away, so check-ins are paused.</string>
+    <string name="home_saved_toast">Home saved</string>
+    <string name="home_need_location_toast">Location permission is needed to set your home.</string>
+    <string name="home_location_unavailable_toast">Couldn\'t get a location fix. Try again in a minute, or near a window.</string>
+    <string name="home_background_rationale_title">Allow location all the time?</string>
+    <string name="home_background_rationale_body">To notice when you get home or leave, Android needs Good Intentions\' location access set to \"Allow all the time\". Your location is only checked against your home and never leaves this phone.\n\nOn the next screen, choose \"Allow all the time\".</string>
+    <string name="home_background_still_missing_toast">Home detection needs \"Allow all the time\" to work.</string>
+    <string name="home_background_rationale_continue">Continue</string>
+    <string name="onboarding_btn_set_home">Set home to my current location</string>
+    <string name="onboarding_home_saved">Home saved ✓</string>
 </resources>

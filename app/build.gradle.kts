@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace  = "com.example.adhdassistant"
+    namespace  = "com.example.goodintentions"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.adhdassistant"
+        applicationId = "com.example.goodintentions"
         minSdk        = 26
         targetSdk     = 36
         versionCode   = 1
@@ -109,4 +109,21 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.room.testing)
+}
+
+// Automatically uninstall the app before building to wipe all permission states
+tasks.register<Exec>("nukeAndResetAppState") {
+    // Dynamically look up the ApplicationExtension interface to get the SDK path safely in modern AGP
+    val androidExtension = extensions.getByType<com.android.build.api.dsl.ApplicationExtension>()
+    val sdkDir = providers.environmentVariable("ANDROID_HOME")
+        .orElse(providers.environmentVariable("ANDROID_SDK_ROOT"))
+        .getOrElse(androidExtension.sdkComponents.sdkDirectory.get().asFile.absolutePath)
+
+    val adbPath = "$sdkDir/platform-tools/adb"
+
+    // Targets the correct debug package name dynamically incorporating the suffix
+    commandLine(adbPath, "shell", "pm", "uninstall", "com.example.goodintentions.debug")
+
+    // Prevents the build from failing if the app isn't installed yet
+    isIgnoreExitValue = true
 }

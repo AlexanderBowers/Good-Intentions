@@ -1,0 +1,91 @@
+// ══════════════════════════════════════════════════════════════════════════════
+// FILE: app/src/main/java/com/example/goodintentions/GoodIntentionsApplication.kt
+// ══════════════════════════════════════════════════════════════════════════════
+
+package com.example.goodintentions
+
+import android.app.Application
+import com.example.goodintentions.config.ConfigRepository
+import com.example.goodintentions.context.HomeLocationManager
+import com.example.goodintentions.data.AppDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+
+/**
+ * Application class. Handles one-time startup tasks:
+ *   - Prune event log entries older than 90 days (keeps the DB lean)
+ *   - Re-register the home geofence, if a home is set
+ *
+ * Everything else uses lazy initialisation — no heavy work in onCreate().
+ *
+ * [configRepository] is the process-wide singleton for DataStore access.
+ * Activities and services must use this instance rather than constructing
+ * ConfigRepository themselves, to avoid the "multiple DataStore instances"
+ * IllegalStateException.
+ */
+class GoodIntentionsApplication : Application() {
+
+    /** Single DataStore-backed repository for the lifetime of the process. */
+    val configRepository: ConfigRepository by lazy { ConfigRepository(this) }
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        pruneOldEvents()
+        // Geofences are cleared by reboots, Play services updates and location toggles;
+        // re-registering on every process start is cheap and keeps home detection alive.
+        appScope.launch { HomeLocationManager(this@GoodIntentionsApplication).registerGeofence() }
+    }
+
+    private fun pruneOldEvents() {
+        appScope.launch {
+            val ninetyDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(90)
+            AppDatabase.getDatabase(this@GoodIntentionsApplication)
+                .activityEventDao()
+                .pruneOldEvents(ninetyDaysAgo)
+        }
+    }
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════════
+// FILE: app/proguard-rules.pro
+// ══════════════════════════════════════════════════════════════════════════════
+
+/*
+
+# ── Kotlin serialization ─────────────────────────────────────────────────────
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.AnnotationsKt
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keepclasseswithmembers class kotlinx.serialization.json.** { kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class com.example.goodintentions.**$$serializer { *; }
+-keepclassmembers class com.example.goodintentions.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.example.goodintentions.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# ── Room ─────────────────────────────────────────────────────────────────────
+-keep class * extends androidx.room.RoomDatabase
+-dontwarn androidx.room.paging.**
+
+# ── Billing ──────────────────────────────────────────────────────────────────
+-keep class com.android.billingclient.** { *; }
+
+# ── Data models (keep for Room + serialization) ───────────────────────────────
+-keep class com.example.goodintentions.data.** { *; }
+-keep class com.example.goodintentions.config.** { *; }
+-keep class com.example.goodintentions.domain.TriggerClause { *; }
+-keep class com.example.goodintentions.domain.TriggerClause$* { *; }
+
+# ── General Android ───────────────────────────────────────────────────────────
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+*/

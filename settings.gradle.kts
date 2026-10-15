@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ADHDAssistant"
+rootProject.name = "GoodIntentions"
 include(":app")

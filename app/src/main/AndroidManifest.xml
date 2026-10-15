@@ -2,16 +2,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
+    <!-- Usage tracking -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Context detection: movement + home geofence -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <application
-        android:name=".ADHDApplication"
+        android:name=".GoodIntentionsApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -19,7 +25,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ADHDAssistant">
+        android:theme="@style/Theme.GoodIntentions">
 
         <activity
             android:name=".ui.main.MainActivity"
@@ -43,25 +49,38 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:showOnLockScreen="true"
-            android:theme="@style/Theme.ADHDAssistant.Alert" />
+            android:theme="@style/Theme.GoodIntentions.Alert" />
 
         <activity
-            android:name=".ui.AlertExplanationActivity"
+            android:name=".ui.alert.AlertExplanationActivity"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:showOnLockScreen="true"
-            android:theme="@style/Theme.ADHDAssistant.Transparent" />
+            android:theme="@style/Theme.GoodIntentions.Transparent" />
 
+        <activity
+            android:name=".ui.alert.UsefulSessionActivity"
+            android:excludeFromRecents="true" />
+
+        <!-- Must match FOREGROUND_SERVICE_TYPE_SPECIAL_USE in UsageTrackingService.startForegroundCompat() -->
         <service
             android:name=".tracking.UsageTrackingService"
             android:foregroundServiceType="specialUse"
-            android:exported="false">
+            android:exported="false"
+            android:stopWithTask="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Focus tracking and app blocking based on user routines" />
+                android:value="Monitors foreground app usage so the user can be gently interrupted during self-defined focus routines." />
         </service>
 
         <receiver android:name=".tracking.ActivityTransitionReceiver" android:exported="false" />
+        <receiver android:name=".context.GeofenceBroadcastReceiver" android:exported="false" />
+
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 </manifest>

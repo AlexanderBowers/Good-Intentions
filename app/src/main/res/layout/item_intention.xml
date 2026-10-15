@@ -1,75 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView 
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="6dp"
-    app:cardBackgroundColor="#1E1E1E"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp">
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="14dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card_outlined">
 
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
+    <!-- Drag handle -->
+    <ImageView
+        android:id="@+id/ivDragHandle"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="12dp"
+        android:src="@drawable/ic_drag_handle"
+        android:contentDescription="@string/cd_drag_handle"
+        android:tint="?attr/colorOnSurfaceVariant" />
+
+    <!-- Intention text -->
+    <TextView
+        android:id="@+id/tvIntentionName"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginVertical="6dp"
-        app:cardBackgroundColor="#1E1E1E"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp">
+        android:layout_weight="1"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textStyle="bold"
+        android:textColor="?attr/colorOnSurface" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <ImageButton
-                android:id="@+id/btnCompleteIntention2"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Complete Intention"
-                app:srcCompat="@android:drawable/checkbox_on_background"
-                app:tint="@color/accent_green" />
-
-            <ImageView
-                android:id="@+id/imgDragHandle"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:contentDescription="Drag to reorder"
-                android:src="@android:drawable/ic_menu_sort_by_size"
-                app:tint="@color/text_secondary" />
-
-            <TextView
-                android:id="@+id/intentionNameText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp" />
-
-            <ImageButton
-                android:id="@+id/btnCompleteIntention"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Complete Intention"
-                android:src="@android:drawable/checkbox_on_background"
-                app:tint="@color/accent_green" />
-
-            <ImageButton
-                android:id="@+id/btnDeleteIntention"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Delete Intention"
-                android:src="@android:drawable/ic_menu_delete"
-                app:tint="@color/error_red" />
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
-</androidx.cardview.widget.CardView>
+</LinearLayout>

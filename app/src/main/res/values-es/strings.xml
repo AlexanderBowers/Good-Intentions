@@ -202,18 +202,18 @@
 
     <!-- P&#225;gina 1 - Bienvenida -->
     <string name="onboarding_welcome_title">Para personas con\nbuenas intenciones</string>
-    <string name="onboarding_welcome_body">Abriste el tel&#233;fono para buscar algo.\nY sin darte cuenta pas&#243; una hora.\n\nADHD Assistant te recuerda amablemente cuando llevas m&#225;s tiempo del planeado en una app.\n\nSin alarmas. Sin juicios. Solo un toque amable en el hombro.</string>
+    <string name="onboarding_welcome_body">Abriste el tel&#233;fono para buscar algo.\nY sin darte cuenta pas&#243; una hora.\n\nGood Intentions te recuerda amablemente cuando llevas m&#225;s tiempo del planeado en una app.\n\nSin alarmas. Sin juicios. Solo un toque amable en el hombro.</string>
     <string name="onboarding_privacy_note">&#x1F512; Tus datos nunca salen de tu tel&#233;fono.\nSin anuncios. Sin servidor. Solo t&#250;.</string>
 
     <!-- P&#225;gina 2 - Acceso de uso -->
     <string name="onboarding_usage_title">Un permiso necesario</string>
     <string name="onboarding_usage_body">Para saber qu&#233; app est&#225;s usando, necesito Acceso de uso. Es un permiso especial de Android &#8212; no hay ventana emergente. Tendr&#225;s que activar un interruptor en la configuraci&#243;n del sistema.</string>
-    <string name="onboarding_usage_steps">1. Toca &#8220;Configurar acceso&#8221; abajo\n2. Busca &#8220;ADHD Assistant&#8221; en la lista\n3. T&#243;calo y activa &#8220;Permitir acceso de uso&#8221;\n4. Regresa aqu&#237; &#8212; continuar&#233; autom&#225;ticamente</string>
+    <string name="onboarding_usage_steps">1. Toca &#8220;Configurar acceso&#8221; abajo\n2. Busca &#8220;Good Intentions&#8221; en la lista\n3. T&#243;calo y activa &#8220;Permitir acceso de uso&#8221;\n4. Regresa aqu&#237; &#8212; continuar&#233; autom&#225;ticamente</string>
 
     <!-- P&#225;gina 3 - Ubicaci&#243;n (opcional) -->
     <string name="onboarding_location_title">Detecci&#243;n en casa</string>
     <string name="onboarding_location_body">Si me dices d&#243;nde est&#225; tu casa, puedo pausar los recordatorios cuando salgas y reanudarlos al volver.\n\nEs completamente opcional &#8212; la app funciona perfectamente sin esto.</string>
-    <string name="onboarding_location_privacy">Tu ubicaci&#243;n solo se usa para saber cu&#225;ndo est&#225;s en casa. Nunca se guarda, comparte ni env&#237;a.</string>
+    <string name="onboarding_location_privacy">La ubicaci&#243;n de tu casa solo se guarda en este tel&#233;fono. Nunca se comparte ni se env&#237;a.</string>
 
     <!-- P&#225;gina 4 - Rutina -->
     <string name="onboarding_routine_title">Elige un punto de partida</string>

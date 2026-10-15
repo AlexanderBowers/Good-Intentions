@@ -1,8 +1,8 @@
-# ADHD Assistant
+# Good Intentions
 
 > A friendly nudge, when you need it.
 
-A free Android app for people who open their phone to Google something and find themselves on TikTok 45 minutes later. ADHD Assistant gently checks in when you've been on a single app longer than you planned — no judgment, no alarm, just a warm shoulder tap.
+A free Android app for people who open their phone to Google something and find themselves on TikTok 45 minutes later. Good Intentions gently checks in when you've been on a single app longer than you planned — no judgment, no alarm, just a warm shoulder tap.
 
 ---
 
@@ -28,7 +28,7 @@ No ads. Ever. Free tier is genuinely useful. Optional $0.99 Pro upgrade for rout
 ## Architecture
 
 ```
-app/src/main/java/com/example/adhdassistant/
+app/src/main/java/com/example/goodintentions/
 ├── billing/          Google Play In-App Purchases
 ├── config/           DataStore-based settings & routine models
 ├── data/             Room database (event log)
@@ -121,7 +121,8 @@ The app never requests camera, contacts, location, microphone, or any sensitive 
 | `ui/excluded/ExcludedAppsActivity.kt` | Intentional-apps list (Pro) |
 | `ui/routines/RoutineListActivity.kt` | Routine management with conflict info (Pro) |
 | `ui/settings/SettingsActivity.kt` | Settings, Pro billing, background toggle |
-| `BootReceiver.kt` + `ChoreListActivity` (in `BootAndChores.kt`) | Boot restart, Intentions list |
+| `BootReceiver.kt` | Boot restart |
+| `ui/intentions/IntentionListActivity.kt` | Intentions list |
 
 ### Resources
 
@@ -138,7 +139,7 @@ The app never requests camera, contacts, location, microphone, or any sensitive 
 |---|---|---|
 | `RoutineResolverTest.kt` | `src/test/` | 26 tests — inheritance, delta exclusions, merge |
 | `UsageEvaluatorTest.kt` | `src/test/` | 11 tests — timer logic, resets, exclusions |
-| `ChoreLogicTest.kt` | `src/test/` | Intention list ordering and mutation |
+| `IntentionLogicTest.kt` | `src/test/` | Intention list ordering and mutation |
 | `ActivityEventDaoTest.kt` | `src/androidTest/` | Room DAO — requires emulator |
 
 ---

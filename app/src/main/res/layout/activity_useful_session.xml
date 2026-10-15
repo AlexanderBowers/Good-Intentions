@@ -49,7 +49,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGiveSpace"
-            style="@style/Widget.ADHDAssistant.Button"
+            style="@style/Widget.GoodIntentions.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
@@ -57,7 +57,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNevermind"
-            style="@style/Widget.ADHDAssistant.Button.Text"
+            style="@style/Widget.GoodIntentions.Button.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
