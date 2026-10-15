@@ -22,6 +22,7 @@ import com.example.goodintentions.utils.PermissionManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.example.goodintentions.utils.applySystemBarPadding
@@ -238,6 +239,8 @@ class OnboardingActivity : AppCompatActivity() {
      */
     class LocationFragment : Fragment(R.layout.fragment_onboarding_location) {
 
+        private var geofenceRegistered = false
+
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
             view.findViewById<MaterialButton>(R.id.btnEnableLocation)?.setOnClickListener { onButtonClicked() }
@@ -258,8 +261,17 @@ class OnboardingActivity : AppCompatActivity() {
                 btn.isEnabled = true
                 when (result) {
                     is HomeLocationManager.SetHomeResult.Saved -> {
-                        // Ask for "Allow all the time" so arrivals and departures are detected.
-                        if (!result.geofenceActive) pm.requestLocationPermission(activity)
+                        // Explain, then ask for "Allow all the time" so arrivals and departures are detected.
+                        if (!result.geofenceActive) {
+                            MaterialAlertDialogBuilder(activity)
+                                .setTitle(R.string.home_background_rationale_title)
+                                .setMessage(R.string.home_background_rationale_body)
+                                .setPositiveButton(R.string.home_background_rationale_continue) { _, _ ->
+                                    pm.requestLocationPermission(activity)
+                                }
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show()
+                        }
                     }
                     HomeLocationManager.SetHomeResult.NoLocationPermission ->
                         pm.requestLocationPermission(activity)
@@ -279,6 +291,11 @@ class OnboardingActivity : AppCompatActivity() {
 
             viewLifecycleOwner.lifecycleScope.launch {
                 val homeSaved = config.getHomeLocation() != null
+                // Back from granting "Allow all the time": register the geofence now rather
+                // than waiting for the next app start.
+                if (homeSaved && pm.hasBackgroundLocationPermission() && !geofenceRegistered) {
+                    geofenceRegistered = HomeLocationManager(requireActivity()).registerGeofence()
+                }
                 when {
                     !pm.hasLocationPermission() -> {
                         btn.setText(R.string.onboarding_btn_enable_location)
