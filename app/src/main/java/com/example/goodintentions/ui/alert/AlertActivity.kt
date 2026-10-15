@@ -8,6 +8,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -21,6 +22,7 @@ import com.example.goodintentions.tracking.ReAlertTracker
 import com.example.goodintentions.tracking.UsageTrackingService
 import com.google.android.material.chip.Chip
 import com.google.android.material.shape.CornerFamily
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -47,6 +49,8 @@ class AlertActivity : AppCompatActivity() {
         const val EXTRA_INTENTION_TEXT = "intention_text"
         const val EXTRA_ALERT_LEVEL    = "alert_level"
         const val EXTRA_TRIGGER_TYPE   = "trigger_type"
+        const val EXTRA_ROUTINE_ID     = "routine_id"
+        const val EXTRA_ROUTINE_LABEL  = "routine_label"
 
         /** Alert fired by the time-based continuous-usage threshold. */
         const val TRIGGER_TYPE_THRESHOLD = "threshold"
@@ -64,8 +68,13 @@ class AlertActivity : AppCompatActivity() {
     private var alertLevel    = ReAlertTracker.AlertLevel.FIRST
     private var triggerType   = TRIGGER_TYPE_THRESHOLD
     private var selectedChip: String? = null
+    private var routineId: Long?   = null
+    private var routineLabel: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The sunrise gradient is a light background, so this screen always uses the
+        // light palette (dark text, dark status bar icons), even in dark mode.
+        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_NO
         super.onCreate(savedInstanceState)
 
         // Show on lock screen -- shoulder tap, not alarm
@@ -107,12 +116,25 @@ class AlertActivity : AppCompatActivity() {
             ?.let { runCatching { ReAlertTracker.AlertLevel.valueOf(it) }.getOrNull() }
             ?: ReAlertTracker.AlertLevel.FIRST
         triggerType   = intent.getStringExtra(EXTRA_TRIGGER_TYPE) ?: TRIGGER_TYPE_THRESHOLD
+        routineId     = intent.getLongExtra(EXTRA_ROUTINE_ID, -1L).takeIf { it != -1L }
+        routineLabel  = intent.getStringExtra(EXTRA_ROUTINE_LABEL)
+
+        if (!routineLabel.isNullOrBlank()) {
+            binding.tvRoutineLabel.text       = routineLabel
+            binding.tvRoutineLabel.visibility = View.VISIBLE
+        }
 
         applyWindowInsets()
         setupGreeting()
         setupIntentionCard()
         setupGroundingChips()
         setupButtons()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recreate()
     }
 
     private fun applyWindowInsets() {
@@ -231,11 +253,13 @@ class AlertActivity : AppCompatActivity() {
 
     private fun handleDone() {
         logAction("MOVED")
+        startService(UsageTrackingService.alertResponseIntent(this, "MOVED"))
         showGroundingMoment()
     }
 
     private fun handleUseful() {
         logAction("USEFUL")
+        startService(UsageTrackingService.alertResponseIntent(this, "USEFUL"))
         startActivity(Intent(this, UsefulSessionActivity::class.java))
         sendSnoozeToService(15)
         finish()
@@ -243,6 +267,7 @@ class AlertActivity : AppCompatActivity() {
 
     private fun handleContinue() {
         logAction("IGNORED")
+        startService(UsageTrackingService.alertResponseIntent(this, "IGNORED"))
         finish()
     }
 
@@ -277,13 +302,24 @@ class AlertActivity : AppCompatActivity() {
             binding.tvGroundingIntention.text         = intentionText
         }
 
-        binding.btnGroundingDone.setOnClickListener { finish() }
+        binding.btnGroundingDone.setOnClickListener {
+            // "Wrapping up" means leaving the app that triggered the check-in.
+            startActivity(
+                Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            finish()
+        }
     }
 
     private fun logAction(action: String) {
         lifecycleScope.launch {
-            // 1. Grab the full active routine so we have its name and threshold
-            val routine = configRepository.getActiveRoutine() ?: com.example.goodintentions.config.ConfigRepository.buildDefaultRoutine()
+            // 1. The routine that fired this check-in (falls back to whatever is active now)
+            val routines = configRepository.routineListFlow.first()
+            val routine = routines.firstOrNull { it.id == routineId }
+                ?: configRepository.getActiveRoutine()
+                ?: com.example.goodintentions.config.ConfigRepository.buildDefaultRoutine()
             val routineId = routine.id
             val routineName = routine.name
             val currentThreshold = routine.alertThresholdMinutes ?: 5

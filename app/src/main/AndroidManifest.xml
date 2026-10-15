@@ -16,6 +16,19 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
+    <!-- Android 11+ package visibility: app names for check-ins, and the home screen
+         package so time on the launcher never counts as app usage. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <application
         android:name=".GoodIntentionsApplication"
         android:allowBackup="true"
@@ -47,6 +60,7 @@
         <activity
             android:name=".ui.alert.AlertActivity"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:launchMode="singleTask"
             android:showOnLockScreen="true"
             android:theme="@style/Theme.GoodIntentions.Alert" />
@@ -54,6 +68,7 @@
         <activity
             android:name=".ui.alert.AlertExplanationActivity"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:launchMode="singleTask"
             android:showOnLockScreen="true"
             android:theme="@style/Theme.GoodIntentions.Transparent" />

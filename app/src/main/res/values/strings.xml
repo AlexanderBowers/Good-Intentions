@@ -29,7 +29,7 @@
     <string name="alert_emoji_many">😄</string>
     <string name="alert_message_many">You\'ve been here a while. Want to try putting it down, just this once?\nYou can always come back.</string>
 
-    <string name="alert_greeting_on_open">Quick intention check 🎯</string>
+    <string name="alert_greeting_on_open">Quick intention check</string>
     <string name="alert_message_on_open">You just opened &lt;b>%1$s&lt;/b>.\nWhat\'s your intention for this session?</string>
 
     <string name="alert_grounding_label">What brought you here?</string>

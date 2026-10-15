@@ -1,61 +1,92 @@
 package com.example.goodintentions.tracking
 
-import android.app.*
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.example.goodintentions.R
 import com.example.goodintentions.GoodIntentionsApplication
+import com.example.goodintentions.R
 import com.example.goodintentions.data.ActivityEvent
 import com.example.goodintentions.data.AppDatabase
-import com.example.goodintentions.domain.TriggerClause
 import com.example.goodintentions.domain.ResolvedRoutine
+import com.example.goodintentions.domain.TriggerClause
 import com.example.goodintentions.ui.alert.AlertActivity
-import com.example.goodintentions.ui.alert.AlertExplanationActivity
 import com.google.android.gms.location.ActivityRecognition
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.Calendar
 
+/**
+ * File: app/src/main/java/com/example/goodintentions/tracking/UsageTrackingService.kt
+ *
+ * Foreground service (type specialUse) that checks the foreground app every
+ * [CHECK_INTERVAL_MS] and shows the check-in screen when the active routine says so.
+ *
+ * Decision logic lives in [UsageSessionEvaluator] and foreground detection in
+ * [ForegroundAppTracker]; both are plain Kotlin and unit tested. This class only
+ * wires them to Android: usage events, routines, home detection, snooze, alerts.
+ *
+ * Showing AlertActivity from the background needs "Display over other apps"
+ * (SYSTEM_ALERT_WINDOW); without it Android blocks the launch.
+ */
 class UsageTrackingService : Service() {
 
     companion object {
-        const val CHANNEL_ID = "adhd_tracking_channel"
+        const val CHANNEL_ID      = "tracking_channel"
         const val NOTIFICATION_ID = 1001
         private const val CHECK_INTERVAL_MS = 30_000L
-        private const val SNOOZE_EXTRA = "snooze_minutes"
         private const val TAG = "UsageTrackingService"
-        private const val GRACE_PERIOD_MS = 90_000L
+
+        private const val EXTRA_SNOOZE_MINUTES = "snooze_minutes"
+        private const val EXTRA_ALERT_RESPONSE = "alert_response"
 
         const val ACTION_UPDATE_ACTIVITY_STATE = "com.example.goodintentions.UPDATE_ACTIVITY_STATE"
-        const val EXTRA_ACTIVITY_TYPE = "activity_type"
-        const val EXTRA_ACTIVITY_CONFIDENCE = "activity_confidence"
+        const val EXTRA_ACTIVITY_TYPE          = "activity_type"
+        const val EXTRA_ACTIVITY_CONFIDENCE    = "activity_confidence"
 
-        fun snoozeIntent(context: android.content.Context, minutes: Int): Intent =
-            Intent(context, UsageTrackingService::class.java).apply {
-                putExtra(SNOOZE_EXTRA, minutes)
-            }
+        /** First look-back when the service starts, to learn what is already in front. */
+        private const val INITIAL_EVENT_WINDOW_MS = 60 * 60_000L
+
+        fun snoozeIntent(context: Context, minutes: Int): Intent =
+            Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_SNOOZE_MINUTES, minutes)
+
+        /** How the user answered a check-in: MOVED, USEFUL, IGNORED or SNOOZED. */
+        fun alertResponseIntent(context: Context, action: String): Intent =
+            Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_ALERT_RESPONSE, action)
     }
 
     private val configRepository get() = (applicationContext as GoodIntentionsApplication).configRepository
     private lateinit var database: AppDatabase
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var trackingJob: Job? = null
+
+    private val evaluator         = UsageSessionEvaluator()
+    private val foregroundTracker = ForegroundAppTracker()
+    private val reAlertTracker    = ReAlertTracker()
+    private var lastEventQueryMs  = 0L
+    private val launcherPackages by lazy { findLauncherPackages() }
 
     private val heuristicsEngine = MovementHeuristicsEngine()
     private var isUserMoving = true
     private var activityRecognitionPendingIntent: PendingIntent? = null
-
-    private var continuousUsageStartTime = 0L
-    private var isCurrentlyUsingPhone = false
-    private var lastForegroundPackage: String? = null
-    private var snoozedUntilMs = 0L
-    private var trackingJob: Job? = null
-    private var savedPackage: String? = null
-    private var savedUsageStartTime: Long = 0L
-    private var savedSessionEndMs: Long = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -72,16 +103,26 @@ class UsageTrackingService : Service() {
         if (intent?.action == ACTION_UPDATE_ACTIVITY_STATE) {
             val type = intent.getIntExtra(EXTRA_ACTIVITY_TYPE, -1)
             val conf = intent.getIntExtra(EXTRA_ACTIVITY_CONFIDENCE, 0)
-            if (type != -1) {
-                val trulyStill = heuristicsEngine.processNewState(type, conf)
-                isUserMoving = !trulyStill
-            }
+            if (type != -1) isUserMoving = !heuristicsEngine.processNewState(type, conf)
             return START_STICKY
         }
 
-        val snoozeMinutes = intent?.getIntExtra(SNOOZE_EXTRA, 0) ?: 0
+        intent?.getStringExtra(EXTRA_ALERT_RESPONSE)?.let { action ->
+            when (action) {
+                "MOVED", "SNOOZED"  -> reAlertTracker.recordDone()
+                "IGNORED", "USEFUL" -> reAlertTracker.recordContinue()
+            }
+            Log.d(TAG, "Alert response $action -> next level ${reAlertTracker.currentAlertLevel()}")
+            return START_STICKY
+        }
+
+        val snoozeMinutes = intent?.getIntExtra(EXTRA_SNOOZE_MINUTES, 0) ?: 0
         if (snoozeMinutes > 0) {
-            snoozedUntilMs = System.currentTimeMillis() + (snoozeMinutes * 60_000L)
+            serviceScope.launch {
+                configRepository.setSnoozedUntilMs(System.currentTimeMillis() + snoozeMinutes * 60_000L)
+            }
+            reAlertTracker.recordDone()
+            Log.d(TAG, "Snoozed for $snoozeMinutes min")
             return START_STICKY
         }
 
@@ -105,18 +146,22 @@ class UsageTrackingService : Service() {
         }
     }
 
+    // ─── Foreground notification ──────────────────────────────────────────────
+
     private fun startForegroundCompat() {
         val notification = buildNotification()
         if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIFICATION_ID, notification,
-                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            startForeground(
+                NOTIFICATION_ID, notification,
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
     }
 
     private fun buildNotification(): Notification {
-        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+        val launchIntent  = packageManager.getLaunchIntentForPackage(packageName)
         val pendingIntent = PendingIntent.getActivity(
             this, 0, launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -143,9 +188,14 @@ class UsageTrackingService : Service() {
                 enableLights(false)
                 enableVibration(false)
             }
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java).apply {
+                createNotificationChannel(channel)
+                deleteNotificationChannel("adhd_tracking_channel") // pre-rename channel
+            }
         }
     }
+
+    // ─── Tracking loop ────────────────────────────────────────────────────────
 
     private fun startTracking() {
         trackingJob?.cancel()
@@ -154,23 +204,29 @@ class UsageTrackingService : Service() {
             ActivityRecognition.getClient(this)
                 .requestActivityUpdates(10_000L, activityRecognitionPendingIntent!!)
         } catch (e: SecurityException) {
-            Log.e(TAG, "Missing Activity Recognition permission", e)
+            Log.w(TAG, "Activity recognition permission not granted; movement data unavailable")
         }
 
         trackingJob = serviceScope.launch {
             while (isActive) {
-                try { tick() } catch (e: Exception) { Log.e(TAG, "Error", e) }
+                try { tick() } catch (e: Exception) { Log.e(TAG, "Tick failed", e) }
                 delay(CHECK_INTERVAL_MS)
             }
         }
     }
 
     private suspend fun tick() {
-        if (System.currentTimeMillis() < snoozedUntilMs) return
+        val now = System.currentTimeMillis()
+        val foreground = getForegroundPackage(now)
+
+        if (now < configRepository.getSnoozedUntilMs()) {
+            evaluator.reset()
+            return
+        }
 
         // Home detection: when a home is set, check-ins only run while the user is there.
         if (configRepository.getHomeLocation() != null && !configRepository.isAtHome()) {
-            resetTracking()
+            evaluator.reset()
             heuristicsEngine.resetBuffer()
             return
         }
@@ -178,140 +234,111 @@ class UsageTrackingService : Service() {
         // No routine active right now (off-day, outside hours, manual routine switched off)
         val routine = configRepository.getActiveResolvedRoutine()
         if (routine == null) {
-            resetTracking()
+            evaluator.reset()
             heuristicsEngine.resetBuffer()
             return
         }
 
-        if (!isWithinActiveHours(routine.startHour, routine.endHour)) {
-            resetTracking()
-            heuristicsEngine.resetBuffer()
-            return
-        }
+        // Screen off / idle ends the "keep going" streak.
+        if (foreground == null) reAlertTracker.reset()
 
-        val foregroundPackage = getForegroundPackage()
+        val excluded = if (configRepository.isProVersion()) routine.excludedApps else emptySet()
+        val rules = UsageSessionEvaluator.Rules(
+            thresholdMs     = routine.alertThresholdMinutes * 60_000L,
+            onOpenPackages  = routine.onOpenPromptPackages,
+            ignoredPackages     = excluded + launcherPackages,
+            transparentPackages = setOf(packageName)
+        )
 
-        if (foregroundPackage == null) {
-            resetTracking(clearSaved = false)
-            return
-        }
-
-        if (foregroundPackage == packageName) return
-
-        if (configRepository.isProVersion() && routine.excludedApps.contains(foregroundPackage)) {
-            resetTracking()
-            return
-        }
-
-        val now = System.currentTimeMillis()
-
-        if (!isCurrentlyUsingPhone || foregroundPackage != lastForegroundPackage) {
-            if (isCurrentlyUsingPhone && lastForegroundPackage != null) {
-                savedPackage        = lastForegroundPackage
-                savedUsageStartTime = continuousUsageStartTime
-                savedSessionEndMs   = now
-            }
-
-            isCurrentlyUsingPhone = true
-            lastForegroundPackage = foregroundPackage
-
-            val resuming = foregroundPackage == savedPackage && (now - savedSessionEndMs) < GRACE_PERIOD_MS
-            if (resuming) {
-                val accumulatedMs        = savedSessionEndMs - savedUsageStartTime
-                continuousUsageStartTime = now - accumulatedMs
-            } else {
-                continuousUsageStartTime = now
-            }
-
-            if (!resuming && foregroundPackage in routine.onOpenPromptPackages) {
-                triggerAlert(foregroundPackage, 0L, routine, AlertActivity.TRIGGER_TYPE_ON_OPEN)
-            }
-        } else {
-            val durationMs  = now - continuousUsageStartTime
-            val thresholdMs = routine.alertThresholdMinutes * 60_000L
-
-            if (durationMs >= thresholdMs) {
-                triggerAlert(foregroundPackage, durationMs, routine, AlertActivity.TRIGGER_TYPE_THRESHOLD)
-                resetTracking()
-            }
+        when (val decision = evaluator.evaluate(now, foreground, rules)) {
+            is UsageSessionEvaluator.Decision.Alert -> triggerAlert(decision, routine)
+            UsageSessionEvaluator.Decision.None     -> Unit
         }
     }
 
-    private fun resetTracking(clearSaved: Boolean = true) {
-        isCurrentlyUsingPhone = false
-        continuousUsageStartTime = 0L
-        lastForegroundPackage = null
-        if (clearSaved) {
-            savedPackage        = null
-            savedUsageStartTime = 0L
-            savedSessionEndMs   = 0L
+    /**
+     * Folds usage events since the last tick into [foregroundTracker].
+     * Returns null when the screen is off.
+     */
+    private fun getForegroundPackage(now: Long): String? {
+        val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (!power.isInteractive) {
+            foregroundTracker.clear()
+            return null
         }
-    }
-
-    private fun getForegroundPackage(): String? {
         return try {
-            val usm = getSystemService(USAGE_STATS_SERVICE) as UsageStatsManager
-            val now = System.currentTimeMillis()
-            val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 10_000L, now)
-            stats?.filter { it.lastTimeUsed > 0 }
-                ?.maxByOrNull { it.lastTimeUsed }
-                ?.packageName
-                ?.takeIf { it.isNotEmpty() }
+            val usm   = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val from  = if (lastEventQueryMs == 0L) now - INITIAL_EVENT_WINDOW_MS else lastEventQueryMs
+            val events = usm.queryEvents(from, now)
+            val event  = UsageEvents.Event()
+            while (events.hasNextEvent()) {
+                events.getNextEvent(event)
+                when (event.eventType) {
+                    UsageEvents.Event.ACTIVITY_RESUMED ->
+                        foregroundTracker.onEvent(ForegroundAppTracker.AppEvent.RESUMED, event.packageName)
+                    UsageEvents.Event.ACTIVITY_PAUSED ->
+                        foregroundTracker.onEvent(ForegroundAppTracker.AppEvent.PAUSED, event.packageName)
+                }
+            }
+            lastEventQueryMs = now
+            foregroundTracker.current
         } catch (e: Exception) {
+            Log.e(TAG, "queryEvents failed", e)
             null
         }
     }
 
-    private suspend fun triggerAlert(
-        packageName: String,
-        durationMs: Long,
-        routine: ResolvedRoutine,
-        triggerType: String = AlertActivity.TRIGGER_TYPE_THRESHOLD
-    ) {
-        val clause = if (triggerType == AlertActivity.TRIGGER_TYPE_ON_OPEN) {
-            TriggerClause.OnOpen(routineId = routine.id, routineName = routine.name)
-        } else {
-            TriggerClause.ContinuousUsage(thresholdMinutes = routine.alertThresholdMinutes, routineId = routine.id, routineName = routine.name)
-        }
-
-        val event = ActivityEvent(
-            activeRoutineIds = Json.encodeToString(listOf(routine.id)),
-            activeRoutineNames = Json.encodeToString(listOf(routine.name)),
-            triggeringRoutineId = routine.id,
-            triggeringRoutineName = routine.name,
-            triggerClause = clause.toJson(),
-            timestamp = System.currentTimeMillis(),
-            appPackage = packageName,
-            durationMs = durationMs,
-            actionTaken = "TRIGGERED"
-        )
-        database.activityEventDao().insertEvent(event)
-
-        val bundle = AlertTriggerBundle(
-            routineId         = routine.id,
-            routineName       = routine.name,
-            locationName      = routine.locationName ?: routine.name,
-            accumulatedTimeMs = durationMs,
-            thresholdMs       = routine.alertThresholdMinutes * 60_000L,
-            distractingApp    = packageName,
-            requiresMovement  = true,
-            userWasStill      = !isUserMoving,
-            allowedAppWasOpen = false
-        )
-
-        val alertIntent = Intent(this, AlertExplanationActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(AlertExplanationActivity.EXTRA_BUNDLE, bundle)
-        }
-        startActivity(alertIntent)
+    private fun findLauncherPackages(): Set<String> {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return packageManager.queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
+            .map { it.activityInfo.packageName }
+            .toSet()
     }
 
-    private fun isWithinActiveHours(startHour: Int, endHour: Int): Boolean {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return if (startHour <= endHour) {
-            hour in startHour until endHour
+    // ─── Alert ────────────────────────────────────────────────────────────────
+
+    private suspend fun triggerAlert(alert: UsageSessionEvaluator.Decision.Alert, routine: ResolvedRoutine) {
+        val onOpen = alert.trigger == UsageSessionEvaluator.Trigger.ON_OPEN
+        Log.d(TAG, "Check-in: ${alert.trigger} in ${alert.packageName} after ${alert.durationMs / 1000}s (${routine.name})")
+
+        val clause = if (onOpen) {
+            TriggerClause.OnOpen(routineId = routine.id, routineName = routine.name)
         } else {
-            hour >= startHour || hour < endHour
+            TriggerClause.ContinuousUsage(
+                thresholdMinutes = routine.alertThresholdMinutes,
+                routineId        = routine.id,
+                routineName      = routine.name
+            )
         }
+
+        database.activityEventDao().insertEvent(
+            ActivityEvent(
+                activeRoutineIds      = Json.encodeToString(listOf(routine.id)),
+                activeRoutineNames    = Json.encodeToString(listOf(routine.name)),
+                triggeringRoutineId   = routine.id,
+                triggeringRoutineName = routine.name,
+                triggerClause         = clause.toJson(),
+                timestamp             = System.currentTimeMillis(),
+                appPackage            = alert.packageName,
+                durationMs            = alert.durationMs,
+                actionTaken           = "TRIGGERED"
+            )
+        )
+
+        val intention = configRepository.getTopIntention()?.text
+        val alertIntent = Intent(this, AlertActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(AlertActivity.EXTRA_DURATION_MS, alert.durationMs)
+            putExtra(AlertActivity.EXTRA_APP_PACKAGE, alert.packageName)
+            putExtra(AlertActivity.EXTRA_INTENTION_TEXT, intention)
+            putExtra(AlertActivity.EXTRA_ALERT_LEVEL, reAlertTracker.currentAlertLevel().name)
+            putExtra(
+                AlertActivity.EXTRA_TRIGGER_TYPE,
+                if (onOpen) AlertActivity.TRIGGER_TYPE_ON_OPEN else AlertActivity.TRIGGER_TYPE_THRESHOLD
+            )
+            putExtra(AlertActivity.EXTRA_ROUTINE_ID, routine.id)
+            putExtra(AlertActivity.EXTRA_ROUTINE_LABEL, "${routine.emoji} ${routine.name}")
+        }
+        startActivity(alertIntent)
     }
 }

@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.goodintentions.R
 import com.example.goodintentions.tracking.AlertTriggerBundle
+import com.example.goodintentions.tracking.UsageTrackingService
 import com.example.goodintentions.utils.applySystemBarPadding
 
 class AlertExplanationActivity : AppCompatActivity() {
@@ -56,8 +57,14 @@ class AlertExplanationActivity : AppCompatActivity() {
 
         titleText.text = "Pause & Check In"
 
+        val appLabel = runCatching {
+            packageManager.getApplicationLabel(
+                packageManager.getApplicationInfo(bundle.distractingApp, 0)
+            ).toString()
+        }.getOrElse { bundle.distractingApp }
+
         messageText.text =
-            "You've been in ${bundle.distractingApp} for a while.\n\n" +
+            "You've been in $appLabel for a while.\n\n" +
                     "This isn't a failure — just a moment to choose what comes next."
 
         if (bundle.userWasStill && bundle.requiresMovement) {
@@ -72,9 +79,15 @@ class AlertExplanationActivity : AppCompatActivity() {
         }
 
         snoozeButton.setOnClickListener {
-            // Optional: send snooze intent to UsageTrackingService
+            startService(UsageTrackingService.snoozeIntent(this, 10))
             finish()
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recreate()
     }
 
     override fun onStop() {

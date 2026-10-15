@@ -20,6 +20,19 @@
             android:paddingBottom="40dp"
             android:gravity="center_horizontal">
 
+            <!-- Which routine fired this check-in, e.g. "🎮 Critical Count" -->
+            <TextView
+                android:id="@+id/tvRoutineLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:background="@drawable/bg_card_outlined"
+                android:textSize="14sp"
+                android:textColor="@color/on_surface"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvEmoji"
                 android:layout_width="wrap_content"
