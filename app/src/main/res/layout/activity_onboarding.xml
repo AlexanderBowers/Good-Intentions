@@ -22,7 +22,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp"
         android:background="@color/background"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -41,12 +43,9 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNext"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:text="@string/onboarding_btn_next"
-            android:textSize="16sp"
-            android:fontFamily="@font/nunito"
-            style="@style/Widget.Material3.Button"
-            app:cornerRadius="999dp" />
+            style="@style/Widget.GoodIntentions.Button.Primary" />
 
         <!-- Secondary action (skip — visible on optional pages only) -->
         <com.google.android.material.button.MaterialButton
@@ -56,8 +55,7 @@
             android:layout_marginTop="8dp"
             android:text="@string/onboarding_btn_skip"
             android:visibility="gone"
-            style="@style/Widget.Material3.Button.TextButton"
-            app:cornerRadius="999dp" />
+            style="@style/Widget.GoodIntentions.Button.RowText" />
 
     </LinearLayout>
 

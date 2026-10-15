@@ -142,7 +142,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnRestorePurchase.setOnClickListener {
             lifecycleScope.launch {
                 billingManager.restorePurchases()
-                Toast.makeText(this@SettingsActivity, "Checking for previous purchase…", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@SettingsActivity, R.string.settings_restore_checking, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -256,14 +256,17 @@ class SettingsActivity : AppCompatActivity() {
     private fun updateProButton(isPro: Boolean) {
         if (isPro) {
             binding.btnUpgradePro.text = getString(R.string.settings_pro_active)
-            binding.btnUpgradePro.isEnabled = false
-            binding.btnRestorePurchase.isEnabled = false
+            // Shown as a confirmation rather than a greyed-out button.
+            binding.btnUpgradePro.isEnabled = true
+            binding.btnUpgradePro.isClickable = false
+            binding.btnRestorePurchase.visibility = View.GONE
         } else {
             val price = billingManager.getFormattedPrice()
-            binding.btnUpgradePro.text = if (price != null) "Upgrade to Pro — $price"
+            binding.btnUpgradePro.text = if (price != null) getString(R.string.settings_upgrade, price)
                                          else getString(R.string.settings_upgrade_default)
             binding.btnUpgradePro.isEnabled = true
-            binding.btnRestorePurchase.isEnabled = true
+            binding.btnUpgradePro.isClickable = true
+            binding.btnRestorePurchase.visibility = View.VISIBLE
         }
     }
 

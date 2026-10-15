@@ -19,69 +19,69 @@
     <string name="nav_routines">🗂 Rutinas</string>
 
     <!-- Pantalla de alerta -->
-    <string name="alert_greeting_first">¡Check-in rápido!</string>
-    <string name="alert_emoji_first">👋</string>
-    <string name="alert_message_first">Llevas aquí unos &lt;b>%1$s minutos&lt;/b>.\nTotalmente bien — solo quería saludarte 🙂</string>
+    <string name="alert_greeting_first">Momento de revisar</string>
+    <string name="alert_emoji_first">🧭</string>
+    <string name="alert_message_first">Llevas aquí unos &lt;b>%1$s minutos&lt;/b>.&lt;br>Una pausa breve para revisar tu plan.</string>
 
-    <string name="alert_greeting_repeat">¡Hola de nuevo!</string>
-    <string name="alert_emoji_repeat">😊</string>
-    <string name="alert_message_repeat">Sigues aquí — llevas unos &lt;b>%1$s minutos&lt;/b> ahora.\nSin problema, aquí contigo.</string>
+    <string name="alert_greeting_repeat">Actualización de la sesión</string>
+    <string name="alert_emoji_repeat">⏱️</string>
+    <string name="alert_message_repeat">Unos &lt;b>%1$s minutos&lt;/b> en esta sesión hasta ahora.&lt;br>Tu lista está abajo cuando quieras cambiar de actividad.</string>
 
-    <string name="alert_greeting_many">¡Seguimos encontrándonos!</string>
-    <string name="alert_emoji_many">😄</string>
-    <string name="alert_message_many">Llevas un buen rato aquí. ¿Quieres intentar dejarlo por esta vez?\nSiempre puedes volver.</string>
+    <string name="alert_greeting_many">Sesión prolongada</string>
+    <string name="alert_emoji_many">🌿</string>
+    <string name="alert_message_many">Llevas un buen rato en esta app.&lt;br>Aquí tienes tu plan cuando quieras volver a él.</string>
 
-    <string name="alert_grounding_label">¿Qué te trajo aquí? (opcional)</string>
+    <string name="alert_grounding_label">Actividad actual (contexto opcional)</string>
     <string name="alert_chip_browsing">Solo navegando</string>
     <string name="alert_chip_lookup">Buscando algo</string>
-    <string name="alert_chip_fun">Algo divertido</string>
-    <string name="alert_chip_work">Trabajo</string>
+    <string name="alert_chip_fun">Descansando / ocio</string>
+    <string name="alert_chip_work">Trabajo / tarea</string>
     <string name="alert_chip_social">Poniéndome al día</string>
 
-    <string name="alert_btn_done">Ya terminé — llévame al inicio</string>
-    <string name="alert_btn_useful">Dame 15 minutos más</string>
-    <string name="alert_btn_continue">Seguir · avísame otra vez en %1$d min</string>
+    <string name="alert_btn_done">Terminar y volver a mi plan</string>
+    <string name="alert_btn_useful">Quedarme aquí 15 minutos</string>
+    <string name="alert_btn_continue">Continuar · revisar de nuevo en %1$d min</string>
 
-    <string name="grounding_emoji">🌱</string>
-    <string name="grounding_title">Bien hecho.</string>
-    <string name="grounding_message_with_chip">Estabas %1$s — y ahora sigues adelante.\nEso es todo. 🙂</string>
-    <string name="grounding_message_generic">Cada vez que lo notas y haces una pausa, eso es una victoria.\nEn serio.</string>
-    <string name="grounding_top_intention">📋 A continuación</string>
-    <string name="grounding_cta">¡Vamos! 🚀</string>
+    <string name="grounding_emoji">🧭</string>
+    <string name="grounding_title">De vuelta a tu día</string>
+    <string name="grounding_message_with_chip">Terminando: %1$s.\nEsto es lo que tenías previsto a continuación.</string>
+    <string name="grounding_message_generic">Saliendo de la app.\nUn recordatorio rápido de dónde lo dejaste.</string>
+    <string name="grounding_top_intention">Lo siguiente en tu lista</string>
+    <string name="grounding_cta">Ir a la pantalla de inicio</string>
 
     <!-- Flujo "Estoy haciendo algo útil" -->
 
     <!-- Sugerencia adaptativa -->
-    <string name="adaptive_title">¿Quieres ajustar tu tiempo? 🤔</string>
-    <string name="adaptive_message">Has estado continuando más allá de tus check-ins mucho últimamente — y está bien. ¿Quieres intentar hacer check-in cada %1$d minutos en lugar de %2$d? Siempre podemos cambiarlo.</string>
+    <string name="adaptive_title">¿Ajustar el intervalo de revisión?</string>
+    <string name="adaptive_message">Has continuado en las últimas revisiones de esta rutina. ¿Quieres cambiar el intervalo a cada %1$d minutos en lugar de %2$d? Puedes volver a cambiarlo cuando quieras.</string>
     <string name="adaptive_btn_yes">Sí, vamos a intentarlo</string>
     <string name="adaptive_btn_no">Dejarlo como está</string>
 
     <!-- Resumen de sesión -->
     <string name="summary_channel_name">Resumen diario</string>
-    <string name="summary_channel_desc">Una nota amable al final de la sesión</string>
-    <string name="summary_title">Por ahora es suficiente 🌙</string>
-    <string name="summary_zero">Sin check-ins hoy — el rastreador está listo cuando tú lo estés.</string>
-    <string name="summary_one">1 check-in hoy. Cada uno cuenta 🌟</string>
-    <string name="summary_few">%1$d check-ins hoy. Cada uno es un momento de autoconciencia.\nEso es genial.</string>
-    <string name="summary_many">%1$d check-ins hoy — de verdad te estás prestando atención.\n🌟 Eso importa mucho.</string>
+    <string name="summary_channel_desc">Una nota breve cuando dejas el teléfono</string>
+    <string name="summary_title">Revisiones de hoy</string>
+    <string name="summary_zero">Sin revisiones hoy.</string>
+    <string name="summary_one">1 revisión registrada hoy.</string>
+    <string name="summary_few">%1$d revisiones registradas hoy.</string>
+    <string name="summary_many">%1$d revisiones registradas hoy. Tu resumen semanal tiene los detalles.</string>
 
     <!-- Intenciones -->
-    <string name="intentions_screen_title">Intenciones 📋</string>
-    <string name="intentions_screen_subtitle">Aparecen en tus check-ins como un recordatorio amable de lo que estabas haciendo.</string>
-    <string name="intentions_hint">¿Qué quieres lograr?</string>
+    <string name="intentions_screen_title">Mis intenciones</string>
+    <string name="intentions_screen_subtitle">Tu primer elemento aparece en las revisiones como recordatorio de lo que planeabas retomar.</string>
+    <string name="intentions_hint">Añade una tarea o un foco…</string>
     <string name="intentions_add">Agregar</string>
     <string name="intentions_save">Guardar intenciones</string>
-    <string name="intentions_empty">Nada aquí todavía.\nAgrega lo que planeas hacer hoy.</string>
-    <string name="intentions_hint_reorder">Arrastra para reordenar · desliza a la izquierda para eliminar</string>
+    <string name="intentions_empty">No hay intenciones por ahora.\nAñade lo que quieras recordar hoy.</string>
+    <string name="intentions_hint_reorder">El primero aparece en las revisiones · toca ↑ para subir o ✕ para quitar</string>
     <string name="intentions_undo_remove">Deshacer</string>
-    <string name="intentions_on_alert">Estabas planeando:</string>
+    <string name="intentions_on_alert">En tu lista ahora mismo</string>
 
     <!-- Rutinas / Perfiles (Pro) -->
     <string name="routines_title">Rutinas</string>
-    <string name="routines_subtitle">Diferentes ritmos para diferentes partes de tu día.</string>
-    <string name="routines_active_now">Activo ahora ✓</string>
-    <string name="routines_auto_label">Auto</string>
+    <string name="routines_subtitle">Define intervalos y horarios de revisión distintos para cada parte del día.</string>
+    <string name="routines_active_now">Activa ahora</string>
+    <string name="routines_auto_label">Programada</string>
     <string name="routines_add">Nueva rutina</string>
     <string name="routines_delete_confirm">¿Eliminar \"%1$s\"?</string>
     <string name="routines_delete_confirm_detail">Esto no se puede deshacer. Las rutinas secundarias que la heredan perderán su padre.</string>
@@ -95,27 +95,27 @@
     <string name="settings_title">Configuración</string>
     <string name="settings_usage_permission">Acceso de uso</string>
     <string name="settings_usage_permission_desc">Necesario para ver qué app está en primer plano. Tus datos permanecen en tu dispositivo.</string>
-    <string name="settings_grant">Configurar acceso</string>
+    <string name="settings_grant">Activar acceso de uso</string>
     <string name="settings_checkin_after">Check-in después de</string>
     <string name="settings_checkin_unit">minutos</string>
     <string name="settings_active_hours">Cuándo hacer check-in</string>
-    <string name="settings_background">Recordatorios</string>
-    <string name="settings_background_desc">Desactívalo para pausar todos los recordatorios. No se rastrea nada mientras estén desactivados.</string>
-    <string name="settings_excluded">Apps que uso intencionalmente (Pro)</string>
+    <string name="settings_background">Asistente de revisiones en segundo plano</string>
+    <string name="settings_background_desc">Pausa o reanuda todas las revisiones. No se supervisa ninguna app mientras está en pausa.</string>
+    <string name="settings_excluded">Lista de apps intencionales (Pro)</string>
     <string name="settings_excluded_desc">Estas no activarán un check-in.</string>
     <string name="settings_upgrade">Desbloquear Pro · %1$s</string>
     <string name="settings_upgrade_default">Desbloquear Pro · $0.99</string>
     <string name="settings_restore">Restaurar compra</string>
-    <string name="settings_pro_active">Pro ✓ — ¡gracias!</string>
+    <string name="settings_pro_active">Pro desbloqueado ✓</string>
     <string name="settings_privacy">Política de privacidad</string>
-    <string name="settings_privacy_note">Tus datos nunca salen de tu dispositivo. Sin anuncios. Nunca.</string>
+    <string name="settings_privacy_note" formatted="false">100 % en el dispositivo. Sin analíticas, sin servidores, sin anuncios.</string>
 
     <!-- Facturación -->
     <string name="pro_title">Desbloquear Pro</string>
-    <string name="pro_desc">Rutinas, patrones semanales y listas de apps intencionales. Una vez, tuyo para siempre.</string>
-    <string name="pro_success">¡Pro desbloqueado! Gracias por apoyar la app 🙏</string>
+    <string name="pro_desc">Rutinas personalizadas, resumen semanal y exclusión de apps intencionales. Pago único.</string>
+    <string name="pro_success">Pro desbloqueado. Gracias por apoyar la app.</string>
     <string name="pro_failed">Algo salió mal — por favor intenta de nuevo.</string>
-    <string name="pro_restored">¡Compra restaurada! Bienvenido de vuelta 🙌</string>
+    <string name="pro_restored">Compra restaurada.</string>
     <string name="pro_none_found">No se encontró ninguna compra anterior.</string>
 
     <!-- Incorporación -->
@@ -130,24 +130,24 @@
     <string name="onboarding_done">¡Vamos! 🚀</string>
 
     <!-- Apps excluidas (Pro) -->
-    <string name="excluded_title">Apps que uso intencionalmente</string>
-    <string name="excluded_subtitle">Estas no activarán un check-in. Útil para navegación, música o cualquier cosa que uses a propósito.</string>
-    <string name="excluded_search">Buscar apps…</string>
-    <string name="excluded_save">Guardar</string>
+    <string name="excluded_title">Apps intencionales</string>
+    <string name="excluded_subtitle">Las apps seleccionadas se tratan como herramientas o consulta y no activarán revisiones.</string>
+    <string name="excluded_search">Filtrar apps instaladas…</string>
+    <string name="excluded_save">Guardar selección</string>
     <string name="excluded_count">%1$d apps encontradas</string>
 
     <!-- Estadísticas / Semana (Pro) -->
-    <string name="stats_title">Tu semana</string>
-    <string name="stats_subtitle">Sin calificaciones. Solo patrones. 🌿</string>
-    <string name="stats_total_checkins">Check-ins</string>
-    <string name="stats_put_down">Lo dejé</string>
-    <string name="stats_put_down_rate">Tasa de dejar el teléfono</string>
-    <string name="stats_top_trigger">Disparador de check-in más común</string>
-    <string name="stats_encouragement_low">Cada check-in es tú notando. Esa es toda la habilidad.</string>
-    <string name="stats_encouragement_mid">Notaste %1$d veces esta semana. Esos son %1$d momentos de autoconciencia que la mayoría nunca tiene.</string>
-    <string name="stats_encouragement_high">%1$d check-ins esta semana — de verdad te estás prestando atención. 🌟 Eso importa.</string>
+    <string name="stats_title">Resumen semanal</string>
+    <string name="stats_subtitle">Un resumen informativo de tus revisiones y transiciones de los últimos 7 días.</string>
+    <string name="stats_total_checkins">Revisiones totales</string>
+    <string name="stats_put_down">Transiciones</string>
+    <string name="stats_put_down_rate">Tasa de transición</string>
+    <string name="stats_top_trigger">App con más revisiones</string>
+    <string name="stats_encouragement_low">Pocas revisiones esta semana por ahora. Puedes ajustar los intervalos de tus rutinas si los avisos parecen demasiado frecuentes o espaciados.</string>
+    <string name="stats_encouragement_mid">%1$d revisiones registradas esta semana. Puedes ajustar los intervalos de tus rutinas si los avisos parecen demasiado frecuentes o espaciados.</string>
+    <string name="stats_encouragement_high">%1$d revisiones registradas esta semana. Si una app acumula la mayoría, una revisión al abrirla puede ayudar.</string>
     <string name="stats_routine_trigger">%1$s · regla %2$s</string>
-    <string name="stats_no_data">Sin check-ins esta semana todavía.\nEl rastreador está listo cuando tú lo estés.</string>
+    <string name="stats_no_data">Aún no hay revisiones esta semana.</string>
 
     <!-- Errores -->
     <string name="error_no_permission">El acceso de uso no está configurado — toca aquí para arreglarlo rápido.</string>
@@ -182,31 +182,149 @@
     <string name="next_up">A continuaci&#243;n &#x1F4CB;</string>
 
     <!-- __ Incorporaci&#243;n v2 botones ________________________________ -->
-    <string name="onboarding_btn_next">Vamos &#x2192;</string>
-    <string name="onboarding_btn_skip">Omitir por ahora</string>
-    <string name="onboarding_btn_finish">Empezar &#x1F680;</string>
-    <string name="onboarding_btn_grant_usage">Configurar acceso</string>
+    <string name="onboarding_btn_next">Continuar →</string>
+    <string name="onboarding_btn_skip">Omitir este paso</string>
+    <string name="onboarding_btn_finish">Abrir el panel</string>
+    <string name="onboarding_btn_grant_usage">Abrir ajustes de acceso de uso</string>
     <string name="onboarding_btn_enable_location">Activar detecci&#243;n en casa</string>
     <string name="onboarding_optional_badge">Opcional</string>
 
     <!-- P&#225;gina 1 - Bienvenida -->
-    <string name="onboarding_welcome_title">Para personas con\nbuenas intenciones</string>
-    <string name="onboarding_welcome_body">Abriste el tel&#233;fono para buscar algo.\nY sin darte cuenta pas&#243; una hora.\n\nGood Intentions te recuerda amablemente cuando llevas m&#225;s tiempo del planeado en una app.\n\nSin alarmas. Sin juicios. Solo un toque amable en el hombro.</string>
-    <string name="onboarding_privacy_note">&#x1F512; Tus datos nunca salen de tu tel&#233;fono.\nSin anuncios. Sin servidor. Solo t&#250;.</string>
+    <string name="onboarding_welcome_title">Conciencia del tiempo,\nsin juicios</string>
+    <string name="onboarding_welcome_body">Good Intentions ofrece una revisión tranquila cuando llevas en una app más tiempo del previsto, y te recuerda lo que querías hacer después.</string>
+    <string name="onboarding_privacy_note">Todo se queda en este teléfono. Sin cuentas, sin servidores, sin analíticas, sin anuncios.</string>
 
     <!-- P&#225;gina 2 - Acceso de uso -->
-    <string name="onboarding_usage_title">Un permiso necesario</string>
-    <string name="onboarding_usage_body">Para saber qu&#233; app est&#225;s usando, necesito Acceso de uso. Es un permiso especial de Android &#8212; no hay ventana emergente. Tendr&#225;s que activar un interruptor en la configuraci&#243;n del sistema.</string>
-    <string name="onboarding_usage_steps">1. Toca &#8220;Configurar acceso&#8221; abajo\n2. Busca &#8220;Good Intentions&#8221; en la lista\n3. T&#243;calo y activa &#8220;Permitir acceso de uso&#8221;\n4. Regresa aqu&#237; &#8212; continuar&#233; autom&#225;ticamente</string>
+    <string name="onboarding_usage_title">Activar acceso de uso</string>
+    <string name="onboarding_usage_body">El acceso de uso permite ver qué app está en primer plano para saber cuándo hacer una revisión. Android lo gestiona en los ajustes del sistema, no con una ventana emergente.</string>
+    <string name="onboarding_usage_steps">1. Toca “Abrir ajustes de acceso de uso”\n2. Busca “Good Intentions” en la lista\n3. Activa “Permitir acceso de uso”\n4. Vuelve aquí para continuar</string>
 
     <!-- P&#225;gina 3 - Ubicaci&#243;n (opcional) -->
-    <string name="onboarding_location_title">Detecci&#243;n en casa</string>
-    <string name="onboarding_location_body">Si me dices d&#243;nde est&#225; tu casa, puedo pausar los recordatorios cuando salgas y reanudarlos al volver.\n\nEs completamente opcional &#8212; la app funciona perfectamente sin esto.</string>
-    <string name="onboarding_location_privacy">La ubicaci&#243;n de tu casa solo se guarda en este tel&#233;fono. Nunca se comparte ni se env&#237;a.</string>
+    <string name="onboarding_location_title">Detección de casa</string>
+    <string name="onboarding_location_body">Si quieres, guarda tu ubicación de casa para que las revisiones solo funcionen mientras estás allí y se pausen al salir.</string>
+    <string name="onboarding_location_privacy">Tu ubicación de casa se guarda solo en este teléfono y nunca se envía a ningún sitio.</string>
 
     <!-- P&#225;gina 4 - Rutina -->
-    <string name="onboarding_routine_title">Elige un punto de partida</string>
-    <string name="onboarding_routine_body">Elige una rutina inicial &#8212; puedes ajustar todo despu&#233;s o agregar m&#225;s.\nO s&#225;ltalo y empieza desde cero.</string>
+    <string name="onboarding_routine_title">Elige un horario inicial</string>
+    <string name="onboarding_routine_body">Elige un ajuste para empezar. Puedes cambiar los horarios y el intervalo, o añadir más rutinas, cuando quieras.</string>
     <string name="onboarding_routine_skip">Omitir &#8212; crear&#233; la m&#237;a</string>
 
+    <plurals name="stats_top_app_detail">
+        <item quantity="one">%d revisión esta semana</item>
+        <item quantity="other">%d revisiones esta semana</item>
+    </plurals>
+    <plurals name="excluded_count_listed">
+        <item quantity="one">%d app en la lista</item>
+        <item quantity="other">%d apps en la lista</item>
+    </plurals>
+    <plurals name="excluded_saved">
+        <item quantity="one">Guardado · %d app intencional</item>
+        <item quantity="other">Guardado · %d apps intencionales</item>
+    </plurals>
+    <string name="alert_greeting_on_open">Revisión rápida de intención</string>
+    <string name="alert_message_on_open">Abriendo &lt;b>%1$s&lt;/b>.&lt;br>Tómate un momento para anotar a qué vienes.</string>
+    <string name="alert_chip_music">Música / audio</string>
+    <string name="alert_chip_messaging">Escribiendo a alguien</string>
+    <string name="alert_chip_navigation">Navegación</string>
+    <string name="routines_edit">Editar</string>
+    <string name="routines_delete">Eliminar</string>
+    <string name="edit_routine_title_edit">Editar rutina</string>
+    <string name="edit_routine_title_new">Nueva rutina</string>
+    <string name="edit_routine_name_required">Ponle un nombre a tu rutina</string>
+    <string name="edit_routine_name_hint">Nombre de la rutina</string>
+    <string name="edit_routine_emoji_label">Icono</string>
+    <string name="edit_routine_days_label">Días activos</string>
+    <string name="edit_routine_hours_label">Horas activas</string>
+    <string name="edit_routine_threshold_label">Intervalo de revisión</string>
+    <string name="edit_routine_save">Guardar rutina</string>
+    <string name="cd_check_excluded">Marcar app como intencional: no activará revisiones</string>
+    <string name="onboarding_btn_skip_permission">Omitir por ahora</string>
+    <string name="onboarding_usage_return_hint">Vuelve aquí cuando termines; continuaré automáticamente ✓</string>
+    <string name="settings_home_title">Presencia en casa (opcional)</string>
+    <string name="settings_home_desc">Si la configuras, las revisiones solo funcionan mientras estás en casa y se pausan automáticamente al salir.</string>
+    <string name="settings_home_set">Guardar ubicación actual como casa</string>
+    <string name="settings_home_reset">Actualizar casa a la ubicación actual</string>
+    <string name="settings_home_clear">Desactivar presencia en casa</string>
+    <string name="settings_home_allow_always">Permitir ubicación todo el tiempo</string>
+    <string name="home_status_not_set">Desactivada: las revisiones funcionan estés donde estés.</string>
+    <string name="home_status_locating">Buscando tu ubicación…</string>
+    <string name="home_status_needs_background">La casa está guardada, pero la ubicación debe estar en \"Permitir todo el tiempo\" para detectar cuándo llegas o sales.</string>
+    <string name="home_status_at_home">Activada: estás en casa, así que las revisiones están activas.</string>
+    <string name="home_status_away">Activada: estás fuera, así que las revisiones están en pausa.</string>
+    <string name="home_saved_toast">Casa guardada</string>
+    <string name="home_need_location_toast">Se necesita permiso de ubicación para guardar tu casa.</string>
+    <string name="home_location_unavailable_toast">No se pudo obtener la ubicación. Inténtalo en un minuto o cerca de una ventana.</string>
+    <string name="home_background_rationale_title">¿Permitir la ubicación todo el tiempo?</string>
+    <string name="home_background_rationale_body">Para detectar cuándo llegas a casa o sales, Android necesita que el acceso a la ubicación de Good Intentions esté en \"Permitir todo el tiempo\". Tu ubicación solo se compara con tu casa y nunca sale de este teléfono.\n\nEn la siguiente pantalla, elige \"Permitir todo el tiempo\".</string>
+    <string name="home_background_still_missing_toast">La detección de casa necesita \"Permitir todo el tiempo\" para funcionar.</string>
+    <string name="home_background_rationale_continue">Continuar</string>
+    <string name="onboarding_btn_set_home">Guardar ubicación actual como casa</string>
+    <string name="onboarding_home_saved">Casa guardada ✓</string>
+    <string name="permission_usage_title">Configuración pendiente: acceso de uso</string>
+    <string name="permission_usage_body">Activa el acceso de uso para que el asistente sepa cuánto tiempo lleva abierta la app actual y pueda hacer revisiones a tiempo.</string>
+    <string name="permission_usage_button">Configurar acceso de uso</string>
+    <string name="permission_overlay_title">Configuración pendiente: mostrar sobre otras apps</string>
+    <string name="permission_overlay_body">Permite que Good Intentions muestre revisiones sobre la app que estás usando. Android las bloquea sin este permiso.</string>
+    <string name="permission_overlay_button">Permitir que aparezcan las revisiones</string>
+    <string name="settings_overlay">Activar mostrar sobre otras apps</string>
+    <string name="settings_usage_granted">Acceso de uso activado ✓</string>
+    <string name="settings_overlay_granted">Mostrar sobre otras apps activado ✓</string>
+    <string name="edit_routine_on_open_label">Revisión de intención al abrir</string>
+    <string name="edit_routine_on_open_desc">Pregunta en cuanto se abren las apps seleccionadas, antes de que empiece el temporizador normal.</string>
+    <string name="edit_routine_on_open_none">Ninguna app seleccionada para revisión al abrir</string>
+    <string name="edit_routine_on_open_choose">Elegir apps</string>
+    <string name="edit_routine_on_open_picker_title">Revisar al abrir…</string>
+    <string name="main_status_no_usage">Configuración pendiente · Activa el acceso de uso para empezar a medir sesiones.</string>
+    <string name="main_status_paused">Revisiones en pausa · Reanúdalas cuando quieras en Ajustes.</string>
+    <string name="main_status_snoozed">En silencio hasta las %1$s · Después se reanudan las revisiones.</string>
+    <string name="main_status_away">Fuera de casa · Revisiones en pausa automáticamente.</string>
+    <string name="main_status_no_routine">Ninguna rutina programada ahora · Las revisiones están desactivadas hasta la próxima.</string>
+    <string name="main_status_active">%1$s %2$s activa hasta las %3$s · intervalo de %4$d min</string>
+    <string name="adaptive_accept">Usar intervalo de %1$d min</string>
+    <string name="adaptive_not_now">Mantener el actual</string>
+    <string name="adaptive_accepted">%1$s ahora revisa cada %2$d minutos</string>
+    <string name="main_tagline">Conciencia del tiempo y asistente de enfoque</string>
+    <string name="main_status_label">Estado del asistente</string>
+    <string name="main_up_next_label">Lo siguiente en tu lista</string>
+    <string name="main_section_assistant">Tu asistente</string>
+    <string name="main_nav_intentions">📋   Mis intenciones y focos</string>
+    <string name="main_nav_routines">🗓️   Rutinas y horarios de revisión</string>
+    <string name="main_nav_stats">📊   Resumen semanal</string>
+    <string name="main_nav_settings">⚙️   Ajustes y permisos</string>
+    <string name="main_dev_label">Herramientas de desarrollo</string>
+    <string name="main_dev_preview_checkin">Ver pantalla de revisión</string>
+    <string name="main_dev_tick">Ejecutar una comprobación ahora</string>
+    <string name="main_dev_reset">Restablecer y repetir la introducción</string>
+    <string name="main_more_on_list">+ %1$d más en tu lista</string>
+    <string name="alert_emoji_on_open">🎯</string>
+    <string name="intentions_top_label">Se muestra en las revisiones</string>
+    <string name="intentions_cd_promote">Mover arriba</string>
+    <string name="intentions_cd_remove">Quitar</string>
+    <string name="intentions_removed">“%1$s” quitado</string>
+    <string name="routines_empty">Aún no hay rutinas.\nToca Nueva rutina para crear una.</string>
+    <string name="routines_needs_setup">Falta configurar</string>
+    <string name="edit_routine_window_label">Franja activa</string>
+    <string name="edit_routine_to">a</string>
+    <string name="stats_put_down_rate_desc">Revisiones en las que terminaste y cambiaste de tarea</string>
+    <string name="stats_by_day">Revisiones por día</string>
+    <string name="stats_note_label">Nota del asistente</string>
+    <string name="excluded_pick_subtitle">Las apps seleccionadas reciben una revisión rápida de intención al abrirlas durante esta rutina.</string>
+    <string name="settings_section_assistant">Asistente de revisiones</string>
+    <string name="settings_section_permissions">Permisos del sistema</string>
+    <string name="settings_permissions_desc">Ambos son necesarios para que las revisiones aparezcan mientras usas otras apps.</string>
+    <string name="settings_section_pro">Good Intentions Pro</string>
+    <string name="settings_restore_checking">Buscando una compra anterior…</string>
+    <string name="onboarding_privacy_label">Privacidad</string>
+    <string name="onboarding_btn_continue">Continuar →</string>
+    <string name="onboarding_steps_label">Pasos</string>
+    <string name="onboarding_usage_granted">Acceso de uso activado ✓</string>
+    <string name="onboarding_preset_chip">%1$s %2$s · %3$d min</string>
+    <plurals name="threshold_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="main_status_on_open_apps">
+        <item quantity="one"> · %d app al abrir</item>
+        <item quantity="other"> · %d apps al abrir</item>
+    </plurals>
 </resources>

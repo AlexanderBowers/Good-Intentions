@@ -156,6 +156,8 @@ class UsageTrackingService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // removeActivityUpdates is wrapped in try/catch; lint can't see that.
+    @android.annotation.SuppressLint("MissingPermission")
     override fun onDestroy() {
         super.onDestroy()
         trackingJob?.cancel()

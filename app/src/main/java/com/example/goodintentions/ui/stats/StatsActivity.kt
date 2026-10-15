@@ -56,6 +56,9 @@ class StatsActivity : AppCompatActivity() {
                 binding.tvNoData.visibility    = View.VISIBLE
                 binding.layoutSummary.visibility = View.GONE
                 binding.cardRate.visibility    = View.GONE
+                binding.cardTopApp.visibility  = View.GONE
+                binding.cardDailyBreakdown.visibility = View.GONE
+                binding.cardEncouragement.visibility  = View.GONE
                 return@launch
             }
 
@@ -87,7 +90,7 @@ class StatsActivity : AppCompatActivity() {
                     topApp.key.substringAfterLast(".").replaceFirstChar { it.uppercaseChar() }
                 }
                 binding.tvTopApp.text       = appLabel
-                binding.tvTopAppDetail.text = "${topApp.value} check-in${if (topApp.value != 1) "s" else ""} this week"
+                binding.tvTopAppDetail.text = resources.getQuantityString(R.plurals.stats_top_app_detail, topApp.value, topApp.value)
             }
 
             // Day-by-day bar chart

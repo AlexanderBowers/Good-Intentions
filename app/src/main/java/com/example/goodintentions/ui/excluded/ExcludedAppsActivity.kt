@@ -75,6 +75,7 @@ class ExcludedAppsActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.excluded_title)
+        if (pickMode) binding.tvSubtitle.setText(R.string.excluded_pick_subtitle)
 
         adapter = AppAdapter { app, isChecked ->
             app.isExcluded = isChecked
@@ -112,7 +113,7 @@ class ExcludedAppsActivity : AppCompatActivity() {
 
             binding.progressBar.visibility = View.GONE
             binding.recyclerViewApps.visibility = View.VISIBLE
-            binding.tvAppCount.text = getString(R.string.excluded_count, apps.size)
+            updateCount(apps.size)
             adapter.submitList(apps.toList())
         }
     }
@@ -156,6 +157,7 @@ class ExcludedAppsActivity : AppCompatActivity() {
                     }
                 }
                 adapter.submitList(filtered)
+                updateCount(filtered.size)
             }
         })
     }
@@ -171,12 +173,20 @@ class ExcludedAppsActivity : AppCompatActivity() {
             val newExclusions = allApps.filter { it.isExcluded }.map { it.packageName }.toSet()
             configRepository.setExcludedApps(newExclusions)
 
-            Snackbar.make(binding.root, "Saved ${newExclusions.size} exclusions", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(
+                binding.root,
+                resources.getQuantityString(R.plurals.excluded_saved, newExclusions.size, newExclusions.size),
+                Snackbar.LENGTH_SHORT
+            ).show()
 
             // Short delay so user sees the Snackbar before we close
             kotlinx.coroutines.delay(800)
             finish()
         }
+    }
+
+    private fun updateCount(n: Int) {
+        binding.tvAppCount.text = resources.getQuantityString(R.plurals.excluded_count_listed, n, n)
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -191,6 +201,8 @@ class ExcludedAppsActivity : AppCompatActivity() {
     ) : ListAdapter<AppItem, AppAdapter.ViewHolder>(DIFF_CALLBACK) {
 
         class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+            val card: com.google.android.material.card.MaterialCardView = view.findViewById(R.id.cardApp)
+            val ivIcon: ImageView = view.findViewById(R.id.ivAppIcon)
             val tvName: TextView = view.findViewById(R.id.tvAppName)
             val tvPackage: TextView = view.findViewById(R.id.tvPackageName)
             val cbExclude: CheckBox = view.findViewById(R.id.cbExclude)
@@ -206,6 +218,11 @@ class ExcludedAppsActivity : AppCompatActivity() {
             val app = getItem(position)
             holder.tvName.text = app.name
             holder.tvPackage.text = app.packageName
+            val pm = holder.itemView.context.packageManager
+            holder.ivIcon.setImageDrawable(
+                runCatching { pm.getApplicationIcon(app.packageName) }.getOrNull()
+            )
+            styleSelected(holder, app.isExcluded)
 
             // Remove listener before setting value to avoid phantom callbacks
             holder.cbExclude.setOnCheckedChangeListener(null)
@@ -215,12 +232,22 @@ class ExcludedAppsActivity : AppCompatActivity() {
 
             holder.cbExclude.setOnCheckedChangeListener { _, isChecked ->
                 onCheckedChanged(app, isChecked)
+                styleSelected(holder, isChecked)
             }
 
             // Whole row taps toggle the checkbox too
             holder.itemView.setOnClickListener {
                 holder.cbExclude.isChecked = !holder.cbExclude.isChecked
             }
+        }
+
+        private fun styleSelected(holder: ViewHolder, selected: Boolean) {
+            val ctx = holder.itemView.context
+            val density = ctx.resources.displayMetrics.density
+            holder.card.strokeColor = androidx.core.content.ContextCompat.getColor(
+                ctx, if (selected) R.color.primary else R.color.outline_variant
+            )
+            holder.card.strokeWidth = ((if (selected) 1.5f else 1f) * density).toInt()
         }
 
         companion object {

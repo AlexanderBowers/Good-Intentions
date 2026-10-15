@@ -95,7 +95,7 @@ class OnboardingActivity : AppCompatActivity() {
         binding.btnSkip.setOnClickListener {
             when (binding.viewPager.currentItem) {
                 2 -> advanceTo(3)
-                3 -> finishOnboarding()
+                3 -> { selectedRoutineId = null; finishOnboarding() }
                 else -> { }
             }
         }
@@ -105,7 +105,7 @@ class OnboardingActivity : AppCompatActivity() {
         binding.btnNext.text = when (page) {
             0    -> getString(R.string.onboarding_btn_next)
             1    -> getString(R.string.onboarding_btn_grant_usage)
-            2    -> getString(R.string.onboarding_btn_next)
+            2    -> getString(R.string.onboarding_btn_continue)
             else -> getString(R.string.onboarding_btn_finish)
         }
         // Skip NOT shown on page 1 — usage access is required
@@ -130,11 +130,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun showUsageGrantedStatus() {
         supportFragmentManager.fragments.forEach { frag ->
-            frag.view?.findViewById<TextView>(R.id.tvUsageStatus)?.apply {
-                text = "Permission granted ✓"
-                visibility = View.VISIBLE
-            }
-            frag.view?.findViewById<TextView>(R.id.tvUsageTitle)?.text = "Access granted 🎉"
+            frag.view?.findViewById<TextView>(R.id.tvUsageStatus)?.visibility = View.VISIBLE
         }
     }
 
@@ -208,10 +204,7 @@ class OnboardingActivity : AppCompatActivity() {
             0    -> WelcomeFragment()
             1    -> UsageAccessFragment()
             2    -> LocationFragment()
-            else -> PickRoutineFragment(
-                onRoutineSelected = { id -> selectedRoutineId = id },
-                onSkip            = { finishOnboarding() }
-            )
+            else -> PickRoutineFragment()
         }
     }
 
@@ -221,11 +214,7 @@ class OnboardingActivity : AppCompatActivity() {
         override fun onResume() {
             super.onResume()
             if (PermissionManager.devUsageGranted) {
-                view?.findViewById<TextView>(R.id.tvUsageStatus)?.apply {
-                    text = "Permission granted ✓"
-                    visibility = View.VISIBLE
-                }
-                view?.findViewById<TextView>(R.id.tvUsageTitle)?.text = "Access granted 🎉"
+                view?.findViewById<TextView>(R.id.tvUsageStatus)?.visibility = View.VISIBLE
             }
         }
     }
@@ -317,26 +306,33 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    class PickRoutineFragment(
-        private val onRoutineSelected: (Long?) -> Unit,
-        private val onSkip: () -> Unit
-    ) : Fragment(R.layout.fragment_onboarding_routine) {
+    /** Preset picker. Talks to the activity directly so it survives being recreated. */
+    class PickRoutineFragment : Fragment(R.layout.fragment_onboarding_routine) {
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
             val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupPresets) ?: return
             RoutinePresets.rootRoutines.forEach { routine ->
                 val chip = Chip(requireContext()).apply {
-                    text             = "${routine.emoji} ${routine.name}"
-                    isCheckable      = true
-                    chipCornerRadius = 999f
-                }
-                chip.setOnCheckedChangeListener { _, isChecked ->
-                    if (isChecked) onRoutineSelected(routine.id)
+                    text = getString(R.string.onboarding_preset_chip,
+                        routine.emoji, routine.name, routine.alertThresholdMinutes ?: 5)
+                    isCheckable = true
+                    isCheckedIconVisible = false
+                    chipCornerRadius = 12f * resources.displayMetrics.density
+                    chipBackgroundColor = androidx.core.content.ContextCompat
+                        .getColorStateList(requireContext(), R.color.chip_preset_bg)
+                    chipStrokeColor = androidx.core.content.ContextCompat
+                        .getColorStateList(requireContext(), R.color.chip_preset_stroke)
+                    chipStrokeWidth = resources.displayMetrics.density
+                    setTextColor(androidx.core.content.ContextCompat
+                        .getColorStateList(requireContext(), R.color.chip_preset_text))
                 }
                 chipGroup.addView(chip)
-            }
-            view.findViewById<TextView>(R.id.tvSkipRoutine)?.setOnClickListener {
-                onRoutineSelected(null); onSkip()
+                chip.setOnCheckedChangeListener { _, isChecked ->
+                    val host = activity as? OnboardingActivity ?: return@setOnCheckedChangeListener
+                    if (isChecked) host.selectedRoutineId = routine.id
+                    else if (host.selectedRoutineId == routine.id) host.selectedRoutineId = null
+                }
+                if ((activity as? OnboardingActivity)?.selectedRoutineId == routine.id) chip.isChecked = true
             }
         }
     }

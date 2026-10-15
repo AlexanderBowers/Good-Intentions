@@ -60,12 +60,12 @@
     <string name="adaptive_btn_no">Keep it as is</string>
 
     <string name="summary_channel_name">Daily Summary</string>
-    <string name="summary_channel_desc">A gentle end-of-session note</string>
-    <string name="summary_title">That\'s a wrap for now 🌙</string>
-    <string name="summary_zero">No check-ins today — the tracking\'s ready whenever you are.</string>
-    <string name="summary_one">1 check-in today. Every one counts 🌟</string>
-    <string name="summary_few">%1$d check-ins today. Each one is a moment of self-awareness.\nThat\'s genuinely great.</string>
-    <string name="summary_many">%1$d check-ins today — you\'re really paying attention to yourself.\n🌟 That matters a lot.</string>
+    <string name="summary_channel_desc">A short note when you put the phone down</string>
+    <string name="summary_title">Today\'s check-ins</string>
+    <string name="summary_zero">No check-ins today.</string>
+    <string name="summary_one">1 check-in logged today.</string>
+    <string name="summary_few">%1$d check-ins logged today.</string>
+    <string name="summary_many">%1$d check-ins logged today. Your weekly overview has the details.</string>
 
     <string name="intentions_screen_title">My intentions</string>
     <string name="intentions_screen_subtitle">Your top item is shown during check-ins as a calm reminder of what you planned to get back to.</string>
@@ -104,26 +104,26 @@
     <string name="settings_title">Settings</string>
     <string name="settings_usage_permission">Usage access</string>
     <string name="settings_usage_permission_desc">Needed to see which app is in the foreground. Your data stays on your device.</string>
-    <string name="settings_grant">Set up access</string>
+    <string name="settings_grant">Enable Usage Access</string>
     <string name="settings_checkin_after">Check in after</string>
     <string name="settings_checkin_unit">minutes</string>
     <string name="settings_active_hours">When to check in</string>
-    <string name="settings_background">Check-ins</string>
-    <string name="settings_background_desc">Turn off to pause all check-ins. Nothing is tracked while they\'re off.</string>
-    <string name="settings_excluded">Apps I use intentionally (Pro)</string>
+    <string name="settings_background">Background check-in assistant</string>
+    <string name="settings_background_desc">Pause or resume all check-ins. No app activity is monitored while paused.</string>
+    <string name="settings_excluded">Intentional apps list (Pro)</string>
     <string name="settings_excluded_desc">These won\'t trigger a check-in.</string>
     <string name="settings_upgrade">Unlock Pro · %1$s</string>
     <string name="settings_upgrade_default">Unlock Pro · $0.99</string>
     <string name="settings_restore">Restore purchase</string>
-    <string name="settings_pro_active">Pro ✓ — thank you!</string>
+    <string name="settings_pro_active">Pro unlocked ✓</string>
     <string name="settings_privacy">Privacy policy</string>
-    <string name="settings_privacy_note">Your data never leaves your device. No ads. Ever.</string>
+    <string name="settings_privacy_note" formatted="false">100% on-device. No analytics, no servers, no ads.</string>
 
     <string name="pro_title">Unlock Pro</string>
-    <string name="pro_desc">Routines, weekly patterns, and intentional-app lists. One-time, yours forever.</string>
-    <string name="pro_success">Pro unlocked! Thank you for supporting the app 🙏</string>
+    <string name="pro_desc">Custom routines, weekly pattern overview, and intentional app exclusions. One-time purchase.</string>
+    <string name="pro_success">Pro unlocked. Thank you for supporting the app.</string>
     <string name="pro_failed">Something went wrong — please try again.</string>
-    <string name="pro_restored">Purchase restored! Welcome back 🙌</string>
+    <string name="pro_restored">Purchase restored.</string>
     <string name="pro_none_found">No previous purchase found.</string>
 
     <string name="onboarding_p1_title">For people with\nhonest intentions</string>
@@ -136,23 +136,23 @@
     <string name="onboarding_p3_cta">Start with this one</string>
     <string name="onboarding_done">Let\'s go 🚀</string>
 
-    <string name="excluded_title">Apps I use intentionally</string>
-    <string name="excluded_subtitle">These won\'t trigger a check-in. Good for navigation, music, or anything you use on purpose.</string>
-    <string name="excluded_search">Search apps…</string>
-    <string name="excluded_save">Save</string>
+    <string name="excluded_title">Intentional apps</string>
+    <string name="excluded_subtitle">Selected apps are treated as intentional utility or reference apps and will not trigger time check-ins.</string>
+    <string name="excluded_search">Filter installed apps…</string>
+    <string name="excluded_save">Save selection</string>
     <string name="excluded_count">%1$d apps found</string>
 
-    <string name="stats_title">Your Week</string>
-    <string name="stats_subtitle">No grades. Just patterns. 🌿</string>
-    <string name="stats_total_checkins">Check-ins</string>
-    <string name="stats_put_down">Put it down</string>
-    <string name="stats_put_down_rate">Put it down rate</string>
-    <string name="stats_top_trigger">Most common check-in trigger</string>
-    <string name="stats_encouragement_low">Every check-in is you noticing. That\'s the whole skill.</string>
-    <string name="stats_encouragement_mid">You noticed %1$d times this week. That\'s %1$d moments of self-awareness most people never have.</string>
-    <string name="stats_encouragement_high">%1$d check-ins this week — you\'re genuinely paying attention to yourself. 🌟 That matters.</string>
+    <string name="stats_title">Weekly overview</string>
+    <string name="stats_subtitle">An informational summary of your check-ins and transitions over the past 7 days.</string>
+    <string name="stats_total_checkins">Total check-ins</string>
+    <string name="stats_put_down">Transitions</string>
+    <string name="stats_put_down_rate">Transition rate</string>
+    <string name="stats_top_trigger">Most frequent check-in app</string>
+    <string name="stats_encouragement_low">Only a few check-ins so far this week. You can adjust routine intervals anytime if reminders feel too frequent or too spaced out.</string>
+    <string name="stats_encouragement_mid">%1$d check-ins logged this week. You can adjust routine intervals anytime if reminders feel too frequent or too spaced out.</string>
+    <string name="stats_encouragement_high">%1$d check-ins logged this week. If one app accounts for most of them, an on-open check-in for it may help.</string>
     <string name="stats_routine_trigger">%1$s · %2$s rule</string>
-    <string name="stats_no_data">No check-ins yet this week.\nTracking is ready when you are.</string>
+    <string name="stats_no_data">No check-ins logged this week yet.</string>
 
     <string name="error_no_permission">Usage access isn\'t set up yet — tap here to fix that quickly.</string>
     <string name="error_generic">Something went wrong. Let\'s try that again.</string>
@@ -183,29 +183,29 @@
 
     <string name="next_up">Next up &#x1F4CB;</string>
 
-    <string name="onboarding_btn_next">Let\'s go &#x2192;</string>
-    <string name="onboarding_btn_skip">Skip for now</string>
+    <string name="onboarding_btn_next">Continue →</string>
+    <string name="onboarding_btn_skip">Skip this step</string>
     <string name="onboarding_btn_skip_permission">Skip for now</string>
-    <string name="onboarding_btn_finish">Get started &#x1F680;</string>
-    <string name="onboarding_btn_grant_usage">Set up access</string>
+    <string name="onboarding_btn_finish">Open dashboard</string>
+    <string name="onboarding_btn_grant_usage">Open Usage Access settings</string>
     <string name="onboarding_btn_enable_location">Enable home detection</string>
     <string name="onboarding_optional_badge">Optional</string>
 
-    <string name="onboarding_welcome_title">For people with\nhonest intentions</string>
-    <string name="onboarding_welcome_body">You opened your phone to Google something.\nNext thing you know, it\'s been an hour.\n\nGood Intentions gently checks in when you\'ve been on an app longer than you planned.\n\nNo alarms. No judgment. Just a friendly tap on the shoulder.</string>
-    <string name="onboarding_privacy_note">&#x1F512; Your data never leaves your phone.\nNo ads. No server. Just you.</string>
+    <string name="onboarding_welcome_title">Quiet time awareness,\nwithout judgment</string>
+    <string name="onboarding_welcome_body">Good Intentions offers a calm check-in when you\'ve spent longer in an app than you planned, and a reminder of what you meant to do next.</string>
+    <string name="onboarding_privacy_note">Everything stays on this phone. No accounts, no servers, no analytics, no ads.</string>
 
-    <string name="onboarding_usage_title">One permission needed</string>
-    <string name="onboarding_usage_body">To know which app you\'re in, I need Usage Access. This is a special Android permission &#8212; there\'s no pop-up dialog. You\'ll need to flip a toggle in your system settings.</string>
-    <string name="onboarding_usage_steps">1. Tap &#8220;Set up access&#8221; below\n2. Find &#8220;Good Intentions&#8221; in the list\n3. Tap it and turn on &#8220;Permit usage access&#8221;\n4. Come back here &#8212; I\'ll continue automatically</string>
+    <string name="onboarding_usage_title">Enable Usage Access</string>
+    <string name="onboarding_usage_body">Usage Access lets the app see which app is in the foreground, so it knows when to check in. Android handles this in system settings rather than a pop-up.</string>
+    <string name="onboarding_usage_steps">1. Tap “Open Usage Access settings”\n2. Find “Good Intentions” in the list\n3. Turn on “Permit usage access”\n4. Come back here to continue</string>
     <string name="onboarding_usage_return_hint">Come back here when done — I\'ll continue automatically ✓</string>
 
-    <string name="onboarding_location_title">Home detection</string>
-    <string name="onboarding_location_body">If you tell me where home is, I can automatically pause check-ins when you\'re out and resume when you\'re back.\n\nThis is completely optional &#8212; the app works perfectly without it.</string>
-    <string name="onboarding_location_privacy">Your home location is saved only on this phone. It\'s never shared or sent anywhere.</string>
+    <string name="onboarding_location_title">Home presence detection</string>
+    <string name="onboarding_location_body">Optionally save your home location so check-ins run only while you\'re home and pause automatically when you head out.</string>
+    <string name="onboarding_location_privacy">Your home location is stored only on this phone and is never sent anywhere.</string>
 
-    <string name="onboarding_routine_title">Pick a starting point</string>
-    <string name="onboarding_routine_body">Choose a routine to start with &#8212; you can tweak everything later, or add more.\nOr skip this and start fresh.</string>
+    <string name="onboarding_routine_title">Choose a starting schedule</string>
+    <string name="onboarding_routine_body">Pick a preset to begin with. You can change the times and interval, or add more routines, anytime.</string>
     <string name="onboarding_routine_skip">Skip &#8212; I\'ll set up my own</string>
 
 
@@ -218,11 +218,11 @@
 
 
     <!-- Home detection -->
-    <string name="settings_home_title">Home detection</string>
-    <string name="settings_home_desc">Check-ins only happen while you\'re home, and pause automatically when you leave.</string>
-    <string name="settings_home_set">Set home to my current location</string>
-    <string name="settings_home_reset">Move home to my current location</string>
-    <string name="settings_home_clear">Turn off home detection</string>
+    <string name="settings_home_title">Home presence (optional)</string>
+    <string name="settings_home_desc">When set, check-ins only run while you\'re home and pause automatically when you leave.</string>
+    <string name="settings_home_set">Save current location as Home</string>
+    <string name="settings_home_reset">Update Home to current location</string>
+    <string name="settings_home_clear">Turn off home presence</string>
     <string name="settings_home_allow_always">Allow location all the time</string>
     <string name="home_status_not_set">Off: check-ins happen wherever you are.</string>
     <string name="home_status_locating">Finding your location…</string>
@@ -236,7 +236,7 @@
     <string name="home_background_rationale_body">To notice when you get home or leave, Android needs Good Intentions\' location access set to \"Allow all the time\". Your location is only checked against your home and never leaves this phone.\n\nOn the next screen, choose \"Allow all the time\".</string>
     <string name="home_background_still_missing_toast">Home detection needs \"Allow all the time\" to work.</string>
     <string name="home_background_rationale_continue">Continue</string>
-    <string name="onboarding_btn_set_home">Set home to my current location</string>
+    <string name="onboarding_btn_set_home">Save current location as Home</string>
     <string name="onboarding_home_saved">Home saved ✓</string>
 
     <!-- Main-screen permission banner -->
@@ -246,9 +246,9 @@
     <string name="permission_overlay_title">Setup needed: Display over other apps</string>
     <string name="permission_overlay_body">Allow Good Intentions to show check-ins over the app you\'re using. Android blocks them without it.</string>
     <string name="permission_overlay_button">Allow check-ins to appear</string>
-    <string name="settings_overlay">Let check-ins appear over other apps</string>
-    <string name="settings_usage_granted">Usage access granted ✓</string>
-    <string name="settings_overlay_granted">Check-ins can appear over other apps ✓</string>
+    <string name="settings_overlay">Enable Display over apps</string>
+    <string name="settings_usage_granted">Usage Access enabled ✓</string>
+    <string name="settings_overlay_granted">Display over apps enabled ✓</string>
 
     <!-- Edit routine: on-open prompts -->
     <string name="edit_routine_on_open_label">Immediate intention check on open</string>
@@ -295,4 +295,30 @@
     <string name="routines_needs_setup">Needs setup</string>
     <string name="edit_routine_window_label">Active window</string>
     <string name="edit_routine_to">to</string>
+    <string name="stats_put_down_rate_desc">Check-ins where you wrapped up and switched tasks</string>
+    <string name="stats_by_day">Check-ins by day</string>
+    <string name="stats_note_label">Assistant note</string>
+    <plurals name="stats_top_app_detail">
+        <item quantity="one">%d check-in this week</item>
+        <item quantity="other">%d check-ins this week</item>
+    </plurals>
+    <string name="excluded_pick_subtitle">Selected apps get a quick intention check as soon as you open them during this routine.</string>
+    <plurals name="excluded_count_listed">
+        <item quantity="one">%d app listed</item>
+        <item quantity="other">%d apps listed</item>
+    </plurals>
+    <plurals name="excluded_saved">
+        <item quantity="one">Saved · %d intentional app</item>
+        <item quantity="other">Saved · %d intentional apps</item>
+    </plurals>
+    <string name="settings_section_assistant">Check-in assistant</string>
+    <string name="settings_section_permissions">System permissions</string>
+    <string name="settings_permissions_desc">Both are needed for check-ins to appear while you use other apps.</string>
+    <string name="settings_section_pro">Good Intentions Pro</string>
+    <string name="settings_restore_checking">Checking for a previous purchase…</string>
+    <string name="onboarding_privacy_label">Privacy</string>
+    <string name="onboarding_btn_continue">Continue →</string>
+    <string name="onboarding_steps_label">Steps</string>
+    <string name="onboarding_usage_granted">Usage Access enabled ✓</string>
+    <string name="onboarding_preset_chip">%1$s %2$s · %3$dm</string>
 </resources>
