@@ -61,11 +61,7 @@ class AdaptiveThresholdManager(private val configRepository: ConfigRepository) {
         val currentMinutes: Int,
         val suggestedMinutes: Int,
         val consecutiveContinues: Int
-    ) {
-        fun title() = "Want to adjust your timing? 🤔"
-        fun message() = "You've been continuing past your check-ins a lot lately — and that's totally okay. " +
-                "Want to try checking in every $suggestedMinutes minutes instead of $currentMinutes? We can always change it back."
-    }
+    )
 
     @Serializable
     private data class AdaptState(

@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Check-in screen. Neutral "time check" with the routine badge, the top intention,
+  optional context chips and three clearly labelled outcomes. The transition screen
+  ("Back to your day") replaces it after "Wrap up & return to my plan".
+  Background: mist gradient set in AlertActivity (light and dark variants).
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Alert content — fades out when user taps "wrapping up" -->
     <ScrollView
         android:id="@+id/layoutAlert"
         android:layout_width="match_parent"
@@ -15,213 +20,238 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="64dp"
-            android:paddingBottom="40dp"
-            android:gravity="center_horizontal">
+            android:gravity="center_horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="48dp"
+            android:paddingBottom="32dp">
 
-            <!-- Which routine fired this check-in, e.g. "🎮 Critical Count" -->
+            <!-- Routine that fired this check-in, e.g. "🎮 Critical Count" -->
             <TextView
                 android:id="@+id/tvRoutineLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_pill_muted"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
-                android:background="@drawable/bg_card_outlined"
-                android:textSize="14sp"
-                android:textColor="@color/on_surface"
+                android:paddingVertical="4dp"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="12sp"
+                android:textStyle="bold"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tvEmoji"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="52sp" />
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_icon_badge"
+                android:gravity="center"
+                android:textSize="30sp" />
 
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textSize="26sp"
-                android:textStyle="bold"
-                android:textColor="@color/on_surface" />
+                android:gravity="center"
+                android:textColor="@color/on_surface"
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:textSize="16sp"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.35"
                 android:textColor="@color/on_surface_variant"
-                android:lineSpacingMultiplier="1.4"
-                android:gravity="center" />
+                android:textSize="14sp" />
 
-            <!-- Intention card — shown only if an intention is set -->
+            <!-- On your list right now -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardIntention"
-                style="@style/Widget.GoodIntentions.Card"
+                style="@style/Widget.GoodIntentions.Card.Highlight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/intentions_on_alert"
-                        android:textSize="12sp"
-                        android:textColor="@color/on_surface_variant"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.05" />
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                        android:textColor="@color/primary" />
 
                     <TextView
                         android:id="@+id/tvIntentionText"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:textSize="16sp"
                         android:textColor="@color/on_surface"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- "What brought you here?" chip group -->
-            <TextView
+            <!-- Optional context -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="@string/alert_grounding_label"
-                android:textSize="13sp"
-                android:textColor="@color/on_surface_variant" />
+                android:layout_marginTop="14dp"
+                app:contentPadding="14dp">
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupGrounding"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:singleSelection="false" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
-            <!-- Action buttons -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/alert_grounding_label"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupGrounding"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:chipSpacingVertical="2dp"
+                        app:singleSelection="false" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Outcomes -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDone"
-                style="@style/Widget.GoodIntentions.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="@string/alert_btn_done" />
+                android:layout_marginTop="20dp"
+                android:minHeight="54dp"
+                android:text="@string/alert_btn_done"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnUseful"
-                style="@style/Widget.GoodIntentions.Button.Outlined"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/alert_btn_useful" />
+                android:layout_marginTop="8dp"
+                android:minHeight="52dp"
+                android:text="@string/alert_btn_useful"
+                android:textColor="@color/on_surface"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/outline" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinue"
-                style="@style/Widget.GoodIntentions.Button.Text"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/alert_btn_continue" />
-
+                android:layout_marginTop="2dp"
+                android:text="@string/alert_btn_continue"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Grounding moment — slides in after user taps "wrapping up" -->
+    <!-- Transition: "Back to your day" -->
     <ScrollView
         android:id="@+id/layoutGrounding"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:gravity="center"
             android:paddingHorizontal="24dp"
-            android:paddingTop="80dp"
-            android:paddingBottom="40dp"
-            android:gravity="center_horizontal">
+            android:paddingTop="48dp"
+            android:paddingBottom="32dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_icon_badge"
+                android:gravity="center"
                 android:text="@string/grounding_emoji"
-                android:textSize="52sp" />
+                android:textSize="30sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/grounding_title"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="@color/on_surface" />
+                android:textColor="@color/on_surface"
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvGroundingMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textSize="16sp"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.35"
                 android:textColor="@color/on_surface_variant"
-                android:lineSpacingMultiplier="1.4"
-                android:gravity="center" />
+                android:textSize="14sp" />
 
-            <!-- Next intention prompt — shown only if intention is set -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardGroundingIntention"
-                style="@style/Widget.GoodIntentions.Card"
+                style="@style/Widget.GoodIntentions.Card.Highlight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="24dp"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/grounding_top_intention"
-                        android:textSize="12sp"
-                        android:textColor="@color/on_surface_variant"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.05" />
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                        android:textColor="@color/primary" />
 
                     <TextView
                         android:id="@+id/tvGroundingIntention"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="16sp"
+                        android:layout_marginTop="6dp"
                         android:textColor="@color/on_surface"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGroundingDone"
-                style="@style/Widget.GoodIntentions.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:text="@string/grounding_cta" />
-
+                android:layout_marginTop="28dp"
+                android:minHeight="54dp"
+                android:text="@string/grounding_cta"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="16dp" />
         </LinearLayout>
     </ScrollView>
 

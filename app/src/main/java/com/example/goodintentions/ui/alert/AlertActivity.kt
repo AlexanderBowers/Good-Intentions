@@ -9,7 +9,6 @@ import android.view.WindowManager
 import androidx.activity.addCallback
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -31,10 +30,11 @@ import kotlinx.coroutines.launch
 /**
  * The check-in alert screen.
  *
- * Three language levels based on consecutive "keep going" responses:
- *   FIRST  -- "Quick check-in! \uD83D\uDC4B"
- *   REPEAT -- "Hey again! \uD83D\uDE0A"
- *   MANY   -- "We keep meeting like this \uD83D\uDE04"
+ * Neutral wording that only reflects how long the session has run:
+ *   FIRST  -- "Time check"        (first check-in)
+ *   REPEAT -- "Session update"    (after 1-3 "continue" answers)
+ *   MANY   -- "Extended session"  (after 4+)
+ *   ON_OPEN -- "Quick intention check" when a watched app opens
  *
  * Three outcomes, each labeled with exactly what happens:
  *   -> "I'm done — take me home"     -> grounding moment -> home screen   (MOVED)
@@ -81,9 +81,7 @@ class AlertActivity : AppCompatActivity() {
     private var routineLabel: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The sunrise gradient is a light background, so this screen always uses the
-        // light palette (dark text, dark status bar icons), even in dark mode.
-        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_NO
+        // The mist gradient has light and dark variants, so this screen follows the system theme.
         super.onCreate(savedInstanceState)
 
         // Show on lock screen -- shoulder tap, not alarm
@@ -177,7 +175,7 @@ class AlertActivity : AppCompatActivity() {
                 ).toString()
             }.getOrElse { appPackage }
             Greeting(
-                "\uD83C\uDFAF",
+                getString(R.string.alert_emoji_on_open),
                 getString(R.string.alert_greeting_on_open),
                 getString(R.string.alert_message_on_open, appLabel)
             )
@@ -185,17 +183,17 @@ class AlertActivity : AppCompatActivity() {
             val minutes = (durationMs / 60_000).coerceAtLeast(1)
             when (alertLevel) {
                 ReAlertTracker.AlertLevel.FIRST -> Greeting(
-                    "\uD83D\uDC4B",
+                    getString(R.string.alert_emoji_first),
                     getString(R.string.alert_greeting_first),
                     getString(R.string.alert_message_first, minutes.toString())
                 )
                 ReAlertTracker.AlertLevel.REPEAT -> Greeting(
-                    "\uD83D\uDE0A",
+                    getString(R.string.alert_emoji_repeat),
                     getString(R.string.alert_greeting_repeat),
                     getString(R.string.alert_message_repeat, minutes.toString())
                 )
                 ReAlertTracker.AlertLevel.MANY -> Greeting(
-                    "\uD83D\uDE04",
+                    getString(R.string.alert_emoji_many),
                     getString(R.string.alert_greeting_many),
                     getString(R.string.alert_message_many)
                 )
@@ -299,8 +297,8 @@ class AlertActivity : AppCompatActivity() {
         if (suggestion == null) { then(); return }
         val manager = AdaptiveThresholdManager(configRepository)
         MaterialAlertDialogBuilder(this)
-            .setTitle(suggestion.title())
-            .setMessage(suggestion.message())
+            .setTitle(R.string.adaptive_title)
+            .setMessage(getString(R.string.adaptive_message, suggestion.suggestedMinutes, suggestion.currentMinutes))
             .setCancelable(false)
             .setPositiveButton(getString(R.string.adaptive_accept, suggestion.suggestedMinutes)) { _, _ ->
                 lifecycleScope.launch {

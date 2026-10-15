@@ -17,45 +17,45 @@
     <string name="nav_settings">⚙️ Settings</string>
     <string name="nav_routines">🗂 Routines</string>
 
-    <string name="alert_greeting_first">Quick check-in!</string>
-    <string name="alert_emoji_first">👋</string>
-    <string name="alert_message_first">You\'ve been here for about &lt;b>%1$s minutes&lt;/b>.\nTotally fine — just wanted to say hi 🙂</string>
+    <string name="alert_greeting_first">Time check</string>
+    <string name="alert_emoji_first">🧭</string>
+    <string name="alert_message_first">You\'ve been here for about &lt;b>%1$s minutes&lt;/b>.&lt;br>Here is a quick pause to check in with your plan.</string>
 
-    <string name="alert_greeting_repeat">Hey again!</string>
-    <string name="alert_emoji_repeat">😊</string>
-    <string name="alert_message_repeat">Still here — you\'ve been here about &lt;b>%1$s minutes&lt;/b> now.\nNo worries, still with you.</string>
+    <string name="alert_greeting_repeat">Session update</string>
+    <string name="alert_emoji_repeat">⏱️</string>
+    <string name="alert_message_repeat">About &lt;b>%1$s minutes&lt;/b> in this session so far.&lt;br>Your current list is below whenever you\'re ready to switch gears.</string>
 
-    <string name="alert_greeting_many">We keep meeting like this!</string>
-    <string name="alert_emoji_many">😄</string>
-    <string name="alert_message_many">You\'ve been here a while. Want to try putting it down, just this once?\nYou can always come back.</string>
+    <string name="alert_greeting_many">Extended session</string>
+    <string name="alert_emoji_many">🌿</string>
+    <string name="alert_message_many">You\'ve been on this app for a while.&lt;br>Here is where things stand whenever you want to return to your plan.</string>
 
     <string name="alert_greeting_on_open">Quick intention check</string>
-    <string name="alert_message_on_open">You just opened &lt;b>%1$s&lt;/b>.\nWhat\'s your intention for this session?</string>
+    <string name="alert_message_on_open">Opening &lt;b>%1$s&lt;/b>.&lt;br>Take a moment to note what you\'re here for.</string>
 
-    <string name="alert_grounding_label">What brought you here? (optional)</string>
+    <string name="alert_grounding_label">Current activity (optional context)</string>
     <string name="alert_chip_browsing">Just browsing</string>
     <string name="alert_chip_lookup">Looking something up</string>
-    <string name="alert_chip_fun">Something fun</string>
-    <string name="alert_chip_work">Work</string>
-    <string name="alert_chip_music">Music / podcast</string>
+    <string name="alert_chip_fun">Unwinding / fun</string>
+    <string name="alert_chip_work">Work / task</string>
+    <string name="alert_chip_music">Music / audio</string>
     <string name="alert_chip_messaging">Messaging someone</string>
     <string name="alert_chip_navigation">Navigation</string>
     <string name="alert_chip_social">Catching up</string>
 
-    <string name="alert_btn_done">I\'m done — take me home</string>
-    <string name="alert_btn_useful">Give me 15 more minutes</string>
-    <string name="alert_btn_continue">Keep going · check in again in %1$d min</string>
+    <string name="alert_btn_done">Wrap up &amp; return to my plan</string>
+    <string name="alert_btn_useful">Stay here for 15 minutes</string>
+    <string name="alert_btn_continue">Continue · check in again in %1$d min</string>
 
-    <string name="grounding_emoji">🌱</string>
-    <string name="grounding_title">Nice one.</string>
-    <string name="grounding_message_with_chip">You were %1$s — and now you\'re moving on.\nThat\'s the whole game. 🙂</string>
-    <string name="grounding_message_generic">Every time you notice and pause, that\'s a win.\nSeriously.</string>
-    <string name="grounding_top_intention">📋 Next up</string>
-    <string name="grounding_cta">Let\'s go 🚀</string>
+    <string name="grounding_emoji">🧭</string>
+    <string name="grounding_title">Back to your day</string>
+    <string name="grounding_message_with_chip">Wrapping up %1$s.\nHere is what you had lined up next.</string>
+    <string name="grounding_message_generic">Stepping out of the app.\nHere is a quick reminder of where you left off.</string>
+    <string name="grounding_top_intention">Up next on your list</string>
+    <string name="grounding_cta">Go to home screen</string>
 
 
-    <string name="adaptive_title">Want to adjust your timing? 🤔</string>
-    <string name="adaptive_message">You\'ve been continuing past your check-ins a lot lately — and that\'s totally okay. Want to try checking in every %1$d minutes instead of %2$d? We can always change it back.</string>
+    <string name="adaptive_title">Adjust check-in interval?</string>
+    <string name="adaptive_message">You\'ve continued through the last several check-ins on this routine. Would you like to shift the check-in interval to every %1$d minutes instead of %2$d? You can change it back anytime.</string>
     <string name="adaptive_btn_yes">Yeah, let\'s try that</string>
     <string name="adaptive_btn_no">Keep it as is</string>
 
@@ -75,7 +75,7 @@
     <string name="intentions_empty">Nothing here yet.\nAdd what you\'re planning to do today.</string>
     <string name="intentions_hint_reorder">Drag to reorder · swipe left to remove</string>
     <string name="intentions_undo_remove">Undo</string>
-    <string name="intentions_on_alert">You were planning to:</string>
+    <string name="intentions_on_alert">On your list right now</string>
 
     <string name="routines_title">Routines</string>
     <string name="routines_subtitle">Different rhythms for different parts of your day.</string>
@@ -270,9 +270,9 @@
     </plurals>
 
     <!-- Adaptive timing suggestion -->
-    <string name="adaptive_accept">Yes, every %1$d min</string>
-    <string name="adaptive_not_now">Not now</string>
-    <string name="adaptive_accepted">%1$s now checks in after %2$d minutes</string>
+    <string name="adaptive_accept">Use %1$d min interval</string>
+    <string name="adaptive_not_now">Keep current timing</string>
+    <string name="adaptive_accepted">%1$s now checks in every %2$d minutes</string>
     <string name="main_tagline">Quiet time awareness &amp; focus assistant</string>
     <string name="main_status_label">Assistant status</string>
     <string name="main_up_next_label">Up next on your list</string>
@@ -286,4 +286,5 @@
     <string name="main_dev_tick">Run a tracking check now</string>
     <string name="main_dev_reset">Reset state &amp; replay onboarding</string>
     <string name="main_more_on_list">+ %1$d more on your list</string>
+    <string name="alert_emoji_on_open">🎯</string>
 </resources>
