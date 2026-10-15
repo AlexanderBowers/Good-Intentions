@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.addCallback
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
@@ -23,6 +24,8 @@ import com.example.goodintentions.tracking.UsageTrackingService
 import com.google.android.material.chip.Chip
 import com.google.android.material.shape.CornerFamily
 import kotlinx.coroutines.flow.first
+import com.example.goodintentions.domain.RoutineResolver
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 /**
@@ -252,23 +255,62 @@ class AlertActivity : AppCompatActivity() {
     }
 
     private fun handleDone() {
-        logAction("MOVED")
         startService(UsageTrackingService.alertResponseIntent(this, "MOVED"))
+        lifecycleScope.launch { logAction("MOVED") }   // grounding screen stays open meanwhile
         showGroundingMoment()
     }
 
     private fun handleUseful() {
-        logAction("USEFUL")
         startService(UsageTrackingService.alertResponseIntent(this, "USEFUL"))
-        startActivity(Intent(this, UsefulSessionActivity::class.java))
         sendSnoozeToService(15)
-        finish()
+        lifecycleScope.launch {
+            // Save before leaving: finishing first would cancel this coroutine
+            offerTimingSuggestionThen(logAction("USEFUL")) {
+                startActivity(Intent(this@AlertActivity, UsefulSessionActivity::class.java))
+                finish()
+            }
+        }
     }
 
     private fun handleContinue() {
-        logAction("IGNORED")
         startService(UsageTrackingService.alertResponseIntent(this, "IGNORED"))
-        finish()
+        lifecycleScope.launch {
+            offerTimingSuggestionThen(logAction("IGNORED")) { finish() }
+        }
+    }
+
+    /**
+     * After several "keep going" answers in a row, offer to check in a bit later
+     * for this routine. Runs [then] once the user has answered (or right away).
+     */
+    private fun offerTimingSuggestionThen(
+        suggestion: AdaptiveThresholdManager.AdjustmentSuggestion?,
+        then: () -> Unit
+    ) {
+        if (suggestion == null) { then(); return }
+        val manager = AdaptiveThresholdManager(configRepository)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(suggestion.title())
+            .setMessage(suggestion.message())
+            .setCancelable(false)
+            .setPositiveButton(getString(R.string.adaptive_accept, suggestion.suggestedMinutes)) { _, _ ->
+                lifecycleScope.launch {
+                    manager.acceptSuggestion(suggestion)
+                    Toast.makeText(
+                        this@AlertActivity,
+                        getString(R.string.adaptive_accepted, suggestion.routineName, suggestion.suggestedMinutes),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    then()
+                }
+            }
+            .setNegativeButton(R.string.adaptive_not_now) { _, _ ->
+                lifecycleScope.launch {
+                    manager.dismissSuggestion(suggestion.routineId)
+                    then()
+                }
+            }
+            .show()
     }
 
     private fun showGroundingMoment() {
@@ -313,32 +355,32 @@ class AlertActivity : AppCompatActivity() {
         }
     }
 
-    private fun logAction(action: String) {
-        lifecycleScope.launch {
-            // 1. The routine that fired this check-in (falls back to whatever is active now)
-            val routines = configRepository.routineListFlow.first()
-            val routine = routines.firstOrNull { it.id == routineId }
-                ?: configRepository.getActiveRoutine()
-                ?: com.example.goodintentions.config.ConfigRepository.buildDefaultRoutine()
-            val routineId = routine.id
-            val routineName = routine.name
-            val currentThreshold = routine.alertThresholdMinutes ?: 5
+    /**
+     * Records the user's answer against the check-in event (stats) and the adaptive
+     * timing streak. Returns a timing suggestion when one is due. Callers must await
+     * this before finish(), or the coroutine is cancelled and nothing is saved.
+     */
+    private suspend fun logAction(action: String): AdaptiveThresholdManager.AdjustmentSuggestion? {
+        // The routine that fired this check-in (falls back to whatever is active now)
+        val routines = configRepository.routineListFlow.first()
+        val routine = routines.firstOrNull { it.id == routineId }
+            ?: configRepository.getActiveRoutine()
+            ?: com.example.goodintentions.config.ConfigRepository.buildDefaultRoutine()
+        // Inherited thresholds (null on a child routine) resolve through the parent chain
+        val currentThreshold = RoutineResolver.resolve(routine, routines)?.alertThresholdMinutes
+            ?: routine.alertThresholdMinutes ?: 5
 
-            database.activityEventDao().resolveLastEvent(routineId, action)
-
-            // Record grounding chip choice alongside the action for stats
-            selectedChip?.let { choice ->
-                database.activityEventDao().updateLastEventGroundingChoice(routineId, choice)
-            }
-
-            // 2. Pass all required parameters to the Adaptive Threshold Manager
-            AdaptiveThresholdManager(configRepository).recordAction(
-                action = action,
-                routineId = routineId,
-                routineName = routineName,
-                currentThreshold = currentThreshold
-            )
+        database.activityEventDao().resolveLastEvent(routine.id, action)
+        selectedChip?.let { choice ->
+            database.activityEventDao().updateLastEventGroundingChoice(routine.id, choice)
         }
+
+        return AdaptiveThresholdManager(configRepository).recordAction(
+            action           = action,
+            routineId        = routine.id,
+            routineName      = routine.name,
+            currentThreshold = currentThreshold
+        )
     }
 
     private fun sendSnoozeToService(minutes: Int) {

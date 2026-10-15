@@ -276,4 +276,9 @@
         <item quantity="one">, or as soon as you open %d chosen app</item>
         <item quantity="other">, or as soon as you open %d chosen apps</item>
     </plurals>
+
+    <!-- Adaptive timing suggestion -->
+    <string name="adaptive_accept">Yes, every %1$d min</string>
+    <string name="adaptive_not_now">Not now</string>
+    <string name="adaptive_accepted">%1$s now checks in after %2$d minutes</string>
 </resources>

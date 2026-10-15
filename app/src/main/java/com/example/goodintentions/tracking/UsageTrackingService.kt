@@ -99,6 +99,9 @@ class UsageTrackingService : Service() {
     private var lastTickWasAway: Boolean? = null
     private val launcherPackages by lazy { findLauncherPackages() }
 
+    // Quiet end-of-session note when the screen turns off (rate-limited inside)
+    private val sessionSummaryReceiver = SessionSummaryReceiver()
+
     private val heuristicsEngine = MovementHeuristicsEngine()
     private var isUserMoving = true
     private var activityRecognitionPendingIntent: PendingIntent? = null
@@ -107,6 +110,11 @@ class UsageTrackingService : Service() {
         super.onCreate()
         database = AppDatabase.getDatabase(applicationContext)
         createNotificationChannel()
+        androidx.core.content.ContextCompat.registerReceiver(
+            this, sessionSummaryReceiver,
+            android.content.IntentFilter(Intent.ACTION_SCREEN_OFF),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         val intent = Intent(this, ActivityTransitionReceiver::class.java)
         activityRecognitionPendingIntent = PendingIntent.getBroadcast(
@@ -152,6 +160,7 @@ class UsageTrackingService : Service() {
         super.onDestroy()
         trackingJob?.cancel()
         serviceScope.cancel()
+        runCatching { unregisterReceiver(sessionSummaryReceiver) }
         activityRecognitionPendingIntent?.let {
             try {
                 ActivityRecognition.getClient(this).removeActivityUpdates(it)
