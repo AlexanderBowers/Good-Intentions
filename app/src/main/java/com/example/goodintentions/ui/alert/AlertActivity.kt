@@ -266,7 +266,10 @@ class AlertActivity : AppCompatActivity() {
         lifecycleScope.launch {
             // Save before leaving: finishing first would cancel this coroutine
             offerTimingSuggestionThen(logAction("USEFUL")) {
-                startActivity(Intent(this@AlertActivity, UsefulSessionActivity::class.java))
+                startActivity(
+                    Intent(this@AlertActivity, UsefulSessionActivity::class.java)
+                        .putExtra(UsefulSessionActivity.EXTRA_ROUTINE_ID, routineId ?: -1L)
+                )
                 finish()
             }
         }

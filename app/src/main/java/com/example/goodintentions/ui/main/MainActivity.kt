@@ -204,25 +204,23 @@ class MainActivity : AppCompatActivity() {
         }
         binding.layoutDevTools.visibility = View.VISIBLE
 
+        // Shows the real check-in screen with sample data (no tracking involved)
         binding.btnTestInterrupt.setOnClickListener {
-            val fakeBundle = com.example.goodintentions.tracking.AlertTriggerBundle(
-                routineId = 0L,
-                routineName = "DEV Routine",
-                locationName = "",
-                accumulatedTimeMs = 5 * 60 * 1000L,
-                thresholdMs = 5 * 60 * 1000L,
-                distractingApp = "com.google.android.youtube",
-                requiresMovement = false,
-                userWasStill = false,
-                allowedAppWasOpen = false
-            )
-            startActivity(
-                Intent(this, com.example.goodintentions.ui.alert.AlertExplanationActivity::class.java)
-                    .putExtra(
-                        com.example.goodintentions.ui.alert.AlertExplanationActivity.EXTRA_BUNDLE,
-                        fakeBundle
-                    )
-            )
+            lifecycleScope.launch {
+                val routine = configRepository.getActiveResolvedRoutine()
+                startActivity(
+                    Intent(this@MainActivity, com.example.goodintentions.ui.alert.AlertActivity::class.java)
+                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_TRIGGER_TYPE,
+                            com.example.goodintentions.ui.alert.AlertActivity.TRIGGER_TYPE_THRESHOLD)
+                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_APP_PACKAGE, "com.google.android.youtube")
+                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_INTENTION_TEXT,
+                            configRepository.getTopIntention()?.text)
+                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
+                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_LABEL,
+                            routine?.let { "${it.emoji} ${it.name}" })
+                )
+            }
         }
 
         // Wipe state AND reset simulated permission — true factory fresh
