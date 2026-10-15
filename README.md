@@ -76,8 +76,8 @@ app/src/main/java/com/example/goodintentions/
 ### Build
 
 ```bash
-git clone https://github.com/yourusername/adhd-assistant.git
-cd adhd-assistant
+git clone https://github.com/yourusername/good-intentions.git
+cd good-intentions
 ./gradlew assembleDebug
 ```
 
@@ -87,7 +87,7 @@ cd adhd-assistant
 
 2. **Google Play Billing** (for the Pro upgrade) — requires the app to be uploaded to the Play Console as at least an internal testing track. Billing will not work in a local debug build against a live product ID without this step. See the [Play Billing setup guide](https://developer.android.com/google/play/billing/getting-ready).
 
-3. **In-app product** — create a one-time product in Play Console with ID `adhd_assistant_pro` and price $0.99.
+3. **In-app product** — create a one-time product in Play Console with ID `good_intentions_pro` and price $0.99.
 
 ### Permissions
 

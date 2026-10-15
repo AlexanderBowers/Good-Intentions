@@ -18,7 +18,7 @@ class BillingManager(
 ) : PurchasesUpdatedListener {
 
     companion object {
-        const val PRO_PRODUCT_ID = "adhd_assistant_pro"
+        const val PRO_PRODUCT_ID = "good_intentions_pro"
         private const val TAG = "BillingManager"
         private const val MAX_RETRY_ATTEMPTS = 3
         private const val RETRY_DELAY_MS = 2000L

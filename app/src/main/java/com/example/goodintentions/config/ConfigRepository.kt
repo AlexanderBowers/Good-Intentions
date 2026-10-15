@@ -18,9 +18,10 @@ import com.example.goodintentions.domain.RoutineMerger
 import com.example.goodintentions.domain.RoutineResolver
 import java.util.Calendar
 import com.example.goodintentions.context.HomeLocation
+import com.example.goodintentions.data.LegacyStorageMigration
 
 // ─── DataStore singleton ──────────────────────────────────────────────────────
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "adhd_settings_v2")
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = LegacyStorageMigration.DATASTORE_NAME)
 
 class ConfigRepository(private val context: Context) {
 

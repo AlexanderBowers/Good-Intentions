@@ -146,7 +146,7 @@ abstract class AppDatabase : RoomDatabase() {
                 Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "adhd_assistant_db"
+                    LegacyStorageMigration.DATABASE_NAME
                 )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()

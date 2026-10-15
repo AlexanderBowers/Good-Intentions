@@ -42,7 +42,7 @@ import java.util.Calendar
 class SessionSummaryReceiver : BroadcastReceiver() {
 
     companion object {
-        private const val CHANNEL_ID  = "adhd_session_summary"
+        private const val CHANNEL_ID  = "session_summary"
         private const val NOTIF_ID    = 2001
         private const val TAG         = "SessionSummaryReceiver"
         private const val MIN_CHECKINS_TO_NOTIFY = 1  // Always notify if at least one check-in
@@ -106,6 +106,7 @@ class SessionSummaryReceiver : BroadcastReceiver() {
                 enableLights(false)
             }
             nm.createNotificationChannel(channel)
+            nm.deleteNotificationChannel("adhd_session_summary") // pre-rename channel
         }
 
         val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)

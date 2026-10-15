@@ -8,6 +8,7 @@ import android.app.Application
 import com.example.goodintentions.config.ConfigRepository
 import com.example.goodintentions.context.HomeLocationManager
 import com.example.goodintentions.data.AppDatabase
+import com.example.goodintentions.data.LegacyStorageMigration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +36,8 @@ class GoodIntentionsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Before anything opens DataStore or Room: carry data over from the old file names.
+        LegacyStorageMigration.run(this)
         pruneOldEvents()
         // Geofences are cleared by reboots, Play services updates and location toggles;
         // re-registering on every process start is cheap and keeps home detection alive.
