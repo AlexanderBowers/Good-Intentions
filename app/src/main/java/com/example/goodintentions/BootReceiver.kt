@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import com.example.goodintentions.context.HomeLocationManager
 import com.example.goodintentions.tracking.UsageTrackingService
 import com.example.goodintentions.utils.PermissionManager
 import kotlinx.coroutines.CoroutineScope
@@ -15,8 +14,13 @@ import kotlinx.coroutines.launch
 /**
  * File: app/src/main/java/com/example/goodintentions/BootReceiver.kt
  *
- * After a reboot or an app update, nothing is running: restart tracking (if set up)
- * and re-register the home geofence (geofences do not survive a reboot).
+ * After a reboot or an app update, nothing is running: restart tracking (if set up).
+ * The home geofence is re-registered by GoodIntentionsApplication.onCreate, which
+ * always runs first when this receiver starts the process.
+ *
+ * Known gap: on Samsung, the update broadcast very occasionally loses a race with
+ * the package manager ("start not valid") and tracking stays off until the app is
+ * opened. Seen once in five updates during testing.
  *
  * Starting a specialUse foreground service from BOOT_COMPLETED is allowed on
  * Android 15+ (unlike dataSync, which is blocked there).
@@ -33,8 +37,6 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                HomeLocationManager(context).registerGeofence()
-
                 val ready = app.configRepository.isOnboardingComplete() &&
                             !app.configRepository.areCheckInsPaused() &&
                             PermissionManager(context).hasUsageStatsPermission()
