@@ -255,5 +255,6 @@
     <string name="permission_overlay_body">Allow Good Intentions to appear over other apps. Without it, Android blocks check-ins from showing up.</string>
     <string name="permission_overlay_button">Allow check-ins to appear →</string>
     <string name="settings_overlay">Let check-ins appear over other apps</string>
+    <string name="settings_usage_granted">Usage access granted ✓</string>
     <string name="settings_overlay_granted">Check-ins can appear over other apps ✓</string>
 </resources>

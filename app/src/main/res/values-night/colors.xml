@@ -14,4 +14,6 @@
     <color name="outline">#998F80</color>
     <color name="error_container">#4A2018</color>
     <color name="on_error_container">#FFDAD2</color>
+    <color name="secondary_container">#13402B</color>
+    <color name="on_secondary_container">#C9F2DC</color>
 </resources>

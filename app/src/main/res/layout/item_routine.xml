@@ -60,7 +60,9 @@
                         android:text="Active now ✓"
                         android:textSize="11sp"
                         android:visibility="gone"
+                        android:textColor="@color/on_secondary_container"
                         app:chipBackgroundColor="@color/secondary_container"
+                        app:chipStrokeWidth="0dp"
                         app:chipMinHeight="24dp" />
 
                     <!-- "Inherits from X" — shown for child routines -->
@@ -85,7 +87,9 @@
                         android:text="⚠ Setup needed"
                         android:textSize="11sp"
                         android:visibility="gone"
+                        android:textColor="@color/on_error_container"
                         app:chipBackgroundColor="@color/error_container"
+                        app:chipStrokeWidth="0dp"
                         app:chipMinHeight="24dp" />
 
                 </LinearLayout>

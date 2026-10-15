@@ -92,6 +92,9 @@ class SettingsActivity : AppCompatActivity() {
         val overlay = permissionManager.hasOverlayPermission()
         binding.btnOverlayPermission.setText(if (overlay) R.string.settings_overlay_granted else R.string.settings_overlay)
         binding.btnOverlayPermission.isEnabled = !overlay
+        val usage = permissionManager.hasUsageStatsPermission()
+        binding.btnGrantUsageAccess.setText(if (usage) R.string.settings_usage_granted else R.string.settings_grant)
+        binding.btnGrantUsageAccess.isEnabled = !usage
         // The user may have changed location access in system settings.
         lifecycleScope.launch {
             if (configRepository.getHomeLocation() != null) homeLocationManager.registerGeofence()

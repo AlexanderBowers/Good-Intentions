@@ -8,6 +8,8 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -19,6 +21,7 @@ import com.example.goodintentions.config.Routine
 import com.example.goodintentions.config.RoutineSchedule
 import com.example.goodintentions.databinding.ActivityRoutineListBinding
 import com.example.goodintentions.databinding.ItemRoutineBinding
+import com.example.goodintentions.domain.ActiveRoutineSelector
 import com.example.goodintentions.domain.RoutineError
 import com.example.goodintentions.domain.RoutineResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -31,6 +34,8 @@ class RoutineListActivity : AppCompatActivity() {
     private lateinit var binding: ActivityRoutineListBinding
     private val configRepository get() = (application as GoodIntentionsApplication).configRepository
     private lateinit var adapter: RoutineAdapter
+    private val fabMarginPx by lazy { (24 * resources.displayMetrics.density).toInt() }
+    private val fabClearancePx by lazy { (96 * resources.displayMetrics.density).toInt() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +49,11 @@ class RoutineListActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.root.setPadding(0, bars.top, 0, 0)
-            binding.recyclerView.setPadding(0, 0, 0, bars.bottom + 200)
+            // Keep the XML side/top padding; leave room at the bottom for the FAB
+            binding.recyclerView.updatePadding(bottom = bars.bottom + fabClearancePx)
+            binding.fabAddRoutine.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = fabMarginPx + bars.bottom
+            }
             insets
         }
 
@@ -77,7 +86,13 @@ class RoutineListActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             configRepository.routinesFlow.flowWithLifecycle(lifecycle).collectLatest { routines ->
-                val activeRoutines = RoutineResolver.resolveCurrentlyActive(routines)
+                // Same rule the tracking service uses: today's schedule AND inside active hours
+                val now = java.util.Calendar.getInstance()
+                val activeRoutines = ActiveRoutineSelector.activeRoutines(
+                    routines,
+                    now.get(java.util.Calendar.DAY_OF_WEEK),
+                    now.get(java.util.Calendar.HOUR_OF_DAY)
+                )
                 val errors = RoutineResolver.validate(routines)
 
                 val activeIds = activeRoutines.map { it.id }.toSet()
