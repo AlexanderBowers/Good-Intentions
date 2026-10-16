@@ -20,6 +20,7 @@ import com.example.goodintentions.ui.settings.SettingsActivity
 import com.example.goodintentions.ui.stats.StatsActivity
 import com.example.goodintentions.utils.PermissionManager
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import android.text.format.DateFormat
 import androidx.lifecycle.Lifecycle
@@ -144,7 +145,7 @@ class MainActivity : AppCompatActivity() {
             TrackingStatus.NoUsageAccess -> getString(R.string.main_status_no_usage)
             TrackingStatus.Paused        -> getString(R.string.main_status_paused)
             TrackingStatus.AwayFromHome  -> getString(R.string.main_status_away)
-            TrackingStatus.NoRoutineNow  -> getString(R.string.main_status_no_routine)
+            TrackingStatus.NoRoutineNow  -> noRoutineStatusText()
             is TrackingStatus.Snoozed    -> getString(
                 R.string.main_status_snoozed,
                 DateFormat.getTimeFormat(this).format(Date(status.untilMs))
@@ -160,6 +161,32 @@ class MainActivity : AppCompatActivity() {
                         resources.getQuantityString(R.plurals.main_status_on_open_apps, status.onOpenAppCount, status.onOpenAppCount)
                     } else ""
             }
+        }
+    }
+
+    /** "No routine right now · 🎮 Critical Count starts at 11:00 PM" (or tomorrow / a weekday). */
+    private suspend fun noRoutineStatusText(): String {
+        val now  = Calendar.getInstance()
+        val next = com.example.goodintentions.domain.ActiveRoutineSelector.nextStart(
+            configRepository.routineListFlow.first(),
+            now.get(Calendar.DAY_OF_WEEK),
+            now.get(Calendar.HOUR_OF_DAY)
+        ) ?: return getString(R.string.main_status_no_routine_none)
+
+        val startCal = (now.clone() as Calendar).apply {
+            set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            add(Calendar.HOUR_OF_DAY, next.hoursAhead)
+        }
+        val time = DateFormat.getTimeFormat(this).format(startCal.time)
+        val today    = now.get(Calendar.DAY_OF_YEAR)
+        val startDay = startCal.get(Calendar.DAY_OF_YEAR)
+        val tomorrow = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }.get(Calendar.DAY_OF_YEAR)
+        val name = "${next.routine.emoji} ${next.routine.name}"
+        return when (startDay) {
+            today    -> getString(R.string.main_status_next_today, name, time)
+            tomorrow -> getString(R.string.main_status_next_tomorrow, name, time)
+            else     -> getString(R.string.main_status_next_day, name,
+                java.text.SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format(startCal.time), time)
         }
     }
 

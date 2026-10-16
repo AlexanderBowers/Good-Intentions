@@ -333,4 +333,8 @@
     <string name="alert_intention_undo">Deshacer</string>
     <string name="alert_intention_list_clear_label">Lista completa</string>
     <string name="alert_intention_list_clear">Todo lo de tu lista está hecho.</string>
+    <string name="main_status_no_routine_none">No hay rutinas programadas · Las revisiones están desactivadas hasta que añadas o actives una.</string>
+    <string name="main_status_next_today">Ninguna rutina ahora · %1$s empieza a las %2$s.</string>
+    <string name="main_status_next_tomorrow">Ninguna rutina ahora · %1$s empieza mañana a las %2$s.</string>
+    <string name="main_status_next_day">Ninguna rutina ahora · %1$s empieza el %2$s a las %3$s.</string>
 </resources>

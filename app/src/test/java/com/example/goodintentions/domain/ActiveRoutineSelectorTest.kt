@@ -85,4 +85,34 @@ class ActiveRoutineSelectorTest {
     fun `no routines means nothing is enforced`() {
         assertNull(ActiveRoutineSelector.enforced(emptyList(), MON, 12))
     }
+
+    // ─── Next start (main screen "starts at …") ──────────────────────────────
+
+    @Test
+    fun `next start after the evening gap is the late-night routine`() {
+        val routines = listOf(RoutinePresets.EVERYDAY, lateNight)   // 8–22 and 23–2
+        val next = ActiveRoutineSelector.nextStart(routines, THU, 22)
+        assertEquals(200L, next?.routine?.id)
+        assertEquals(1, next?.hoursAhead)
+        assertEquals(THU, next?.dayOfWeek)
+        assertEquals(23, next?.hour)
+    }
+
+    @Test
+    fun `next start wraps to tomorrow morning`() {
+        val next = ActiveRoutineSelector.nextStart(listOf(RoutinePresets.EVERYDAY), THU, 23)
+        assertEquals(THU + 1, next?.dayOfWeek)
+        assertEquals(RoutinePresets.EVERYDAY.startHour, next?.hour)
+    }
+
+    @Test
+    fun `next start skips days a routine does not run and wraps the week`() {
+        val next = ActiveRoutineSelector.nextStart(listOf(RoutinePresets.WEEKDAY), SAT, 12)
+        assertEquals(MON, next?.dayOfWeek)
+    }
+
+    @Test
+    fun `no routines means no next start`() {
+        assertNull(ActiveRoutineSelector.nextStart(emptyList(), THU, 12))
+    }
 }

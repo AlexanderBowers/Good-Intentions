@@ -37,4 +37,22 @@ object ActiveRoutineSelector {
             onOpenPromptPackages = active.flatMap { it.onOpenPromptPackages }.toSet()
         )
     }
+
+    /** When the next routine starts: [hoursAhead] from the current hour, on [dayOfWeek] at [hour]. */
+    data class NextStart(val routine: ResolvedRoutine, val hoursAhead: Int, val dayOfWeek: Int, val hour: Int)
+
+    /**
+     * The first hour after the current one (within a week) when a routine would be
+     * enforced, so the main screen can say "Critical Count starts at 11 PM" instead
+     * of a vague "until the next one". [dayOfWeek] uses Calendar.DAY_OF_WEEK (1 = Sunday).
+     */
+    fun nextStart(all: List<Routine>, dayOfWeek: Int, hour: Int): NextStart? {
+        for (ahead in 1..7 * 24) {
+            val total = hour + ahead
+            val day   = (dayOfWeek - 1 + total / 24) % 7 + 1
+            val h     = total % 24
+            enforced(all, day, h)?.let { return NextStart(it, ahead, day, h) }
+        }
+        return null
+    }
 }
