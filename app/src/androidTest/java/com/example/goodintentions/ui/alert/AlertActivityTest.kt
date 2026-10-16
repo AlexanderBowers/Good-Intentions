@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -14,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.goodintentions.R
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.containsString
+import kotlinx.coroutines.flow.first
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -92,6 +94,33 @@ class AlertActivityTest {
             onView(withId(R.id.btnUseful)).check(matches(withText(R.string.alert_btn_useful)))
             // The keep-going button names the routine's real timer
             onView(withId(R.id.btnContinue)).check(matches(withText(containsString("2 min"))))
+        }
+    }
+
+    @Test
+    fun alreadyDoneChecksOffItemAndShowsNext() {
+        val app = ApplicationProvider.getApplicationContext<com.example.goodintentions.GoodIntentionsApplication>()
+        val repo = app.configRepository
+        val saved = kotlinx.coroutines.runBlocking { repo.intentionListFlow.first() }
+        try {
+            kotlinx.coroutines.runBlocking {
+                repo.updateIntentionList(listOf(
+                    com.example.goodintentions.config.IntentionItem(text = "Reply to Sam"),
+                    com.example.goodintentions.config.IntentionItem(text = "Fold laundry"),
+                ))
+            }
+            launch {
+                putExtra(AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+                putExtra(AlertActivity.EXTRA_INTENTION_TEXT, "Reply to Sam")
+            }.use {
+                onView(withId(R.id.btnIntentionDone)).perform(click())
+                Thread.sleep(800) // DataStore write + card cross-fade
+                onView(withId(R.id.tvIntentionText)).check(matches(withText("Fold laundry")))
+                val remaining = kotlinx.coroutines.runBlocking { repo.intentionListFlow.first() }.map { it.text }
+                org.junit.Assert.assertEquals(listOf("Fold laundry"), remaining)
+            }
+        } finally {
+            kotlinx.coroutines.runBlocking { repo.updateIntentionList(saved) }
         }
     }
 }

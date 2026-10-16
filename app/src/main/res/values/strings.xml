@@ -321,4 +321,10 @@
     <string name="onboarding_steps_label">Steps</string>
     <string name="onboarding_usage_granted">Usage Access enabled ✓</string>
     <string name="onboarding_preset_chip">%1$s %2$s · %3$dm</string>
+    <string name="alert_intention_done">Done ✓</string>
+    <string name="alert_intention_done_cd">Already done: check this off your list</string>
+    <string name="alert_intention_checked_off">Checked off “%1$s”</string>
+    <string name="alert_intention_undo">Undo</string>
+    <string name="alert_intention_list_clear_label">List clear</string>
+    <string name="alert_intention_list_clear">Everything on your list is done.</string>
 </resources>

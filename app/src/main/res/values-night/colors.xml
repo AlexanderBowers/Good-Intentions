@@ -38,4 +38,6 @@
     <color name="grounding_bg">#16211F</color>
 
     <color name="chip_bg">#1F2927</color>
+    <!-- Snackbar action text (snackbars use the inverse surface) -->
+    <color name="inverse_primary">#2F6B60</color>
 </resources>

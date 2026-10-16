@@ -52,9 +52,12 @@
         <activity android:name=".ui.onboarding.OnboardingActivity" />
         <activity android:name=".ui.settings.SettingsActivity" />
         <activity android:name=".ui.routines.RoutineListActivity" />
-        <activity android:name=".ui.routines.EditRoutineActivity" />
-        <activity android:name=".ui.intentions.IntentionListActivity" />
-        <activity android:name=".ui.excluded.ExcludedAppsActivity" />
+        <activity android:name=".ui.routines.EditRoutineActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.intentions.IntentionListActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.excluded.ExcludedAppsActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.stats.StatsActivity" />
 
         <activity

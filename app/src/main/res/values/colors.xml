@@ -58,4 +58,6 @@
     <color name="accent_purple">@color/primary</color>
     <color name="accent_green">@color/primary</color>
     <color name="error_red">@color/error</color>
+    <!-- Snackbar action text (snackbars use the inverse surface) -->
+    <color name="inverse_primary">#82C4B7</color>
 </resources>

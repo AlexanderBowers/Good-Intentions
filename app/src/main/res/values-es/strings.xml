@@ -327,4 +327,10 @@
         <item quantity="one"> · %d app al abrir</item>
         <item quantity="other"> · %d apps al abrir</item>
     </plurals>
+    <string name="alert_intention_done">Hecho ✓</string>
+    <string name="alert_intention_done_cd">Ya está hecho: tacharlo de tu lista</string>
+    <string name="alert_intention_checked_off">Tachado: “%1$s”</string>
+    <string name="alert_intention_undo">Deshacer</string>
+    <string name="alert_intention_list_clear_label">Lista completa</string>
+    <string name="alert_intention_list_clear">Todo lo de tu lista está hecho.</string>
 </resources>

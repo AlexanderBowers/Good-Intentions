@@ -208,10 +208,57 @@ class AlertActivity : AppCompatActivity() {
     }
 
     private fun setupIntentionCard() {
-        if (!intentionText.isNullOrEmpty()) {
-            binding.cardIntention.visibility = View.VISIBLE
-            binding.tvIntentionText.text     = intentionText
+        if (intentionText.isNullOrEmpty()) return
+        binding.cardIntention.visibility = View.VISIBLE
+        binding.tvIntentionText.text     = intentionText
+        binding.btnIntentionDone.setOnClickListener { checkOffIntention() }
+    }
+
+    /**
+     * "Already done": removes the shown item from the list, then shows whatever is
+     * next (or that the list is clear). The check-in itself stays open so the user
+     * still picks what happens with the current app. Undo restores the old list.
+     */
+    private fun checkOffIntention() {
+        val doneText = intentionText ?: return
+        binding.btnIntentionDone.isEnabled = false
+        lifecycleScope.launch {
+            val before = configRepository.intentionListFlow.first()
+            val item = before.firstOrNull { it.text == doneText } ?: before.firstOrNull()
+            item?.let { configRepository.removeIntention(it.id) }
+            intentionText = configRepository.getTopIntention()?.text
+            showIntention(intentionText)
+
+            com.google.android.material.snackbar.Snackbar
+                .make(binding.root, getString(R.string.alert_intention_checked_off, doneText),
+                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                .setAction(R.string.alert_intention_undo) {
+                    lifecycleScope.launch {
+                        configRepository.updateIntentionList(before)
+                        intentionText = doneText
+                        showIntention(doneText)
+                    }
+                }
+                .show()
         }
+    }
+
+    /** Cross-fades the intention card to [text], or to "list clear" when null. */
+    private fun showIntention(text: String?) {
+        val content = binding.layoutIntentionContent
+        content.animate().alpha(0f).setDuration(120).withEndAction {
+            if (text != null) {
+                binding.tvIntentionLabel.setText(R.string.intentions_on_alert)
+                binding.tvIntentionText.text = text
+                binding.btnIntentionDone.visibility = View.VISIBLE
+                binding.btnIntentionDone.isEnabled = true
+            } else {
+                binding.tvIntentionLabel.setText(R.string.alert_intention_list_clear_label)
+                binding.tvIntentionText.setText(R.string.alert_intention_list_clear)
+                binding.btnIntentionDone.visibility = View.GONE
+            }
+            content.animate().alpha(1f).setDuration(160).start()
+        }.start()
     }
 
     private fun setupGroundingChips() {
