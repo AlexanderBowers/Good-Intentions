@@ -135,6 +135,23 @@ class AlertActivity : AppCompatActivity() {
         setupButtons()
     }
 
+    /**
+     * Home or the app switcher. Leaving without picking an outcome counts as
+     * "Remind me in N min"; either way the check-in closes so it doesn't linger in
+     * recents. (Not called for screen-off or calls, only user-initiated leaving.)
+     */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (!answered) {
+            answered = true
+            startService(UsageTrackingService.alertResponseIntent(this, "IGNORED"))
+            // lifecycleScope dies with this activity; the app scope lets the write finish.
+            // Any timing suggestion waits for the next explicit answer.
+            (application as GoodIntentionsApplication).appScope.launch { logAction("IGNORED") }
+        }
+        if (!isFinishing) finish()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -307,7 +324,11 @@ class AlertActivity : AppCompatActivity() {
         binding.btnContinue.setOnClickListener { handleContinue() }
     }
 
+    /** Set once the user has picked an outcome (buttons) or left the screen. */
+    private var answered = false
+
     private fun handleDone() {
+        answered = true
         startService(UsageTrackingService.alertResponseIntent(this, "MOVED"))
         lifecycleScope.launch { logAction("MOVED") }   // grounding screen stays open meanwhile
         showGroundingMoment()
@@ -315,6 +336,7 @@ class AlertActivity : AppCompatActivity() {
 
     /** "I'm here on purpose": no check-ins in this app until the user leaves it. */
     private fun handleUseful() {
+        answered = true
         startService(UsageTrackingService.alertResponseIntent(this, "USEFUL"))
         if (appPackage.isNotEmpty()) startService(UsageTrackingService.quietIntent(this, appPackage))
         lifecycleScope.launch {
@@ -324,6 +346,7 @@ class AlertActivity : AppCompatActivity() {
     }
 
     private fun handleContinue() {
+        answered = true
         startService(UsageTrackingService.alertResponseIntent(this, "IGNORED"))
         lifecycleScope.launch {
             offerTimingSuggestionThen(logAction("IGNORED")) { finish() }

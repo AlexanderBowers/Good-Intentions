@@ -123,4 +123,17 @@ class AlertActivityTest {
             kotlinx.coroutines.runBlocking { repo.updateIntentionList(saved) }
         }
     }
+
+    @Test
+    fun leavingWithHomeClosesTheCheckIn() {
+        launch {
+            putExtra(AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+        }.use { scenario ->
+            scenario.onActivity { activity ->
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+                    .callActivityOnUserLeaving(activity)
+                org.junit.Assert.assertTrue(activity.isFinishing)
+            }
+        }
+    }
 }

@@ -32,7 +32,8 @@ class GoodIntentionsApplication : Application() {
     /** Single DataStore-backed repository for the lifetime of the process. */
     val configRepository: ConfigRepository by lazy { ConfigRepository(this) }
 
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** Outlives activities: for work that must finish after a screen closes. */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
