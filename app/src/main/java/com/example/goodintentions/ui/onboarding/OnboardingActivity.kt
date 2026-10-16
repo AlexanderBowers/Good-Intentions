@@ -148,8 +148,13 @@ class OnboardingActivity : AppCompatActivity() {
     // ─── Finish ───────────────────────────────────────────────────────────────
 
     fun finishOnboarding() {
+        // First task from the last page (check-ins only run while there is one)
+        val firstTask = supportFragmentManager.fragments
+            .firstNotNullOfOrNull { it.view?.findViewById<TextView>(R.id.etFirstTask) }
+            ?.text?.toString()?.trim().orEmpty()
         lifecycleScope.launch {
             configRepository.setOnboardingComplete()
+            if (firstTask.isNotEmpty()) configRepository.addIntention(firstTask)
             selectedRoutineId?.let { id ->
                 RoutinePresets.all.firstOrNull { it.id == id }?.let { preset ->
                     // The chosen preset replaces the implicit "Default" routine; keeping both

@@ -107,6 +107,7 @@ class AlertActivityTest {
         val app = ApplicationProvider.getApplicationContext<com.example.goodintentions.GoodIntentionsApplication>()
         val repo = app.configRepository
         val saved = kotlinx.coroutines.runBlocking { repo.intentionListFlow.first() }
+        val startedMs = System.currentTimeMillis()
         try {
             kotlinx.coroutines.runBlocking {
                 repo.updateIntentionList(listOf(
@@ -129,7 +130,7 @@ class AlertActivityTest {
                 repo.updateIntentionList(saved)
                 // Leave the device's real history as it was
                 val dao = com.example.goodintentions.data.AppDatabase.getDatabase(app).intentionCompletionDao()
-                val recorded = dao.completedSince(0L).first().filter { it.text == "Reply to Sam" }
+                val recorded = dao.completedSince(startedMs).first().filter { it.text == "Reply to Sam" }
                 org.junit.Assert.assertEquals(1, recorded.size)
                 recorded.forEach { dao.delete(it.id) }
             }

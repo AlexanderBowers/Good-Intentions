@@ -180,7 +180,7 @@
 
     <!-- P&#225;gina 4 - Rutina -->
     <string name="onboarding_routine_title">Elige un horario inicial</string>
-    <string name="onboarding_routine_body">Elige un ajuste para empezar. Puedes cambiar los horarios y el intervalo, o añadir más rutinas, cuando quieras.</string>
+    <string name="onboarding_routine_body">Elige un ajuste y añade tu primera tarea. Las revisiones solo funcionan mientras haya una tarea en tu lista.</string>
     <string name="onboarding_routine_skip">Omitir &#8212; crear&#233; la m&#237;a</string>
 
     <plurals name="stats_top_app_detail">
@@ -330,4 +330,6 @@
     <string name="stats_average_none">Nada terminado esta semana todavía. Toca Hecho en una tarea cuando esté completa.</string>
     <string name="intentions_done">Hecha: “%1$s”</string>
     <string name="intentions_cd_done">Marcar como hecha</string>
+    <string name="onboarding_first_task_hint">Una cosa que quieres hacer hoy</string>
+    <string name="onboarding_first_task_helper">Las revisiones te recuerdan tu primera tarea. Puedes añadir más después.</string>
 </resources>

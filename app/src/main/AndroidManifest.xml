@@ -49,7 +49,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.onboarding.OnboardingActivity" />
+        <activity android:name=".ui.onboarding.OnboardingActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.settings.SettingsActivity" />
         <activity android:name=".ui.routines.RoutineListActivity" />
         <activity android:name=".ui.routines.EditRoutineActivity"

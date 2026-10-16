@@ -43,6 +43,26 @@ class GoodIntentionsApplication : Application() {
         // Geofences are cleared by reboots, Play services updates and location toggles;
         // re-registering on every process start is cheap and keeps home detection alive.
         appScope.launch { HomeLocationManager(this@GoodIntentionsApplication).registerGeofence() }
+        // Whatever woke the process (update, boot, reopening a screen), make sure tracking
+        // is running. Update/boot broadcasts alone proved unreliable on Samsung.
+        appScope.launch {
+            com.example.goodintentions.tracking.TrackingStarter.startIfReady(this@GoodIntentionsApplication, "process start")
+        }
+        // Any screen coming to the front is a moment Android always allows the start,
+        // so make sure tracking is on then too (covers a refused start above).
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityResumed(activity: android.app.Activity) {
+                appScope.launch {
+                    com.example.goodintentions.tracking.TrackingStarter.ensureRunning(this@GoodIntentionsApplication)
+                }
+            }
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) = Unit
+            override fun onActivityStarted(a: android.app.Activity) = Unit
+            override fun onActivityPaused(a: android.app.Activity) = Unit
+            override fun onActivityStopped(a: android.app.Activity) = Unit
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) = Unit
+            override fun onActivityDestroyed(a: android.app.Activity) = Unit
+        })
     }
 
     private fun pruneOldEvents() {

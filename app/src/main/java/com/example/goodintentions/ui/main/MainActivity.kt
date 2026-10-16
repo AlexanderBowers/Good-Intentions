@@ -196,15 +196,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun observeIntentions() {
         lifecycleScope.launch {
-            configRepository.intentionListFlow.collectLatest { intentions ->
+            val counts = com.example.goodintentions.data.AppDatabase.getDatabase(applicationContext)
+                .activityEventDao().checkInCountsByIntention()
+            kotlinx.coroutines.flow.combine(configRepository.intentionListFlow, counts) { list, c ->
+                list to c.associate { it.intentionId to it.count }
+            }.collectLatest { (intentions, countsById) ->
                 val top = intentions.firstOrNull()
                 if (top != null) {
                     binding.cardIntention.visibility = View.VISIBLE
                     binding.tvUpNextLabel.setText(R.string.main_up_next_label)
                     binding.tvTopIntention.text = top.text
-                    binding.tvIntentionMore.text =
-                        if (intentions.size > 1) getString(R.string.main_more_on_list, intentions.size - 1) else ""
-                    binding.tvIntentionMore.visibility = if (intentions.size > 1) View.VISIBLE else View.GONE
+                    // "2 check-ins for this task so far · + 1 more on your list"
+                    val checkIns = countsById[top.id] ?: 0
+                    val parts = listOfNotNull(
+                        checkIns.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.alert_task_checkins, it, it) },
+                        (intentions.size - 1).takeIf { it > 0 }?.let { getString(R.string.main_more_on_list, it) }
+                    )
+                    binding.tvIntentionMore.text = parts.joinToString(" · ")
+                    binding.tvIntentionMore.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
                 } else {
                     // Empty list: check-ins are off, so say how to turn them on
                     binding.cardIntention.visibility = View.VISIBLE
@@ -294,22 +303,8 @@ class MainActivity : AppCompatActivity() {
     // ─── Service ──────────────────────────────────────────────────────────────
 
     private fun maybeStartTrackingService() {
-        val hasPermission = permissionManager.hasUsageStatsPermission()
-        if (!hasPermission) {
-            Log.w(TAG, "Skipping service start — usage access not granted")
-            return
-        }
         lifecycleScope.launch {
-            if (configRepository.areCheckInsPaused()) {
-                Log.d(TAG, "Check-ins paused in Settings; not starting tracking")
-                return@launch
-            }
-            try {
-                UsageTrackingService.start(this@MainActivity)
-                Log.d(TAG, "UsageTrackingService start command sent")
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to start service: ${e.message}", e)
-            }
+            com.example.goodintentions.tracking.TrackingStarter.startIfReady(this@MainActivity, "main screen")
         }
     }
 }

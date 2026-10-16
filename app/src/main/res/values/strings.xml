@@ -176,7 +176,7 @@
     <string name="onboarding_location_privacy">Your home location is stored only on this phone and is never sent anywhere.</string>
 
     <string name="onboarding_routine_title">Choose a starting schedule</string>
-    <string name="onboarding_routine_body">Pick a preset to begin with. You can change the times and interval, or add more routines, anytime.</string>
+    <string name="onboarding_routine_body">Pick a preset and add your first task. Check-ins only run while there\'s a task on your list.</string>
     <string name="onboarding_routine_skip">Skip &#8212; I\'ll set up my own</string>
 
 
@@ -324,4 +324,6 @@
     <string name="stats_average_none">Nothing finished yet this week. Tap Done on a task when it\'s complete.</string>
     <string name="intentions_done">Done: “%1$s”</string>
     <string name="intentions_cd_done">Mark done</string>
+    <string name="onboarding_first_task_hint">One thing you want to get done today</string>
+    <string name="onboarding_first_task_helper">Check-ins remind you of your top task. You can add more later.</string>
 </resources>

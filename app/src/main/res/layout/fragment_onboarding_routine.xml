@@ -57,5 +57,30 @@
             app:chipSpacingVertical="4dp"
             app:singleSelection="true" />
 
+        <!-- Check-ins only run while there's a task, so ask for the first one here -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilFirstTask"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:hint="@string/onboarding_first_task_hint"
+            app:boxBackgroundColor="@color/surface"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/primary"
+            app:helperText="@string/onboarding_first_task_helper">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etFirstTask"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="textCapSentences"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
     </LinearLayout>
 </ScrollView>

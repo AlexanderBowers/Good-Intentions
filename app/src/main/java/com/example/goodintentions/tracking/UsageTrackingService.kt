@@ -82,6 +82,10 @@ class UsageTrackingService : Service() {
             }
         }
 
+        /** True while the tracking loop runs in this process. */
+        @Volatile var isRunning = false
+            private set
+
         /** Recorded on the check-in event once the user has seen and acknowledged it. */
         const val ACK = "ACKNOWLEDGED"
 
@@ -153,8 +157,14 @@ class UsageTrackingService : Service() {
             return START_STICKY
         }
 
-        startForegroundCompat()
+        if (!startForegroundCompat()) {
+            // Android refused (we were started while not in the foreground). Stop cleanly
+            // instead of crashing; TrackingStarter tries again when a screen opens.
+            stopSelf()
+            return START_NOT_STICKY
+        }
         startTracking()
+        isRunning = true
         return START_STICKY
     }
 
@@ -164,6 +174,7 @@ class UsageTrackingService : Service() {
     @android.annotation.SuppressLint("MissingPermission")
     override fun onDestroy() {
         super.onDestroy()
+        isRunning = false
         trackingJob?.cancel()
         serviceScope.cancel()
         runCatching { unregisterReceiver(sessionSummaryReceiver) }
@@ -178,7 +189,8 @@ class UsageTrackingService : Service() {
 
     // ─── Foreground notification ──────────────────────────────────────────────
 
-    private fun startForegroundCompat() {
+    /** Returns false when Android doesn't allow becoming a foreground service right now. */
+    private fun startForegroundCompat(): Boolean = try {
         val notification = buildNotification()
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(
@@ -188,6 +200,11 @@ class UsageTrackingService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        true
+    } catch (e: Exception) {
+        // ForegroundServiceStartNotAllowedException (API 31+) or a SecurityException
+        Log.w(TAG, "Not allowed to start in the foreground right now: ${e.javaClass.simpleName}")
+        false
     }
 
     private fun buildNotification(): Notification {
@@ -245,17 +262,46 @@ class UsageTrackingService : Service() {
         }
     }
 
+    // ─── Diagnostics (adb shell dumpsys activity service <pkg>/.tracking.UsageTrackingService) ─
+
+    @Volatile private var lastTickMs = 0L
+    @Volatile private var lastTickForeground: String? = null
+    @Volatile private var lastTickOutcome = "no tick yet"
+    @Volatile private var tickCount = 0L
+
+    private fun note(outcome: String) {
+        if (outcome != lastTickOutcome) Log.d(TAG, "Tick: $outcome (foreground=$lastTickForeground)")
+        lastTickOutcome = outcome
+    }
+
+    override fun dump(fd: java.io.FileDescriptor?, writer: java.io.PrintWriter, args: Array<out String>?) {
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+        writer.println("Good Intentions tracking service")
+        writer.println("  tracking job active: ${trackingJob?.isActive}")
+        writer.println("  ticks: $tickCount, last tick: ${if (lastTickMs == 0L) "never" else fmt.format(java.util.Date(lastTickMs))}")
+        writer.println("  last foreground: $lastTickForeground")
+        writer.println("  last outcome: $lastTickOutcome")
+        writer.println("  session: ${evaluator.currentPackage}")
+        writer.println("  alert level: ${reAlertTracker.currentAlertLevel()}")
+        writer.println("  home screens (not counted): $launcherPackages")
+    }
+
     private suspend fun tick() {
         val now = System.currentTimeMillis()
         val foreground = getForegroundPackage(now)
+        lastTickMs = now
+        lastTickForeground = foreground
+        tickCount++
 
         if (configRepository.areCheckInsPaused()) {
             evaluator.reset()
+            note("skipped: check-ins paused")
             return
         }
 
         if (now < configRepository.getSnoozedUntilMs()) {
             evaluator.reset()
+            note("skipped: snoozed")
             return
         }
 
@@ -270,6 +316,7 @@ class UsageTrackingService : Service() {
         if (away) {
             evaluator.reset()
             heuristicsEngine.resetBuffer()
+            note("skipped: away from home")
             return
         }
 
@@ -277,6 +324,7 @@ class UsageTrackingService : Service() {
         if (configRepository.getTopIntention() == null) {
             evaluator.reset()
             heuristicsEngine.resetBuffer()
+            note("skipped: no tasks")
             return
         }
 
@@ -285,6 +333,7 @@ class UsageTrackingService : Service() {
         if (routine == null) {
             evaluator.reset()
             heuristicsEngine.resetBuffer()
+            note("skipped: no routine active")
             return
         }
 
@@ -300,8 +349,10 @@ class UsageTrackingService : Service() {
         )
 
         when (val decision = evaluator.evaluate(now, foreground, rules)) {
-            is UsageSessionEvaluator.Decision.Alert -> triggerAlert(decision, routine)
-            UsageSessionEvaluator.Decision.None     -> Unit
+            is UsageSessionEvaluator.Decision.Alert -> { note("check-in"); triggerAlert(decision, routine) }
+            UsageSessionEvaluator.Decision.None     -> note(
+                if (evaluator.currentPackage == null) "watching: no app session" else "watching: ${routine.name}"
+            )
         }
     }
 
@@ -337,10 +388,19 @@ class UsageTrackingService : Service() {
         }
     }
 
+    /**
+     * The home screen(s) to treat as "not using an app". Settings also registers a
+     * HOME activity (FallbackHome, used while the phone boots), so a plain query made
+     * Settings itself exempt from check-ins; it's filtered out here.
+     */
     private fun findLauncherPackages(): Set<String> {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        return packageManager.queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
+        val default = packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName
+        val all = packageManager.queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
             .map { it.activityInfo.packageName }
+        return (all + listOfNotNull(default))
+            .filterNot { it == "android" || it == "com.android.settings" }
             .toSet()
     }
 
