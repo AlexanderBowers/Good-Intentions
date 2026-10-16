@@ -12,6 +12,8 @@ sealed class TrackingStatus {
     object Paused : TrackingStatus()
     data class Snoozed(val untilMs: Long) : TrackingStatus()
     object AwayFromHome : TrackingStatus()
+    /** Nothing on the task list: check-ins only remind you of a task, so none run. */
+    object NoTasks : TrackingStatus()
     object NoRoutineNow : TrackingStatus()
     data class Active(
         val emoji: String,
@@ -29,12 +31,14 @@ sealed class TrackingStatus {
             snoozedUntilMs: Long,
             homeSet: Boolean,
             atHome: Boolean,
+            hasTasks: Boolean,
             enforced: ResolvedRoutine?
         ): TrackingStatus = when {
             !hasUsageAccess         -> NoUsageAccess
             paused                  -> Paused
             nowMs < snoozedUntilMs  -> Snoozed(snoozedUntilMs)
             homeSet && !atHome      -> AwayFromHome
+            !hasTasks               -> NoTasks
             enforced == null        -> NoRoutineNow
             else -> Active(
                 emoji            = enforced.emoji,

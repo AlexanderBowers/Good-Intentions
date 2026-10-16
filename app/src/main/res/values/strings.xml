@@ -32,32 +32,10 @@
     <string name="alert_greeting_on_open">Quick intention check</string>
     <string name="alert_message_on_open">Opening &lt;b>%1$s&lt;/b>.&lt;br>Take a moment to note what you\'re here for.</string>
 
-    <string name="alert_grounding_label">Current activity (optional context)</string>
-    <string name="alert_chip_browsing">Just browsing</string>
-    <string name="alert_chip_lookup">Looking something up</string>
-    <string name="alert_chip_fun">Unwinding / fun</string>
-    <string name="alert_chip_work">Work / task</string>
-    <string name="alert_chip_music">Music / audio</string>
-    <string name="alert_chip_messaging">Messaging someone</string>
-    <string name="alert_chip_navigation">Navigation</string>
-    <string name="alert_chip_social">Catching up</string>
-
-    <string name="alert_btn_done">Wrap up &amp; return to my plan</string>
-    <string name="alert_btn_useful">I\'m here on purpose · quiet until I leave</string>
-    <string name="alert_btn_continue">Remind me in %1$d min</string>
-
-    <string name="grounding_emoji">🧭</string>
-    <string name="grounding_title">Back to your day</string>
-    <string name="grounding_message_with_chip">Wrapping up %1$s.\nHere is what you had lined up next.</string>
-    <string name="grounding_message_generic">Stepping out of the app.\nHere is a quick reminder of where you left off.</string>
-    <string name="grounding_top_intention">Up next on your list</string>
-    <string name="grounding_cta">Go to home screen</string>
 
 
-    <string name="adaptive_title">Adjust check-in interval?</string>
-    <string name="adaptive_message">You\'ve continued through the last several check-ins on this routine. Would you like to shift the check-in interval to every %1$d minutes instead of %2$d? You can change it back anytime.</string>
-    <string name="adaptive_btn_yes">Yeah, let\'s try that</string>
-    <string name="adaptive_btn_no">Keep it as is</string>
+
+
 
     <string name="summary_channel_name">Daily Summary</string>
     <string name="summary_channel_desc">A short note when you put the phone down</string>
@@ -73,7 +51,7 @@
     <string name="intentions_add">Add</string>
     <string name="intentions_save">Save intentions</string>
     <string name="intentions_empty">No intentions listed right now.\nAdd what you\'d like to be reminded of today.</string>
-    <string name="intentions_hint_reorder">Top item appears on check-ins · tap ↑ to promote or ✕ to remove</string>
+    <string name="intentions_hint_reorder">Top task appears on check-ins · ↑ moves a task up · ✓ when it\'s done · swipe to delete</string>
     <string name="intentions_undo_remove">Undo</string>
     <string name="intentions_on_alert">On your list right now</string>
 
@@ -143,16 +121,9 @@
     <string name="excluded_count">%1$d apps found</string>
 
     <string name="stats_title">Weekly overview</string>
-    <string name="stats_subtitle">An informational summary of your check-ins and transitions over the past 7 days.</string>
     <string name="stats_total_checkins">Total check-ins</string>
-    <string name="stats_put_down">Transitions</string>
-    <string name="stats_put_down_rate">Transition rate</string>
     <string name="stats_top_trigger">Most frequent check-in app</string>
-    <string name="stats_encouragement_low">Only a few check-ins so far this week. You can adjust routine intervals anytime if reminders feel too frequent or too spaced out.</string>
-    <string name="stats_encouragement_mid">%1$d check-ins logged this week. You can adjust routine intervals anytime if reminders feel too frequent or too spaced out.</string>
-    <string name="stats_encouragement_high">%1$d check-ins logged this week. If one app accounts for most of them, an on-open check-in for it may help.</string>
     <string name="stats_routine_trigger">%1$s · %2$s rule</string>
-    <string name="stats_no_data">No check-ins logged this week yet.</string>
 
     <string name="error_no_permission">Usage access isn\'t set up yet — tap here to fix that quickly.</string>
     <string name="error_generic">Something went wrong. Let\'s try that again.</string>
@@ -270,9 +241,6 @@
     </plurals>
 
     <!-- Adaptive timing suggestion -->
-    <string name="adaptive_accept">Use %1$d min interval</string>
-    <string name="adaptive_not_now">Keep current timing</string>
-    <string name="adaptive_accepted">%1$s now checks in every %2$d minutes</string>
     <string name="main_tagline">Quiet time awareness &amp; focus assistant</string>
     <string name="main_status_label">Assistant status</string>
     <string name="main_up_next_label">Up next on your list</string>
@@ -295,9 +263,7 @@
     <string name="routines_needs_setup">Needs setup</string>
     <string name="edit_routine_window_label">Active window</string>
     <string name="edit_routine_to">to</string>
-    <string name="stats_put_down_rate_desc">Check-ins where you wrapped up and switched tasks</string>
     <string name="stats_by_day">Check-ins by day</string>
-    <string name="stats_note_label">Assistant note</string>
     <plurals name="stats_top_app_detail">
         <item quantity="one">%d check-in this week</item>
         <item quantity="other">%d check-ins this week</item>
@@ -331,4 +297,31 @@
     <string name="main_status_next_today">No routine right now · %1$s starts at %2$s.</string>
     <string name="main_status_next_tomorrow">No routine right now · %1$s starts tomorrow at %2$s.</string>
     <string name="main_status_next_day">No routine right now · %1$s starts %2$s at %3$s.</string>
+    <string name="alert_btn_acknowledge">Got it</string>
+    <string name="alert_acknowledge_hint">Next check-in in %1$d min if you\'re still here.</string>
+    <plurals name="alert_task_checkins">
+        <item quantity="one">%d check-in for this task so far</item>
+        <item quantity="other">%d check-ins for this task so far</item>
+    </plurals>
+    <string name="main_status_no_tasks">No tasks on your list · Check-ins start when you add one.</string>
+    <string name="main_no_tasks_title">Add a task to start check-ins</string>
+    <string name="main_no_tasks_body">Check-ins remind you of the top task on your list.</string>
+    <string name="main_list_empty_label">Your list is empty</string>
+    <string name="stats_subtitle">How many check-ins your tasks needed before you finished them, over the past 7 days.</string>
+    <string name="stats_tasks_done">Tasks done</string>
+    <string name="stats_average_label">Check-ins per finished task</string>
+    <string name="stats_finished_label">Finished this week</string>
+    <string name="stats_open_label">Still on your list</string>
+    <string name="stats_no_data">No check-ins or finished tasks this week yet.</string>
+    <plurals name="stats_average_detail">
+        <item quantity="one">Average across %1$d finished task</item>
+        <item quantity="other">Average across %1$d finished tasks</item>
+    </plurals>
+    <plurals name="stats_task_checkins">
+        <item quantity="one">%d check-in</item>
+        <item quantity="other">%d check-ins</item>
+    </plurals>
+    <string name="stats_average_none">Nothing finished yet this week. Tap Done on a task when it\'s complete.</string>
+    <string name="intentions_done">Done: “%1$s”</string>
+    <string name="intentions_cd_done">Mark done</string>
 </resources>

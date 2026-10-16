@@ -211,8 +211,7 @@ class ReAlertTracker {
 
     // When service processes the user's action response:
     when (action) {
-        "MOVED", "SNOOZED", "USEFUL" -> reAlertTracker.recordDone()
-        "IGNORED" -> reAlertTracker.recordContinue()
+        "ACKNOWLEDGED" -> reAlertTracker.recordContinue()
     }
 
     // In SessionSummaryReceiver (screen off):

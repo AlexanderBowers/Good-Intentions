@@ -103,4 +103,28 @@ class ActivityEventDaoTest {
         val events = dao.getAllEventsForWeek(0L).first()
         assertEquals("breathing", events[0].groundingChoice)
     }
+
+    @Test
+    fun countsCheckInsPerTask() = runBlocking {
+        dao.insertEvent(makeEvent().copy(intentionId = "a", intentionText = "Reply to Sam"))
+        dao.insertEvent(makeEvent().copy(intentionId = "a", intentionText = "Reply to Sam"))
+        dao.insertEvent(makeEvent().copy(intentionId = "b", intentionText = "Fold laundry"))
+        dao.insertEvent(makeEvent())   // older check-in with no task
+        assertEquals(2, dao.countCheckInsForIntention("a"))
+        assertEquals(1, dao.countCheckInsForIntention("b"))
+        assertEquals(mapOf("a" to 2, "b" to 1),
+            dao.checkInCountsByIntention().first().associate { it.intentionId to it.count })
+    }
+
+    @Test
+    fun completionsAreListedSinceAndCanBeUndone() = runBlocking {
+        val completions = database.intentionCompletionDao()
+        val id = completions.insert(IntentionCompletion(intentionId = "a", text = "Reply to Sam",
+            createdAtMs = 0L, completedAtMs = 2_000L, checkInCount = 3))
+        completions.insert(IntentionCompletion(intentionId = "old", text = "Old", createdAtMs = 0L,
+            completedAtMs = 500L, checkInCount = 1))
+        assertEquals(listOf(3), completions.completedSince(1_000L).first().map { it.checkInCount })
+        completions.delete(id)
+        assertTrue(completions.completedSince(1_000L).first().isEmpty())
+    }
 }

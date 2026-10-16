@@ -68,7 +68,7 @@
             style="@style/Widget.GoodIntentions.Button.RowText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/intentions_cd_remove"
-            android:text="✕" />
+            android:contentDescription="@string/intentions_cd_done"
+            android:text="✓" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

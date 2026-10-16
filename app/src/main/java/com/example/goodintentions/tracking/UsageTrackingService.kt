@@ -65,12 +65,6 @@ class UsageTrackingService : Service() {
         /** First look-back when the service starts, to learn what is already in front. */
         private const val INITIAL_EVENT_WINDOW_MS = 60 * 60_000L
 
-        private const val EXTRA_QUIET_PACKAGE = "quiet_package"
-
-        /** "I'm here on purpose": no check-ins in [pkg] until the user leaves it. */
-        fun quietIntent(context: Context, pkg: String): Intent =
-            Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_QUIET_PACKAGE, pkg)
-
         fun snoozeIntent(context: Context, minutes: Int): Intent =
             Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_SNOOZE_MINUTES, minutes)
 
@@ -88,9 +82,12 @@ class UsageTrackingService : Service() {
             }
         }
 
-        /** How the user answered a check-in: MOVED, USEFUL, IGNORED or SNOOZED. */
-        fun alertResponseIntent(context: Context, action: String): Intent =
-            Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_ALERT_RESPONSE, action)
+        /** Recorded on the check-in event once the user has seen and acknowledged it. */
+        const val ACK = "ACKNOWLEDGED"
+
+        /** Tell the service a check-in was acknowledged (button, Home or app switcher). */
+        fun acknowledgedIntent(context: Context): Intent =
+            Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_ALERT_RESPONSE, ACK)
     }
 
     private val configRepository get() = (applicationContext as GoodIntentionsApplication).configRepository
@@ -99,7 +96,6 @@ class UsageTrackingService : Service() {
     private var trackingJob: Job? = null
 
     private val evaluator         = UsageSessionEvaluator()
-    @Volatile private var pendingQuietPackage: String? = null
     private val foregroundTracker = ForegroundAppTracker()
     private val reAlertTracker    = ReAlertTracker()
     private var lastEventQueryMs  = 0L
@@ -139,18 +135,11 @@ class UsageTrackingService : Service() {
 
         intent?.getStringExtra(EXTRA_ALERT_RESPONSE)?.let { action ->
             when (action) {
-                // "On purpose" isn't drifting, so it doesn't escalate the next check-in.
-                "MOVED", "SNOOZED", "USEFUL" -> reAlertTracker.recordDone()
-                "IGNORED"                    -> reAlertTracker.recordContinue()
+                // Acknowledged and still in the app: the next check-in this sitting
+                // uses the "still here" wording. Screen-off resets it.
+                ACK -> reAlertTracker.recordContinue()
             }
             Log.d(TAG, "Alert response $action -> next level ${reAlertTracker.currentAlertLevel()}")
-            return START_STICKY
-        }
-
-        intent?.getStringExtra(EXTRA_QUIET_PACKAGE)?.let { pkg ->
-            // Applied on the next tick, on the tracking thread (the evaluator isn't thread-safe).
-            pendingQuietPackage = pkg
-            Log.d(TAG, "Quiet until leaving $pkg")
             return START_STICKY
         }
 
@@ -284,6 +273,13 @@ class UsageTrackingService : Service() {
             return
         }
 
+        // No tasks on the list: nothing to remind the user of, so no check-ins.
+        if (configRepository.getTopIntention() == null) {
+            evaluator.reset()
+            heuristicsEngine.resetBuffer()
+            return
+        }
+
         // No routine active right now (off-day, outside hours, manual routine switched off)
         val routine = configRepository.getActiveResolvedRoutine()
         if (routine == null) {
@@ -302,8 +298,6 @@ class UsageTrackingService : Service() {
             ignoredPackages     = excluded + launcherPackages,
             transparentPackages = setOf(packageName)
         )
-
-        pendingQuietPackage?.let { evaluator.quietUntilLeaving(it, now); pendingQuietPackage = null }
 
         when (val decision = evaluator.evaluate(now, foreground, rules)) {
             is UsageSessionEvaluator.Decision.Alert -> triggerAlert(decision, routine)
@@ -356,6 +350,7 @@ class UsageTrackingService : Service() {
         val onOpen = alert.trigger == UsageSessionEvaluator.Trigger.ON_OPEN
         Log.d(TAG, "Check-in: ${alert.trigger} in ${alert.packageName} after ${alert.durationMs / 1000}s (${routine.name})")
 
+        val task = configRepository.getTopIntention()
         val clause = if (onOpen) {
             TriggerClause.OnOpen(routineId = routine.id, routineName = routine.name)
         } else {
@@ -376,11 +371,13 @@ class UsageTrackingService : Service() {
                 timestamp             = System.currentTimeMillis(),
                 appPackage            = alert.packageName,
                 durationMs            = alert.durationMs,
-                actionTaken           = "TRIGGERED"
+                actionTaken           = "TRIGGERED",
+                intentionId           = task?.id,
+                intentionText         = task?.text
             )
         )
 
-        val intention = configRepository.getTopIntention()?.text
+        val intention = task?.text
         val alertIntent = Intent(this, AlertActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(AlertActivity.EXTRA_DURATION_MS, alert.durationMs)

@@ -17,8 +17,9 @@ class TrackingStatusTest {
 
     private fun status(
         usage: Boolean = true, paused: Boolean = false, snoozedUntil: Long = 0L,
-        homeSet: Boolean = false, atHome: Boolean = true, enforced: ResolvedRoutine? = routine
-    ) = TrackingStatus.of(usage, paused, 1_000L, snoozedUntil, homeSet, atHome, enforced)
+        homeSet: Boolean = false, atHome: Boolean = true, hasTasks: Boolean = true,
+        enforced: ResolvedRoutine? = routine
+    ) = TrackingStatus.of(usage, paused, 1_000L, snoozedUntil, homeSet, atHome, hasTasks, enforced)
 
     @Test fun `active routine is described`() {
         assertEquals(TrackingStatus.Active("🎮", "Critical Count", 2, 2, 1), status())
@@ -43,6 +44,11 @@ class TrackingStatusTest {
     @Test fun `away from home pauses check-ins only when a home is set`() {
         assertEquals(TrackingStatus.AwayFromHome, status(homeSet = true, atHome = false))
         assertTrue(status(homeSet = false, atHome = false) is TrackingStatus.Active)
+    }
+
+    @Test fun `no tasks means no check-ins, even with a routine active`() {
+        assertEquals(TrackingStatus.NoTasks, status(hasTasks = false))
+        assertEquals(TrackingStatus.NoTasks, status(hasTasks = false, enforced = null))
     }
 
     @Test fun `no routine right now`() {

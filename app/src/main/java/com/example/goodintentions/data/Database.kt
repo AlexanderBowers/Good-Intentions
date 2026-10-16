@@ -24,7 +24,10 @@ data class ActivityEvent(
     val appPackage: String,
     val durationMs: Long,
     val actionTaken: String,
-    val groundingChoice: String? = null
+    val groundingChoice: String? = null,
+    /** The task shown on this check-in (top of the list), if any. */
+    val intentionId: String? = null,
+    val intentionText: String? = null
 ) {
     fun parsedClause() =
         com.example.goodintentions.domain.TriggerClause.fromJson(triggerClause)
@@ -36,6 +39,23 @@ data class ActivityEvent(
         Json.decodeFromString<List<String>>(activeRoutineNames)
     }.getOrDefault(listOf(triggeringRoutineName))
 }
+
+/**
+ * A task the user finished, with how many check-ins it took. The count is the
+ * number of check-ins that showed this task, i.e. how many reminders were needed
+ * before it got done. That, not how a check-in was answered, is the behavior
+ * the app tracks.
+ */
+@Entity(tableName = "intention_completions")
+data class IntentionCompletion(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val intentionId: String,
+    val text: String,
+    val createdAtMs: Long,
+    val completedAtMs: Long,
+    val checkInCount: Int
+)
 
 // ─── Query result types ───────────────────────────────────────────────────────
 
@@ -129,17 +149,54 @@ interface ActivityEventDao {
 
     @Query("SELECT COUNT(*) FROM activity_events WHERE timestamp BETWEEN :startMs AND :endMs")
     suspend fun getTotalCount(startMs: Long, endMs: Long): Int
+
+    /** Check-ins that have shown this task so far. */
+    @Query("SELECT COUNT(*) FROM activity_events WHERE intentionId = :intentionId")
+    suspend fun countCheckInsForIntention(intentionId: String): Int
+
+    @Query("SELECT intentionId, COUNT(*) as count FROM activity_events WHERE intentionId IS NOT NULL GROUP BY intentionId")
+    fun checkInCountsByIntention(): Flow<List<IntentionCheckInCount>>
+}
+
+data class IntentionCheckInCount(val intentionId: String, val count: Int)
+
+@Dao
+interface IntentionCompletionDao {
+    @Insert
+    suspend fun insert(completion: IntentionCompletion): Long
+
+    @Query("DELETE FROM intention_completions WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM intention_completions WHERE completedAtMs >= :sinceMs ORDER BY completedAtMs DESC")
+    fun completedSince(sinceMs: Long): Flow<List<IntentionCompletion>>
 }
 
 // ─── Database ─────────────────────────────────────────────────────────────────
 
-@Database(entities = [ActivityEvent::class], version = 5, exportSchema = false)
+@Database(entities = [ActivityEvent::class, IntentionCompletion::class], version = 6, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun activityEventDao(): ActivityEventDao
+    abstract fun intentionCompletionDao(): IntentionCompletionDao
 
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null
+
+        /** 5 → 6: per-task check-in tracking. Keeps existing history (no destructive fallback). */
+        val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE activity_events ADD COLUMN intentionId TEXT")
+                db.execSQL("ALTER TABLE activity_events ADD COLUMN intentionText TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS intention_completions (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "intentionId TEXT NOT NULL, text TEXT NOT NULL, " +
+                        "createdAtMs INTEGER NOT NULL, completedAtMs INTEGER NOT NULL, " +
+                        "checkInCount INTEGER NOT NULL)"
+                )
+            }
+        }
 
         fun getDatabase(context: Context): AppDatabase =
             INSTANCE ?: synchronized(this) {
@@ -148,6 +205,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     LegacyStorageMigration.DATABASE_NAME
                 )
+                    .addMigrations(MIGRATION_5_6)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { INSTANCE = it }

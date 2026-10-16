@@ -136,6 +136,7 @@ class MainActivity : AppCompatActivity() {
             snoozedUntilMs = configRepository.getSnoozedUntilMs(),
             homeSet        = configRepository.getHomeLocation() != null,
             atHome         = configRepository.isAtHome(),
+            hasTasks       = configRepository.getTopIntention() != null,
             enforced       = configRepository.getActiveResolvedRoutine()
         )
         binding.viewStatusDot.setBackgroundResource(
@@ -145,6 +146,7 @@ class MainActivity : AppCompatActivity() {
             TrackingStatus.NoUsageAccess -> getString(R.string.main_status_no_usage)
             TrackingStatus.Paused        -> getString(R.string.main_status_paused)
             TrackingStatus.AwayFromHome  -> getString(R.string.main_status_away)
+            TrackingStatus.NoTasks       -> getString(R.string.main_status_no_tasks)
             TrackingStatus.NoRoutineNow  -> noRoutineStatusText()
             is TrackingStatus.Snoozed    -> getString(
                 R.string.main_status_snoozed,
@@ -198,13 +200,20 @@ class MainActivity : AppCompatActivity() {
                 val top = intentions.firstOrNull()
                 if (top != null) {
                     binding.cardIntention.visibility = View.VISIBLE
+                    binding.tvUpNextLabel.setText(R.string.main_up_next_label)
                     binding.tvTopIntention.text = top.text
                     binding.tvIntentionMore.text =
                         if (intentions.size > 1) getString(R.string.main_more_on_list, intentions.size - 1) else ""
                     binding.tvIntentionMore.visibility = if (intentions.size > 1) View.VISIBLE else View.GONE
                 } else {
-                    binding.cardIntention.visibility = View.GONE
+                    // Empty list: check-ins are off, so say how to turn them on
+                    binding.cardIntention.visibility = View.VISIBLE
+                    binding.tvUpNextLabel.setText(R.string.main_list_empty_label)
+                    binding.tvTopIntention.setText(R.string.main_no_tasks_title)
+                    binding.tvIntentionMore.setText(R.string.main_no_tasks_body)
+                    binding.tvIntentionMore.visibility = View.VISIBLE
                 }
+                updateTrackingStatus()
             }
         }
     }

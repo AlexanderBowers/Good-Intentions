@@ -15,6 +15,7 @@ import com.example.goodintentions.R
 import com.example.goodintentions.data.ActivityEvent
 import com.example.goodintentions.data.AppDatabase
 import com.example.goodintentions.databinding.ActivityStatsBinding
+import com.example.goodintentions.domain.TaskStats
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -46,63 +47,68 @@ class StatsActivity : AppCompatActivity() {
 
     private fun loadStats() {
         lifecycleScope.launch {
-            val weekStart = weekStartMs()
-            val events = database.activityEventDao().getAllEventsForWeek(weekStart).first()
+            val weekStart   = weekStartMs()
+            // Every check-in counts now: there is no "answer" to filter on
+            val events      = database.activityEventDao().getAllEventsForWeek(weekStart).first()
+            val completions = database.intentionCompletionDao().completedSince(weekStart).first()
+            val openTasks   = configRepository.intentionListFlow.first()
+            val countsById  = database.activityEventDao().checkInCountsByIntention().first()
+                .associate { it.intentionId to it.count }
 
-            // Only resolved events (exclude still-pending TRIGGERED rows)
-            val resolved = events.filter { it.actionTaken != "TRIGGERED" }
-
-            if (resolved.isEmpty()) {
-                binding.tvNoData.visibility    = View.VISIBLE
-                binding.layoutSummary.visibility = View.GONE
-                binding.cardRate.visibility    = View.GONE
-                binding.cardTopApp.visibility  = View.GONE
-                binding.cardDailyBreakdown.visibility = View.GONE
-                binding.cardEncouragement.visibility  = View.GONE
+            if (events.isEmpty() && completions.isEmpty()) {
+                binding.tvNoData.visibility = View.VISIBLE
+                listOf(binding.layoutSummary, binding.cardAverage, binding.cardFinished,
+                    binding.cardTopApp, binding.cardDailyBreakdown).forEach { it.visibility = View.GONE }
+                showOpenTasks(openTasks.map { it.text to (countsById[it.id] ?: 0) })
                 return@launch
             }
+            binding.tvNoData.visibility = View.GONE
 
-            binding.tvNoData.visibility      = View.GONE
-            binding.layoutSummary.visibility = View.VISIBLE
-            binding.cardRate.visibility      = View.VISIBLE
+            binding.tvCheckinCount.text   = events.size.toString()
+            binding.tvTasksDoneCount.text = completions.size.toString()
 
-            val totalCheckins = resolved.size
-            val putDownCount  = resolved.count { it.actionTaken == "MOVED" }
-            val putDownRate   = if (totalCheckins > 0) putDownCount * 100 / totalCheckins else 0
+            // Headline: check-ins per finished task
+            val average = TaskStats.averageCheckIns(completions.map { it.checkInCount })
+            binding.tvAverage.text = average?.let { TaskStats.format(it) } ?: "—"
+            binding.tvAverageDetail.text = if (average != null)
+                resources.getQuantityString(R.plurals.stats_average_detail, completions.size, completions.size)
+            else getString(R.string.stats_average_none)
 
-            binding.tvCheckinCount.text = totalCheckins.toString()
-            binding.tvPutDownCount.text = putDownCount.toString()
-            binding.tvPutDownRate.text  = "$putDownRate%"
+            // Finished this week, most recent first
+            binding.cardFinished.visibility = if (completions.isEmpty()) View.GONE else View.VISIBLE
+            fillTaskRows(binding.layoutFinished, completions.take(10).map { it.text to it.checkInCount })
 
-            // Top trigger app
-            val topApp = resolved
-                .groupingBy { it.appPackage }
-                .eachCount()
-                .maxByOrNull { it.value }
+            showOpenTasks(openTasks.map { it.text to (countsById[it.id] ?: 0) })
 
+            // Top check-in app
+            val topApp = events.groupingBy { it.appPackage }.eachCount().maxByOrNull { it.value }
             if (topApp != null && topApp.key.isNotBlank()) {
                 binding.cardTopApp.visibility = View.VISIBLE
-                val appLabel = try {
-                    packageManager.getApplicationLabel(
-                        packageManager.getApplicationInfo(topApp.key, 0)
-                    ).toString()
-                } catch (_: Exception) {
-                    topApp.key.substringAfterLast(".").replaceFirstChar { it.uppercaseChar() }
-                }
-                binding.tvTopApp.text       = appLabel
-                binding.tvTopAppDetail.text = resources.getQuantityString(R.plurals.stats_top_app_detail, topApp.value, topApp.value)
-            }
+                binding.tvTopApp.text = runCatching {
+                    packageManager.getApplicationLabel(packageManager.getApplicationInfo(topApp.key, 0)).toString()
+                }.getOrElse { topApp.key.substringAfterLast(".").replaceFirstChar { it.uppercaseChar() } }
+                binding.tvTopAppDetail.text =
+                    resources.getQuantityString(R.plurals.stats_top_app_detail, topApp.value, topApp.value)
+            } else binding.cardTopApp.visibility = View.GONE
 
-            // Day-by-day bar chart
-            buildDayBars(resolved)
+            if (events.isNotEmpty()) buildDayBars(events) else binding.cardDailyBreakdown.visibility = View.GONE
+        }
+    }
 
-            // Encouragement
-            binding.cardEncouragement.visibility = View.VISIBLE
-            binding.tvEncouragement.text = when {
-                totalCheckins < 5  -> getString(R.string.stats_encouragement_low)
-                totalCheckins < 20 -> getString(R.string.stats_encouragement_mid, totalCheckins)
-                else               -> getString(R.string.stats_encouragement_high, totalCheckins)
-            }
+    private fun showOpenTasks(rows: List<Pair<String, Int>>) {
+        binding.cardOpenTasks.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
+        fillTaskRows(binding.layoutOpenTasks, rows)
+    }
+
+    /** One row per task: its text and a "N check-ins" pill. */
+    private fun fillTaskRows(container: LinearLayout, rows: List<Pair<String, Int>>) {
+        container.removeAllViews()
+        rows.forEach { (text, count) ->
+            val row = layoutInflater.inflate(R.layout.item_task_stat, container, false)
+            row.findViewById<TextView>(R.id.tvTaskText).text = text
+            row.findViewById<TextView>(R.id.tvTaskCount).text =
+                resources.getQuantityString(R.plurals.stats_task_checkins, count, count)
+            container.addView(row)
         }
     }
 

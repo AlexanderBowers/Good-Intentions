@@ -16,15 +16,11 @@ package com.example.goodintentions.tracking
  *   - Switching to a new app starts a fresh session (or resumes within the grace period).
  *     Opening an app in [Rules.onOpenPackages] alerts immediately (not when resuming).
  *   - Staying in the same app past [Rules.thresholdMs] alerts, then resets.
- *   - [quietUntilLeaving] ("I'm here on purpose"): no check-ins in that app until the
- *     user leaves it (a brief screen-off within the grace period doesn't count as
- *     leaving), capped at [MAX_QUIET_MS] so "on purpose" can't silently become hours.
  */
 class UsageSessionEvaluator(private val gracePeriodMs: Long = DEFAULT_GRACE_PERIOD_MS) {
 
     companion object {
         const val DEFAULT_GRACE_PERIOD_MS = 90_000L
-        const val MAX_QUIET_MS = 60 * 60_000L
     }
 
     data class Rules(
@@ -53,42 +49,10 @@ class UsageSessionEvaluator(private val gracePeriodMs: Long = DEFAULT_GRACE_PERI
     private var savedStartMs = 0L
     private var savedEndMs = 0L
 
-    // "I'm here on purpose"
-    var quietPackage: String? = null
-        private set
-    private var quietUntilMs    = 0L
-    private var quietOffSinceMs = 0L   // when the screen went off while quiet, else 0
-
-    /** No check-ins in [pkg] until the user leaves it, or [maxMs] passes. */
-    fun quietUntilLeaving(pkg: String, nowMs: Long, maxMs: Long = MAX_QUIET_MS) {
-        quietPackage    = pkg
-        quietUntilMs    = nowMs + maxMs
-        quietOffSinceMs = 0L
-    }
-
-    private fun clearQuiet() {
-        quietPackage    = null
-        quietUntilMs    = 0L
-        quietOffSinceMs = 0L
-    }
-
-    /** True while [pkg] is quieted (clears an expired quiet). */
-    private fun isQuiet(pkg: String, nowMs: Long): Boolean {
-        if (pkg != quietPackage) return false
-        if (nowMs >= quietUntilMs) { clearQuiet(); return false }
-        return true
-    }
-
     fun evaluate(nowMs: Long, foregroundPackage: String?, rules: Rules): Decision {
         if (foregroundPackage == null) {
             pause(nowMs)
-            if (quietPackage != null && quietOffSinceMs == 0L) quietOffSinceMs = nowMs
             return Decision.None
-        }
-        // Screen back on: a long screen-off counts as leaving.
-        if (quietOffSinceMs != 0L) {
-            if (nowMs - quietOffSinceMs >= gracePeriodMs) clearQuiet()
-            quietOffSinceMs = 0L
         }
         if (foregroundPackage in rules.transparentPackages) return Decision.None
         if (foregroundPackage in rules.ignoredPackages) {
@@ -105,18 +69,11 @@ class UsageSessionEvaluator(private val gracePeriodMs: Long = DEFAULT_GRACE_PERI
             sessionStartMs = if (resuming) nowMs - resumedMs else nowMs
             currentPackage = foregroundPackage
 
-            // Opening any other app ends the quiet; coming back to the quieted app
-            // (from the check-in screen, or after a brief screen-off) does not.
-            if (quietPackage != null && foregroundPackage != quietPackage) clearQuiet()
-            if (isQuiet(foregroundPackage, nowMs)) return Decision.None
-
             if (!resuming && foregroundPackage in rules.onOpenPackages) {
                 return Decision.Alert(foregroundPackage, 0L, Trigger.ON_OPEN)
             }
             return Decision.None
         }
-
-        if (isQuiet(foregroundPackage, nowMs)) return Decision.None
 
         val durationMs = nowMs - sessionStartMs
         if (durationMs >= rules.thresholdMs) {
@@ -126,9 +83,8 @@ class UsageSessionEvaluator(private val gracePeriodMs: Long = DEFAULT_GRACE_PERI
         return Decision.None
     }
 
-    /** Forget everything, including the grace-period session and any quiet. */
+    /** Forget everything, including the grace-period session. */
     fun reset() {
-        clearQuiet()
         currentPackage = null
         sessionStartMs = 0L
         savedPackage   = null

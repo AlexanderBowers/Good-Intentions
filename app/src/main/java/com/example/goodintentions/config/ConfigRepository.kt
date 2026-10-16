@@ -28,7 +28,6 @@ class ConfigRepository(private val context: Context) {
         val IS_ONBOARDING_COMPLETE       = booleanPreferencesKey("is_onboarding_complete")
         val CHECK_INS_PAUSED             = booleanPreferencesKey("check_ins_paused")
         val LAST_SUMMARY_NOTIFICATION_MS = longPreferencesKey("last_summary_notification_ms")
-        val ADAPTIVE_THRESHOLD_STATE     = stringPreferencesKey("adaptive_threshold_state")
         val EXCLUDED_APPS                = stringSetPreferencesKey("excluded_apps")
         val SNOOZED_UNTIL_MS             = longPreferencesKey("snoozed_until_ms")
         val ROUTINE_LIST                 = stringPreferencesKey("routine_list")
@@ -70,13 +69,6 @@ class ConfigRepository(private val context: Context) {
 
     suspend fun setLastSummaryNotificationMs(ms: Long) {
         dataStore.edit { it[Keys.LAST_SUMMARY_NOTIFICATION_MS] = ms }
-    }
-
-    suspend fun getAdaptiveThresholdStateJson(): String? =
-        dataStore.data.map { it[Keys.ADAPTIVE_THRESHOLD_STATE] }.first()
-
-    suspend fun setAdaptiveThresholdStateJson(json: String) {
-        dataStore.edit { it[Keys.ADAPTIVE_THRESHOLD_STATE] = json }
     }
 
     suspend fun getExcludedApps(): Set<String> =
@@ -202,7 +194,7 @@ class ConfigRepository(private val context: Context) {
 
     suspend fun addIntention(text: String) {
         val updated = intentionListFlow.first().toMutableList()
-            .also { it.add(IntentionItem(text = text)) }
+            .also { it.add(IntentionItem(text = text, createdAtMs = System.currentTimeMillis())) }
         updateIntentionList(updated)
     }
 

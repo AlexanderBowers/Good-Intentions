@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.addCallback
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -15,35 +14,28 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
+import com.example.goodintentions.config.IntentionItem
 import com.example.goodintentions.data.AppDatabase
+import com.example.goodintentions.data.IntentionCompleter
 import com.example.goodintentions.databinding.ActivityAlertBinding
-import com.example.goodintentions.domain.AdaptiveThresholdManager
 import com.example.goodintentions.tracking.ReAlertTracker
 import com.example.goodintentions.tracking.UsageTrackingService
-import com.google.android.material.chip.Chip
-import com.google.android.material.shape.CornerFamily
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.first
-import com.example.goodintentions.domain.RoutineResolver
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 /**
- * The check-in alert screen.
+ * The check-in screen: a neutral time check and the task the user meant to get to.
  *
- * Neutral wording that only reflects how long the session has run:
- *   FIRST  -- "Time check"        (first check-in)
- *   REPEAT -- "Session update"    (after 1-3 "continue" answers)
- *   MANY   -- "Extended session"  (after 4+)
- *   ON_OPEN -- "Quick intention check" when a watched app opens
+ * It is only an acknowledgement. Whether to stop or keep going is the user's own
+ * decision whatever they tap, so there is one "Got it" button, and Back, Home and
+ * the app switcher count the same. What the app tracks is how many check-ins a
+ * task needs before it's done ([IntentionCompleter]), not how a check-in was
+ * answered.
  *
- * Three outcomes, each labeled with exactly what happens:
- *   -> "I'm done — take me home"     -> grounding moment -> home screen   (MOVED)
- *   -> "Give me 15 more minutes"     -> quiet for 15 min, back to the app (USEFUL)
- *   -> "Keep going · check in again in N min" -> back to the app, normal timer (IGNORED)
- * Plus one optional "What brought you here?" question, saved with the answer.
- *
- * Back button disabled -- user must make an active choice.
- * The moment of choosing is the intervention.
+ * Wording only reflects how long the sitting has run:
+ *   FIRST "Time check", REPEAT "Session update", MANY "Extended session",
+ *   ON_OPEN "Quick intention check" when a watched app opens.
  */
 class AlertActivity : AppCompatActivity() {
 
@@ -55,7 +47,7 @@ class AlertActivity : AppCompatActivity() {
         const val EXTRA_TRIGGER_TYPE   = "trigger_type"
         const val EXTRA_ROUTINE_ID     = "routine_id"
         const val EXTRA_ROUTINE_LABEL  = "routine_label"
-        /** The routine's timer, shown on "Remind me in N min". */
+        /** The routine's interval, shown as "Next check-in in N min if you're still here". */
         const val EXTRA_THRESHOLD_MINUTES = "threshold_minutes"
 
         /** Alert fired by the time-based continuous-usage threshold. */
@@ -65,20 +57,22 @@ class AlertActivity : AppCompatActivity() {
     }
 
     private lateinit var binding: ActivityAlertBinding
-    private val configRepository get() = (application as GoodIntentionsApplication).configRepository
+    private val app get() = application as GoodIntentionsApplication
+    private val configRepository get() = app.configRepository
     private lateinit var database: AppDatabase
+    private val completer by lazy { IntentionCompleter(configRepository, database) }
 
     private var durationMs    = 0L
     private var appPackage    = ""
-    private var intentionText: String? = null
     private var alertLevel    = ReAlertTracker.AlertLevel.FIRST
     private var triggerType   = TRIGGER_TYPE_THRESHOLD
-    private var selectedChip: String? = null
-    private var routineId: Long?   = null
-    private var routineLabel: String? = null
+    private var routineId: Long? = null
+
+    /** The task currently shown on the card (top of the list). */
+    private var task: IntentionItem? = null
+    private var acknowledged = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The mist gradient has light and dark variants, so this screen follows the system theme.
         super.onCreate(savedInstanceState)
 
         // Show on lock screen -- shoulder tap, not alarm
@@ -94,7 +88,7 @@ class AlertActivity : AppCompatActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        // Warm sunrise gradient -- not dark, not alarming
+        // Mist gradient (light and dark variants) -- calm, not alarming
         window.decorView.background = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(
@@ -106,50 +100,37 @@ class AlertActivity : AppCompatActivity() {
 
         binding = ActivityAlertBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
         database = AppDatabase.getDatabase(applicationContext)
 
-        onBackPressedDispatcher.addCallback(this) {
-            // No back -- user must choose
-        }
+        // Back is just another way of saying "got it"
+        onBackPressedDispatcher.addCallback(this) { acknowledge() }
 
-        durationMs    = intent.getLongExtra(EXTRA_DURATION_MS, 0L)
-        appPackage    = intent.getStringExtra(EXTRA_APP_PACKAGE) ?: ""
-        intentionText = intent.getStringExtra(EXTRA_INTENTION_TEXT)
-        alertLevel    = intent.getStringExtra(EXTRA_ALERT_LEVEL)
+        durationMs  = intent.getLongExtra(EXTRA_DURATION_MS, 0L)
+        appPackage  = intent.getStringExtra(EXTRA_APP_PACKAGE) ?: ""
+        alertLevel  = intent.getStringExtra(EXTRA_ALERT_LEVEL)
             ?.let { runCatching { ReAlertTracker.AlertLevel.valueOf(it) }.getOrNull() }
             ?: ReAlertTracker.AlertLevel.FIRST
-        triggerType   = intent.getStringExtra(EXTRA_TRIGGER_TYPE) ?: TRIGGER_TYPE_THRESHOLD
-        routineId     = intent.getLongExtra(EXTRA_ROUTINE_ID, -1L).takeIf { it != -1L }
-        routineLabel  = intent.getStringExtra(EXTRA_ROUTINE_LABEL)
+        triggerType = intent.getStringExtra(EXTRA_TRIGGER_TYPE) ?: TRIGGER_TYPE_THRESHOLD
+        routineId   = intent.getLongExtra(EXTRA_ROUTINE_ID, -1L).takeIf { it != -1L }
 
-        if (!routineLabel.isNullOrBlank()) {
-            binding.tvRoutineLabel.text       = routineLabel
+        intent.getStringExtra(EXTRA_ROUTINE_LABEL)?.takeIf { it.isNotBlank() }?.let {
+            binding.tvRoutineLabel.text       = it
             binding.tvRoutineLabel.visibility = View.VISIBLE
         }
 
         applyWindowInsets()
         setupGreeting()
-        setupIntentionCard()
-        setupGroundingChips()
-        setupButtons()
+        setupTaskCard(intent.getStringExtra(EXTRA_INTENTION_TEXT))
+
+        val minutes = intent.getIntExtra(EXTRA_THRESHOLD_MINUTES, 5).coerceAtLeast(1)
+        binding.tvAcknowledgeHint.text = getString(R.string.alert_acknowledge_hint, minutes)
+        binding.btnAcknowledge.setOnClickListener { acknowledge() }
     }
 
-    /**
-     * Home or the app switcher. Leaving without picking an outcome counts as
-     * "Remind me in N min"; either way the check-in closes so it doesn't linger in
-     * recents. (Not called for screen-off or calls, only user-initiated leaving.)
-     */
+    /** Home or the app switcher: same as "Got it". (Not called for screen-off or calls.) */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (!answered) {
-            answered = true
-            startService(UsageTrackingService.alertResponseIntent(this, "IGNORED"))
-            // lifecycleScope dies with this activity; the app scope lets the write finish.
-            // Any timing suggestion waits for the next explicit answer.
-            (application as GoodIntentionsApplication).appScope.launch { logAction("IGNORED") }
-        }
-        if (!isFinishing) finish()
+        acknowledge()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -158,22 +139,26 @@ class AlertActivity : AppCompatActivity() {
         recreate()
     }
 
+    /** Records the acknowledgement and closes. Safe to call more than once. */
+    private fun acknowledge() {
+        if (!acknowledged) {
+            acknowledged = true
+            startService(UsageTrackingService.acknowledgedIntent(this))
+            val routine = routineId
+            // lifecycleScope dies with this activity; the app scope lets the write finish.
+            if (routine != null) app.appScope.launch {
+                database.activityEventDao().resolveLastEvent(routine, UsageTrackingService.ACK)
+            }
+        }
+        if (!isFinishing) finish()
+    }
+
     private fun applyWindowInsets() {
-        // The alert screen has two ScrollViews (alert content + grounding).
-        // Give each one extra bottom padding matching the system navigation bar,
-        // so the action buttons are never hidden behind permanent nav buttons.
+        val content = binding.layoutAlertContent
+        val baseBottom = content.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            // Extend the existing paddingBottom in each ScrollView's inner LinearLayout
-            listOf(binding.layoutAlert, binding.layoutGrounding).forEach { scrollView ->
-                val inner = scrollView.getChildAt(0)
-                inner?.setPadding(
-                    inner.paddingLeft,
-                    inner.paddingTop,
-                    inner.paddingRight,
-                    bars.bottom + resources.getDimensionPixelOffset(R.dimen.alert_bottom_extra)
-                )
-            }
+            content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, baseBottom + bars.bottom)
             insets
         }
     }
@@ -182,11 +167,8 @@ class AlertActivity : AppCompatActivity() {
         data class Greeting(val emoji: String, val title: String, val message: String)
 
         val g = if (triggerType == TRIGGER_TYPE_ON_OPEN) {
-            // On-open: prompt for intention before the user gets absorbed
             val appLabel = runCatching {
-                packageManager.getApplicationLabel(
-                    packageManager.getApplicationInfo(appPackage, 0)
-                ).toString()
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(appPackage, 0)).toString()
             }.getOrElse { appPackage }
             Greeting(
                 getString(R.string.alert_emoji_on_open),
@@ -213,247 +195,66 @@ class AlertActivity : AppCompatActivity() {
                 )
             }
         }
-
-        binding.tvEmoji.text  = g.emoji
-        binding.tvTitle.text  = g.title
-        binding.tvMessage.text = android.text.Html.fromHtml(
-            g.message, android.text.Html.FROM_HTML_MODE_COMPACT
-        )
+        binding.tvEmoji.text = g.emoji
+        binding.tvTitle.text = g.title
+        binding.tvMessage.text = android.text.Html.fromHtml(g.message, android.text.Html.FROM_HTML_MODE_COMPACT)
     }
 
-    private fun setupIntentionCard() {
-        if (intentionText.isNullOrEmpty()) return
-        binding.cardIntention.visibility = View.VISIBLE
-        binding.tvIntentionText.text     = intentionText
-        binding.btnIntentionDone.setOnClickListener { checkOffIntention() }
+    // ─── Task card ────────────────────────────────────────────────────────────
+
+    private fun setupTaskCard(shownText: String?) {
+        binding.btnIntentionDone.setOnClickListener { checkOffTask() }
+        if (shownText.isNullOrEmpty()) return
+        lifecycleScope.launch {
+            // The service passes the text it showed; match it to the stored task
+            val item = configRepository.intentionListFlow.first().firstOrNull { it.text == shownText }
+            showTask(item ?: IntentionItem(text = shownText), animate = false)
+        }
     }
 
-    /**
-     * "Already done": removes the shown item from the list, then shows whatever is
-     * next (or that the list is clear). The check-in itself stays open so the user
-     * still picks what happens with the current app. Undo restores the old list.
-     */
-    private fun checkOffIntention() {
-        val doneText = intentionText ?: return
+    /** "Done": records how many check-ins the task took, removes it, shows the next one. */
+    private fun checkOffTask() {
+        val done = task ?: return
         binding.btnIntentionDone.isEnabled = false
         lifecycleScope.launch {
-            val before = configRepository.intentionListFlow.first()
-            val item = before.firstOrNull { it.text == doneText } ?: before.firstOrNull()
-            item?.let { configRepository.removeIntention(it.id) }
-            intentionText = configRepository.getTopIntention()?.text
-            showIntention(intentionText)
-
-            com.google.android.material.snackbar.Snackbar
-                .make(binding.root, getString(R.string.alert_intention_checked_off, doneText),
-                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+            val undo = completer.complete(done)
+            showTask(configRepository.getTopIntention(), animate = true)
+            Snackbar.make(binding.root, getString(R.string.alert_intention_checked_off, done.text), Snackbar.LENGTH_LONG)
                 .setAction(R.string.alert_intention_undo) {
                     lifecycleScope.launch {
-                        configRepository.updateIntentionList(before)
-                        intentionText = doneText
-                        showIntention(doneText)
+                        completer.undo(undo)
+                        showTask(done, animate = true)
                     }
                 }
                 .show()
         }
     }
 
-    /** Cross-fades the intention card to [text], or to "list clear" when null. */
-    private fun showIntention(text: String?) {
-        val content = binding.layoutIntentionContent
-        content.animate().alpha(0f).setDuration(120).withEndAction {
-            if (text != null) {
+    /** Shows [item] on the card (with its check-in count), or "list clear" when null. */
+    private suspend fun showTask(item: IntentionItem?, animate: Boolean) {
+        task = item
+        val count = item?.let { database.activityEventDao().countCheckInsForIntention(it.id) } ?: 0
+        val apply = {
+            binding.cardIntention.visibility = View.VISIBLE
+            if (item != null) {
                 binding.tvIntentionLabel.setText(R.string.intentions_on_alert)
-                binding.tvIntentionText.text = text
+                binding.tvIntentionText.text = item.text
+                binding.tvIntentionCount.visibility = if (count > 0) View.VISIBLE else View.GONE
+                binding.tvIntentionCount.text = resources.getQuantityString(R.plurals.alert_task_checkins, count, count)
                 binding.btnIntentionDone.visibility = View.VISIBLE
                 binding.btnIntentionDone.isEnabled = true
             } else {
                 binding.tvIntentionLabel.setText(R.string.alert_intention_list_clear_label)
                 binding.tvIntentionText.setText(R.string.alert_intention_list_clear)
+                binding.tvIntentionCount.visibility = View.GONE
                 binding.btnIntentionDone.visibility = View.GONE
             }
+        }
+        if (!animate) { apply(); return }
+        val content = binding.layoutIntentionContent
+        content.animate().alpha(0f).setDuration(120).withEndAction {
+            apply()
             content.animate().alpha(1f).setDuration(160).start()
         }.start()
-    }
-
-    private fun setupGroundingChips() {
-        val labels = listOf(
-            getString(R.string.alert_chip_browsing),
-            getString(R.string.alert_chip_lookup),
-            getString(R.string.alert_chip_fun),
-            getString(R.string.alert_chip_work),
-            getString(R.string.alert_chip_music),
-            getString(R.string.alert_chip_messaging),
-            getString(R.string.alert_chip_navigation),
-            getString(R.string.alert_chip_social),
-        )
-
-        labels.forEach { label ->
-            val chip = Chip(this).apply {
-                text           = label
-                isCheckable    = true
-                shapeAppearanceModel = shapeAppearanceModel.toBuilder()
-                    .setAllCorners(CornerFamily.ROUNDED, resources.getDimension(R.dimen.chip_corner_radius))
-                    .build()
-                chipStrokeWidth = resources.getDimension(R.dimen.chip_stroke_width)
-                setTextAppearanceResource(R.style.TextAppearance_GoodIntentions_Chip)
-                setChipBackgroundColorResource(R.color.chip_bg_selector)
-                setChipStrokeColorResource(R.color.chip_stroke_selector)
-                setTextColor(ContextCompat.getColorStateList(context, R.color.chip_text_selector))
-            }
-            chip.setOnCheckedChangeListener { _, isChecked ->
-                if (isChecked) {
-                    selectedChip = label
-                    // Deselect others
-                    for (i in 0 until binding.chipGroupGrounding.childCount) {
-                        val c = binding.chipGroupGrounding.getChildAt(i) as? Chip
-                        if (c != chip) c?.isChecked = false
-                    }
-                } else if (selectedChip == label) {
-                    selectedChip = null
-                }
-            }
-            binding.chipGroupGrounding.addView(chip)
-        }
-    }
-
-    private fun setupButtons() {
-        val minutes = intent.getIntExtra(EXTRA_THRESHOLD_MINUTES, 5).coerceAtLeast(1)
-        binding.btnContinue.text = getString(R.string.alert_btn_continue, minutes)
-        binding.btnDone.setOnClickListener     { handleDone() }
-        binding.btnUseful.setOnClickListener   { handleUseful() }
-        binding.btnContinue.setOnClickListener { handleContinue() }
-    }
-
-    /** Set once the user has picked an outcome (buttons) or left the screen. */
-    private var answered = false
-
-    private fun handleDone() {
-        answered = true
-        startService(UsageTrackingService.alertResponseIntent(this, "MOVED"))
-        lifecycleScope.launch { logAction("MOVED") }   // grounding screen stays open meanwhile
-        showGroundingMoment()
-    }
-
-    /** "I'm here on purpose": no check-ins in this app until the user leaves it. */
-    private fun handleUseful() {
-        answered = true
-        startService(UsageTrackingService.alertResponseIntent(this, "USEFUL"))
-        if (appPackage.isNotEmpty()) startService(UsageTrackingService.quietIntent(this, appPackage))
-        lifecycleScope.launch {
-            // Save before leaving: finishing first would cancel this coroutine
-            offerTimingSuggestionThen(logAction("USEFUL")) { finish() }
-        }
-    }
-
-    private fun handleContinue() {
-        answered = true
-        startService(UsageTrackingService.alertResponseIntent(this, "IGNORED"))
-        lifecycleScope.launch {
-            offerTimingSuggestionThen(logAction("IGNORED")) { finish() }
-        }
-    }
-
-    /**
-     * After several "keep going" answers in a row, offer to check in a bit later
-     * for this routine. Runs [then] once the user has answered (or right away).
-     */
-    private fun offerTimingSuggestionThen(
-        suggestion: AdaptiveThresholdManager.AdjustmentSuggestion?,
-        then: () -> Unit
-    ) {
-        if (suggestion == null) { then(); return }
-        val manager = AdaptiveThresholdManager(configRepository)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.adaptive_title)
-            .setMessage(getString(R.string.adaptive_message, suggestion.suggestedMinutes, suggestion.currentMinutes))
-            .setCancelable(false)
-            .setPositiveButton(getString(R.string.adaptive_accept, suggestion.suggestedMinutes)) { _, _ ->
-                lifecycleScope.launch {
-                    manager.acceptSuggestion(suggestion)
-                    Toast.makeText(
-                        this@AlertActivity,
-                        getString(R.string.adaptive_accepted, suggestion.routineName, suggestion.suggestedMinutes),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    then()
-                }
-            }
-            .setNegativeButton(R.string.adaptive_not_now) { _, _ ->
-                lifecycleScope.launch {
-                    manager.dismissSuggestion(suggestion.routineId)
-                    then()
-                }
-            }
-            .show()
-    }
-
-    private fun showGroundingMoment() {
-        // Fade out the alert content
-        binding.layoutAlert.animate()
-            .alpha(0f).translationY(-32f).setDuration(220)
-            .withEndAction {
-                binding.layoutAlert.visibility    = View.GONE
-                binding.layoutGrounding.visibility = View.VISIBLE
-                binding.layoutGrounding.alpha      = 0f
-                binding.layoutGrounding.translationY = 48f
-
-                // Slide up with a gentle overshoot
-                binding.layoutGrounding.animate()
-                    .alpha(1f).translationY(0f).setDuration(380)
-                    .setInterpolator(android.view.animation.OvershootInterpolator(1.1f))
-                    .start()
-            }
-            .start()
-
-        // Choose grounding message
-        binding.tvGroundingMessage.text = if (!selectedChip.isNullOrEmpty()) {
-            getString(R.string.grounding_message_with_chip, selectedChip!!.lowercase())
-        } else {
-            getString(R.string.grounding_message_generic)
-        }
-
-        // Show intention as next-up prompt
-        if (!intentionText.isNullOrEmpty()) {
-            binding.cardGroundingIntention.visibility = View.VISIBLE
-            binding.tvGroundingIntention.text         = intentionText
-        }
-
-        binding.btnGroundingDone.setOnClickListener {
-            // "Wrapping up" means leaving the app that triggered the check-in.
-            startActivity(
-                Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_HOME)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-            finish()
-        }
-    }
-
-    /**
-     * Records the user's answer against the check-in event (stats) and the adaptive
-     * timing streak. Returns a timing suggestion when one is due. Callers must await
-     * this before finish(), or the coroutine is cancelled and nothing is saved.
-     */
-    private suspend fun logAction(action: String): AdaptiveThresholdManager.AdjustmentSuggestion? {
-        // The routine that fired this check-in (falls back to whatever is active now)
-        val routines = configRepository.routineListFlow.first()
-        val routine = routines.firstOrNull { it.id == routineId }
-            ?: configRepository.getActiveRoutine()
-            ?: com.example.goodintentions.config.ConfigRepository.buildDefaultRoutine()
-        // Inherited thresholds (null on a child routine) resolve through the parent chain
-        val currentThreshold = RoutineResolver.resolve(routine, routines)?.alertThresholdMinutes
-            ?: routine.alertThresholdMinutes ?: 5
-
-        database.activityEventDao().resolveLastEvent(routine.id, action)
-        selectedChip?.let { choice ->
-            database.activityEventDao().updateLastEventGroundingChoice(routine.id, choice)
-        }
-
-        return AdaptiveThresholdManager(configRepository).recordAction(
-            action           = action,
-            routineId        = routine.id,
-            routineName      = routine.name,
-            currentThreshold = currentThreshold
-        )
     }
 }

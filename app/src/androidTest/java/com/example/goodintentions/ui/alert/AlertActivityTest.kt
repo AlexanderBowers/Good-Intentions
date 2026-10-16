@@ -85,15 +85,20 @@ class AlertActivityTest {
     }
 
     @Test
-    fun buttonsSayWhatHappens() {
+    fun oneAcknowledgementThatCloses() {
         launch {
             putExtra(AlertActivity.EXTRA_DURATION_MS, 2 * 60_000L)
             putExtra(AlertActivity.EXTRA_THRESHOLD_MINUTES, 2)
-        }.use {
-            onView(withId(R.id.btnDone)).check(matches(withText(R.string.alert_btn_done)))
-            onView(withId(R.id.btnUseful)).check(matches(withText(R.string.alert_btn_useful)))
-            // The keep-going button names the routine's real timer
-            onView(withId(R.id.btnContinue)).check(matches(withText(containsString("2 min"))))
+        }.use { scenario ->
+            onView(withId(R.id.btnAcknowledge)).check(matches(withText(R.string.alert_btn_acknowledge)))
+            // The hint names the routine's real interval
+            onView(withId(R.id.tvAcknowledgeHint)).check(matches(withText(containsString("2 min"))))
+            onView(withId(R.id.btnAcknowledge)).perform(click())
+            // finish() is asynchronous: wait (up to 3 s) for the screen to close
+            val deadline = System.currentTimeMillis() + 3_000
+            while (scenario.state != androidx.lifecycle.Lifecycle.State.DESTROYED &&
+                   System.currentTimeMillis() < deadline) Thread.sleep(50)
+            org.junit.Assert.assertEquals(androidx.lifecycle.Lifecycle.State.DESTROYED, scenario.state)
         }
     }
 
@@ -120,7 +125,14 @@ class AlertActivityTest {
                 org.junit.Assert.assertEquals(listOf("Fold laundry"), remaining)
             }
         } finally {
-            kotlinx.coroutines.runBlocking { repo.updateIntentionList(saved) }
+            kotlinx.coroutines.runBlocking {
+                repo.updateIntentionList(saved)
+                // Leave the device's real history as it was
+                val dao = com.example.goodintentions.data.AppDatabase.getDatabase(app).intentionCompletionDao()
+                val recorded = dao.completedSince(0L).first().filter { it.text == "Reply to Sam" }
+                org.junit.Assert.assertEquals(1, recorded.size)
+                recorded.forEach { dao.delete(it.id) }
+            }
         }
     }
 

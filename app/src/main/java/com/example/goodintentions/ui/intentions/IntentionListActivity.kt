@@ -54,7 +54,7 @@ class IntentionListActivity : AppCompatActivity() {
         adapter = IntentionAdapter(
             items      = intentions,
             onPromote  = ::promote,
-            onRemove   = ::removeAt
+            onDone     = ::markDone
         )
 
         binding.recyclerViewIntentions.layoutManager = LinearLayoutManager(this)
@@ -93,7 +93,7 @@ class IntentionListActivity : AppCompatActivity() {
     private fun addFromInput() {
         val text = binding.etNewIntention.text?.toString()?.trim() ?: return
         if (text.isEmpty()) return
-        intentions.add(IntentionItem(text = text))
+        intentions.add(IntentionItem(text = text, createdAtMs = System.currentTimeMillis()))
         adapter.notifyItemInserted(intentions.size - 1)
         binding.etNewIntention.text?.clear()
         updateEmptyState()
@@ -108,7 +108,26 @@ class IntentionListActivity : AppCompatActivity() {
         saveNow()
     }
 
-    /** ✕ or swipe: remove, with undo. */
+    /**
+     * ✓: the task is finished. Records how many check-ins it took (weekly overview),
+     * then removes it, with undo.
+     */
+    private fun markDone(position: Int) {
+        val item = intentions.getOrNull(position) ?: return
+        val completer = com.example.goodintentions.data.IntentionCompleter(
+            configRepository,
+            com.example.goodintentions.data.AppDatabase.getDatabase(applicationContext)
+        )
+        lifecycleScope.launch {
+            configRepository.updateIntentionList(intentions.toList()) // persist any pending reorder first
+            val undo = completer.complete(item)
+            Snackbar.make(binding.root, getString(R.string.intentions_done, item.text), Snackbar.LENGTH_LONG)
+                .setAction(R.string.intentions_undo_remove) { lifecycleScope.launch { completer.undo(undo) } }
+                .show()
+        }
+    }
+
+    /** Swipe: delete without counting it as done (e.g. added by mistake), with undo. */
     private fun removeAt(position: Int) {
         if (position !in intentions.indices) return
         val removed = intentions.removeAt(position)
@@ -170,7 +189,7 @@ class IntentionListActivity : AppCompatActivity() {
     class IntentionAdapter(
         private val items: MutableList<IntentionItem>,
         private val onPromote: (Int) -> Unit,
-        private val onRemove: (Int) -> Unit
+        private val onDone: (Int) -> Unit
     ) : RecyclerView.Adapter<IntentionAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -200,7 +219,7 @@ class IntentionListActivity : AppCompatActivity() {
                 holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(onPromote)
             }
             holder.btnRemove.setOnClickListener {
-                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(onRemove)
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(onDone)
             }
         }
 
