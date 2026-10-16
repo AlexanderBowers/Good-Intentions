@@ -39,8 +39,8 @@
     <string name="alert_chip_social">Poniéndome al día</string>
 
     <string name="alert_btn_done">Terminar y volver a mi plan</string>
-    <string name="alert_btn_useful">Quedarme aquí 15 minutos</string>
-    <string name="alert_btn_continue">Continuar · revisar de nuevo en %1$d min</string>
+    <string name="alert_btn_useful">Estoy aquí a propósito · sin avisos hasta que salga</string>
+    <string name="alert_btn_continue">Recuérdamelo en %1$d min</string>
 
     <string name="grounding_emoji">🧭</string>
     <string name="grounding_title">De vuelta a tu día</string>

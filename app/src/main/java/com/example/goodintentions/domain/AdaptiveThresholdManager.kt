@@ -35,7 +35,8 @@ class AdaptiveThresholdManager(private val configRepository: ConfigRepository) {
             nowMs: Long
         ): Pair<RoutineAdaptState, AdjustmentSuggestion?> {
             val continues = when (action) {
-                "USEFUL", "IGNORED" -> state.consecutiveContinues + 1
+                "IGNORED"           -> state.consecutiveContinues + 1
+                // "I'm here on purpose" says nothing about the interval: streak unchanged
                 "MOVED", "SNOOZED"  -> 0
                 else                -> state.consecutiveContinues
             }

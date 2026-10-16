@@ -55,11 +55,8 @@ class AlertActivity : AppCompatActivity() {
         const val EXTRA_TRIGGER_TYPE   = "trigger_type"
         const val EXTRA_ROUTINE_ID     = "routine_id"
         const val EXTRA_ROUTINE_LABEL  = "routine_label"
-        /** The routine's timer, shown on "Keep going · check in again in N min". */
+        /** The routine's timer, shown on "Remind me in N min". */
         const val EXTRA_THRESHOLD_MINUTES = "threshold_minutes"
-
-        /** Quiet period for "Give me 15 more minutes". */
-        const val MORE_TIME_MINUTES = 15
 
         /** Alert fired by the time-based continuous-usage threshold. */
         const val TRIGGER_TYPE_THRESHOLD = "threshold"
@@ -316,10 +313,10 @@ class AlertActivity : AppCompatActivity() {
         showGroundingMoment()
     }
 
-    /** "Give me 15 more minutes": quiet for [MORE_TIME_MINUTES], straight back to the app. */
+    /** "I'm here on purpose": no check-ins in this app until the user leaves it. */
     private fun handleUseful() {
         startService(UsageTrackingService.alertResponseIntent(this, "USEFUL"))
-        sendSnoozeToService(MORE_TIME_MINUTES)
+        if (appPackage.isNotEmpty()) startService(UsageTrackingService.quietIntent(this, appPackage))
         lifecycleScope.launch {
             // Save before leaving: finishing first would cancel this coroutine
             offerTimingSuggestionThen(logAction("USEFUL")) { finish() }
@@ -435,9 +432,5 @@ class AlertActivity : AppCompatActivity() {
             routineName      = routine.name,
             currentThreshold = currentThreshold
         )
-    }
-
-    private fun sendSnoozeToService(minutes: Int) {
-        startService(UsageTrackingService.snoozeIntent(this, minutes))
     }
 }

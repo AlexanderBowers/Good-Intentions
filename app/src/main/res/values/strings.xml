@@ -43,8 +43,8 @@
     <string name="alert_chip_social">Catching up</string>
 
     <string name="alert_btn_done">Wrap up &amp; return to my plan</string>
-    <string name="alert_btn_useful">Stay here for 15 minutes</string>
-    <string name="alert_btn_continue">Continue · check in again in %1$d min</string>
+    <string name="alert_btn_useful">I\'m here on purpose · quiet until I leave</string>
+    <string name="alert_btn_continue">Remind me in %1$d min</string>
 
     <string name="grounding_emoji">🧭</string>
     <string name="grounding_title">Back to your day</string>

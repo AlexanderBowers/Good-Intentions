@@ -65,6 +65,12 @@ class UsageTrackingService : Service() {
         /** First look-back when the service starts, to learn what is already in front. */
         private const val INITIAL_EVENT_WINDOW_MS = 60 * 60_000L
 
+        private const val EXTRA_QUIET_PACKAGE = "quiet_package"
+
+        /** "I'm here on purpose": no check-ins in [pkg] until the user leaves it. */
+        fun quietIntent(context: Context, pkg: String): Intent =
+            Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_QUIET_PACKAGE, pkg)
+
         fun snoozeIntent(context: Context, minutes: Int): Intent =
             Intent(context, UsageTrackingService::class.java).putExtra(EXTRA_SNOOZE_MINUTES, minutes)
 
@@ -93,6 +99,7 @@ class UsageTrackingService : Service() {
     private var trackingJob: Job? = null
 
     private val evaluator         = UsageSessionEvaluator()
+    @Volatile private var pendingQuietPackage: String? = null
     private val foregroundTracker = ForegroundAppTracker()
     private val reAlertTracker    = ReAlertTracker()
     private var lastEventQueryMs  = 0L
@@ -132,10 +139,18 @@ class UsageTrackingService : Service() {
 
         intent?.getStringExtra(EXTRA_ALERT_RESPONSE)?.let { action ->
             when (action) {
-                "MOVED", "SNOOZED"  -> reAlertTracker.recordDone()
-                "IGNORED", "USEFUL" -> reAlertTracker.recordContinue()
+                // "On purpose" isn't drifting, so it doesn't escalate the next check-in.
+                "MOVED", "SNOOZED", "USEFUL" -> reAlertTracker.recordDone()
+                "IGNORED"                    -> reAlertTracker.recordContinue()
             }
             Log.d(TAG, "Alert response $action -> next level ${reAlertTracker.currentAlertLevel()}")
+            return START_STICKY
+        }
+
+        intent?.getStringExtra(EXTRA_QUIET_PACKAGE)?.let { pkg ->
+            // Applied on the next tick, on the tracking thread (the evaluator isn't thread-safe).
+            pendingQuietPackage = pkg
+            Log.d(TAG, "Quiet until leaving $pkg")
             return START_STICKY
         }
 
@@ -287,6 +302,8 @@ class UsageTrackingService : Service() {
             ignoredPackages     = excluded + launcherPackages,
             transparentPackages = setOf(packageName)
         )
+
+        pendingQuietPackage?.let { evaluator.quietUntilLeaving(it, now); pendingQuietPackage = null }
 
         when (val decision = evaluator.evaluate(now, foreground, rules)) {
             is UsageSessionEvaluator.Decision.Alert -> triggerAlert(decision, routine)

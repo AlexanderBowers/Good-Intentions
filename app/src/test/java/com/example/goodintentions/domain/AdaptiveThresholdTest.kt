@@ -25,7 +25,7 @@ class AdaptiveThresholdTest {
     }
 
     @Test fun `suggestion after five keep-goings in a row`() {
-        val (_, s) = run("IGNORED", "IGNORED", "USEFUL", "IGNORED", "IGNORED")
+        val (_, s) = run("IGNORED", "IGNORED", "IGNORED", "IGNORED", "IGNORED")
         assertNotNull(s)
         assertEquals(5, s!!.currentMinutes)
         assertEquals(7, s.suggestedMinutes)
@@ -47,5 +47,10 @@ class AdaptiveThresholdTest {
         assertNull(atMax)
         val (_, nearMax) = run("IGNORED", threshold = 29, start = RoutineAdaptState(consecutiveContinues = 9))
         assertEquals(30, nearMax!!.suggestedMinutes)
+    }
+
+    @Test fun `on purpose neither counts toward nor resets the streak`() {
+        assertEquals(2, run("IGNORED", "USEFUL", "IGNORED").first.consecutiveContinues)
+        assertNull(run("IGNORED", "IGNORED", "USEFUL", "IGNORED", "IGNORED").second)
     }
 }
