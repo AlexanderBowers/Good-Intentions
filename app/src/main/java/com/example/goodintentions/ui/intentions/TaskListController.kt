@@ -1,11 +1,11 @@
 package com.example.goodintentions.ui.intentions
 
-import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -16,10 +16,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
-import com.example.goodintentions.config.ConfigRepository
 import com.example.goodintentions.config.IntentionItem
-import com.example.goodintentions.databinding.ActivityIntentionListBinding
-import com.example.goodintentions.utils.applySystemBarPadding
+import com.example.goodintentions.data.AppDatabase
+import com.example.goodintentions.data.IntentionCompleter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
@@ -28,47 +27,35 @@ import kotlinx.coroutines.launch
 import java.util.Collections
 
 /**
- * File: app/src/main/java/com/example/goodintentions/ui/intentions/IntentionListActivity.kt
+ * File: app/src/main/java/com/example/goodintentions/ui/intentions/TaskListController.kt
  *
- * "My intentions". The top item is what check-ins show ("On your list right now"),
- * so it is outlined and labelled. Reorder by dragging or with ↑ (move to top);
- * remove with ✕ or a left swipe (both undoable). Changes save immediately.
+ * The task list on the home screen. The top task is what check-ins show, so it is
+ * outlined and labelled. ↑ moves a task to the top, drag reorders, ✓ marks it
+ * done (recording how many check-ins it took), a left swipe deletes it without
+ * counting it as done. Everything saves immediately and can be undone.
  */
-class IntentionListActivity : AppCompatActivity() {
-
-    private lateinit var binding: ActivityIntentionListBinding
-    private lateinit var configRepository: ConfigRepository
-    private lateinit var adapter: IntentionAdapter
-
-    private val intentions = mutableListOf<IntentionItem>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityIntentionListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        binding.root.applySystemBarPadding()
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-
-        configRepository = (application as GoodIntentionsApplication).configRepository
-        adapter = IntentionAdapter(
-            items      = intentions,
-            onPromote  = ::promote,
-            onDone     = ::markDone
-        )
-
-        binding.recyclerViewIntentions.layoutManager = LinearLayoutManager(this)
-        binding.recyclerViewIntentions.adapter = adapter
-
-        attachDragAndSwipe()
-        setupAddButton()
-        observeIntentions()
-        binding.btnSaveIntentions.setOnClickListener { saveNow(); finish() }
+class TaskListController(
+    private val activity: AppCompatActivity,
+    private val recycler: RecyclerView,
+    private val input: EditText,
+    private val addButton: MaterialButton,
+    private val emptyView: View,
+    private val snackbarAnchor: View
+) {
+    private val configRepository = (activity.application as GoodIntentionsApplication).configRepository
+    private val completer by lazy {
+        IntentionCompleter(configRepository, AppDatabase.getDatabase(activity.applicationContext))
     }
+    private val intentions = mutableListOf<IntentionItem>()
+    private val adapter = IntentionAdapter(intentions, ::promote, ::markDone)
 
-    private fun observeIntentions() {
-        lifecycleScope.launch {
-            configRepository.intentionListFlow.flowWithLifecycle(lifecycle).collectLatest { stored ->
+    fun attach() {
+        recycler.layoutManager = LinearLayoutManager(activity)
+        recycler.adapter = adapter
+        attachDragAndSwipe()
+        setupInput()
+        activity.lifecycleScope.launch {
+            configRepository.intentionListFlow.flowWithLifecycle(activity.lifecycle).collectLatest { stored ->
                 intentions.clear()
                 intentions.addAll(stored)
                 adapter.notifyDataSetChanged()
@@ -77,80 +64,67 @@ class IntentionListActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupAddButton() {
-        binding.btnAddIntention.isEnabled = false
-        binding.etNewIntention.addTextChangedListener(object : TextWatcher {
+    private fun setupInput() {
+        addButton.isEnabled = false
+        input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
-                binding.btnAddIntention.isEnabled = s?.toString()?.trim()?.isNotEmpty() == true
+                addButton.isEnabled = s?.toString()?.trim()?.isNotEmpty() == true
             }
         })
-        binding.btnAddIntention.setOnClickListener { addFromInput() }
-        binding.etNewIntention.setOnEditorActionListener { _, _, _ -> addFromInput(); true }
+        addButton.setOnClickListener { addFromInput() }
+        input.setOnEditorActionListener { _, _, _ -> addFromInput(); true }
     }
 
     private fun addFromInput() {
-        val text = binding.etNewIntention.text?.toString()?.trim() ?: return
+        val text = input.text?.toString()?.trim() ?: return
         if (text.isEmpty()) return
         intentions.add(IntentionItem(text = text, createdAtMs = System.currentTimeMillis()))
         adapter.notifyItemInserted(intentions.size - 1)
-        binding.etNewIntention.text?.clear()
+        input.text?.clear()
         updateEmptyState()
-        saveNow()
+        save()
     }
 
-    /** ↑: make this the item check-ins show. */
+    /** ↑: make this the task check-ins show. */
     private fun promote(position: Int) {
         if (position <= 0 || position >= intentions.size) return
         intentions.add(0, intentions.removeAt(position))
         adapter.notifyDataSetChanged() // the "Shown on check-ins" highlight moves too
-        saveNow()
+        save()
     }
 
-    /**
-     * ✓: the task is finished. Records how many check-ins it took (weekly overview),
-     * then removes it, with undo.
-     */
+    /** ✓: finished. Records how many check-ins it took, then removes it (undoable). */
     private fun markDone(position: Int) {
         val item = intentions.getOrNull(position) ?: return
-        val completer = com.example.goodintentions.data.IntentionCompleter(
-            configRepository,
-            com.example.goodintentions.data.AppDatabase.getDatabase(applicationContext)
-        )
-        lifecycleScope.launch {
+        activity.lifecycleScope.launch {
             configRepository.updateIntentionList(intentions.toList()) // persist any pending reorder first
             val undo = completer.complete(item)
-            Snackbar.make(binding.root, getString(R.string.intentions_done, item.text), Snackbar.LENGTH_LONG)
-                .setAction(R.string.intentions_undo_remove) { lifecycleScope.launch { completer.undo(undo) } }
+            Snackbar.make(snackbarAnchor, activity.getString(R.string.intentions_done, item.text), Snackbar.LENGTH_LONG)
+                .setAction(R.string.intentions_undo_remove) { activity.lifecycleScope.launch { completer.undo(undo) } }
                 .show()
         }
     }
 
-    /** Swipe: delete without counting it as done (e.g. added by mistake), with undo. */
+    /** Swipe: delete without counting it as done (e.g. added by mistake), undoable. */
     private fun removeAt(position: Int) {
         if (position !in intentions.indices) return
         val removed = intentions.removeAt(position)
         adapter.notifyDataSetChanged()
         updateEmptyState()
-        saveNow()
-        Snackbar.make(binding.root, getString(R.string.intentions_removed, removed.text), Snackbar.LENGTH_LONG)
+        save()
+        Snackbar.make(snackbarAnchor, activity.getString(R.string.intentions_removed, removed.text), Snackbar.LENGTH_LONG)
             .setAction(R.string.intentions_undo_remove) {
                 intentions.add(position.coerceAtMost(intentions.size), removed)
                 adapter.notifyDataSetChanged()
                 updateEmptyState()
-                saveNow()
+                save()
             }.show()
     }
 
-    private fun saveNow() {
-        lifecycleScope.launch { configRepository.updateIntentionList(intentions.toList()) }
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        saveNow()
-        onBackPressedDispatcher.onBackPressed()
-        return true
+    private fun save() {
+        activity.lifecycleScope.launch { configRepository.updateIntentionList(intentions.toList()) }
     }
 
     private fun attachDragAndSwipe() {
@@ -171,19 +145,18 @@ class IntentionListActivity : AppCompatActivity() {
             override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(recyclerView, viewHolder)
                 recyclerView.post { adapter.notifyDataSetChanged() }
-                saveNow()
+                save()
             }
 
             override fun onSwiped(holder: RecyclerView.ViewHolder, direction: Int) {
                 val pos = holder.bindingAdapterPosition
                 if (pos != RecyclerView.NO_POSITION) removeAt(pos)
             }
-        }).attachToRecyclerView(binding.recyclerViewIntentions)
+        }).attachToRecyclerView(recycler)
     }
 
     private fun updateEmptyState() {
-        binding.tvEmpty.visibility     = if (intentions.isEmpty()) View.VISIBLE else View.GONE
-        binding.tvSwipeHint.visibility = if (intentions.isNotEmpty()) View.VISIBLE else View.GONE
+        emptyView.visibility = if (intentions.isEmpty()) View.VISIBLE else View.GONE
     }
 
     class IntentionAdapter(

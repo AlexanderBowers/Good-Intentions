@@ -47,7 +47,7 @@
 
     <string name="intentions_screen_title">My intentions</string>
     <string name="intentions_screen_subtitle">Your top item is shown during check-ins as a calm reminder of what you planned to get back to.</string>
-    <string name="intentions_hint">Add a task or focus item…</string>
+    <string name="intentions_hint">Add a task…</string>
     <string name="intentions_add">Add</string>
     <string name="intentions_save">Save intentions</string>
     <string name="intentions_empty">No intentions listed right now.\nAdd what you\'d like to be reminded of today.</string>
@@ -234,7 +234,7 @@
     <string name="main_status_snoozed">Quiet until %1$s · Check-ins resume after that.</string>
     <string name="main_status_away">Away from home · Check-ins paused automatically.</string>
     <string name="main_status_no_routine">No routine scheduled right now · Check-ins are off until the next one.</string>
-    <string name="main_status_active">%1$s %2$s active until %3$s · %4$d min check-in interval</string>
+    <string name="main_status_active">%1$s %2$s · check-ins every %4$d min until %3$s</string>
     <plurals name="main_status_on_open_apps">
         <item quantity="one"> · %d on-open app</item>
         <item quantity="other"> · %d on-open apps</item>
@@ -304,8 +304,8 @@
         <item quantity="other">%d check-ins for this task so far</item>
     </plurals>
     <string name="main_status_no_tasks">No tasks on your list · Check-ins start when you add one.</string>
-    <string name="main_no_tasks_title">Add a task to start check-ins</string>
-    <string name="main_no_tasks_body">Check-ins remind you of the top task on your list.</string>
+    <string name="main_no_tasks_title">What do you want to get done?</string>
+    <string name="main_no_tasks_body">Add a task below. Check-ins remind you of the top one, and only run while there\'s a task here.</string>
     <string name="main_list_empty_label">Your list is empty</string>
     <string name="stats_subtitle">How many check-ins your tasks needed before you finished them, over the past 7 days.</string>
     <string name="stats_tasks_done">Tasks done</string>
@@ -326,4 +326,8 @@
     <string name="intentions_cd_done">Mark done</string>
     <string name="onboarding_first_task_hint">One thing you want to get done today</string>
     <string name="onboarding_first_task_helper">Check-ins remind you of your top task. You can add more later.</string>
+    <string name="main_tasks_title">Your tasks</string>
+    <string name="menu_routines">Routines</string>
+    <string name="menu_overview">Weekly overview</string>
+    <string name="menu_settings">Settings</string>
 </resources>

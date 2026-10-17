@@ -42,6 +42,7 @@
 
         <activity
             android:name=".ui.main.MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -54,8 +55,6 @@
         <activity android:name=".ui.settings.SettingsActivity" />
         <activity android:name=".ui.routines.RoutineListActivity" />
         <activity android:name=".ui.routines.EditRoutineActivity"
-            android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ui.intentions.IntentionListActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.excluded.ExcludedAppsActivity"
             android:windowSoftInputMode="adjustResize" />

@@ -50,7 +50,7 @@
     <!-- Intenciones -->
     <string name="intentions_screen_title">Mis intenciones</string>
     <string name="intentions_screen_subtitle">Tu primer elemento aparece en las revisiones como recordatorio de lo que planeabas retomar.</string>
-    <string name="intentions_hint">Añade una tarea o un foco…</string>
+    <string name="intentions_hint">Añade una tarea…</string>
     <string name="intentions_add">Agregar</string>
     <string name="intentions_save">Guardar intenciones</string>
     <string name="intentions_empty">No hay intenciones por ahora.\nAñade lo que quieras recordar hoy.</string>
@@ -250,7 +250,7 @@
     <string name="main_status_snoozed">En silencio hasta las %1$s · Después se reanudan las revisiones.</string>
     <string name="main_status_away">Fuera de casa · Revisiones en pausa automáticamente.</string>
     <string name="main_status_no_routine">Ninguna rutina programada ahora · Las revisiones están desactivadas hasta la próxima.</string>
-    <string name="main_status_active">%1$s %2$s activa hasta las %3$s · intervalo de %4$d min</string>
+    <string name="main_status_active">%1$s %2$s · revisiones cada %4$d min hasta las %3$s</string>
     <string name="main_tagline">Conciencia del tiempo y asistente de enfoque</string>
     <string name="main_status_label">Estado del asistente</string>
     <string name="main_up_next_label">Lo siguiente en tu lista</string>
@@ -310,8 +310,8 @@
         <item quantity="other">%d revisiones para esta tarea hasta ahora</item>
     </plurals>
     <string name="main_status_no_tasks">No hay tareas en tu lista · Las revisiones empiezan cuando añadas una.</string>
-    <string name="main_no_tasks_title">Añade una tarea para empezar las revisiones</string>
-    <string name="main_no_tasks_body">Las revisiones te recuerdan la primera tarea de tu lista.</string>
+    <string name="main_no_tasks_title">¿Qué quieres hacer?</string>
+    <string name="main_no_tasks_body">Añade una tarea abajo. Las revisiones te recuerdan la primera, y solo funcionan mientras haya una tarea aquí.</string>
     <string name="main_list_empty_label">Tu lista está vacía</string>
     <string name="stats_subtitle">Cuántas revisiones necesitaron tus tareas antes de terminarlas, en los últimos 7 días.</string>
     <string name="stats_tasks_done">Tareas hechas</string>
@@ -332,4 +332,8 @@
     <string name="intentions_cd_done">Marcar como hecha</string>
     <string name="onboarding_first_task_hint">Una cosa que quieres hacer hoy</string>
     <string name="onboarding_first_task_helper">Las revisiones te recuerdan tu primera tarea. Puedes añadir más después.</string>
+    <string name="main_tasks_title">Tus tareas</string>
+    <string name="menu_routines">Rutinas</string>
+    <string name="menu_overview">Resumen semanal</string>
+    <string name="menu_settings">Ajustes</string>
 </resources>

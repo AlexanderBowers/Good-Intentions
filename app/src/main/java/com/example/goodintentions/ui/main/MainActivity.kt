@@ -5,15 +5,14 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.BuildConfig
 import com.example.goodintentions.R
 import com.example.goodintentions.databinding.ActivityMainBinding
 import com.example.goodintentions.tracking.UsageTrackingService
-import com.example.goodintentions.ui.intentions.IntentionListActivity
+import com.example.goodintentions.ui.intentions.TaskListController
+import com.example.goodintentions.utils.applySystemBarPadding
 import com.example.goodintentions.ui.onboarding.OnboardingActivity
 import com.example.goodintentions.ui.routines.RoutineListActivity
 import com.example.goodintentions.ui.settings.SettingsActivity
@@ -52,17 +51,20 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.root.setPadding(0, bars.top, 0, bars.bottom)
-            insets
-        }
+        binding.root.applySystemBarPadding()   // includes the keyboard, for the add box
+        setSupportActionBar(binding.toolbar)
 
         permissionManager = PermissionManager(this)
-        setupNavButtons()
-        setupDevTools()
-        observeIntentions()
+        TaskListController(
+            activity       = this,
+            recycler       = binding.recyclerViewIntentions,
+            input          = binding.etNewIntention,
+            addButton      = binding.btnAddIntention,
+            emptyView      = binding.tvEmpty,
+            snackbarAnchor = binding.root
+        ).attach()
+        binding.layoutStatus.setOnClickListener { startActivity(Intent(this, RoutineListActivity::class.java)) }
+        observeTasksForStatus()
         refreshStatusWhileVisible()
     }
 
@@ -142,6 +144,9 @@ class MainActivity : AppCompatActivity() {
         binding.viewStatusDot.setBackgroundResource(
             if (status is TrackingStatus.Active) R.drawable.indicator_dot_active else R.drawable.indicator_dot_inactive
         )
+        // The setup card already says this; don't repeat it on the status line
+        binding.layoutStatus.visibility =
+            if (status == TrackingStatus.NoUsageAccess) android.view.View.GONE else android.view.View.VISIBLE
         binding.tvTrackingStatus.text = when (status) {
             TrackingStatus.NoUsageAccess -> getString(R.string.main_status_no_usage)
             TrackingStatus.Paused        -> getString(R.string.main_status_paused)
@@ -158,10 +163,7 @@ class MainActivity : AppCompatActivity() {
                         set(Calendar.HOUR_OF_DAY, status.endHour); set(Calendar.MINUTE, 0)
                     }.time
                 )
-                getString(R.string.main_status_active, status.emoji, status.name, until, status.thresholdMinutes) +
-                    if (status.onOpenAppCount > 0) {
-                        resources.getQuantityString(R.plurals.main_status_on_open_apps, status.onOpenAppCount, status.onOpenAppCount)
-                    } else ""
+                getString(R.string.main_status_active, status.emoji, status.name, until, status.thresholdMinutes)
             }
         }
     }
@@ -192,110 +194,74 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ─── Intentions card ─────────────────────────────────────────────────────
+    // ─── Tasks ────────────────────────────────────────────────────────────────
 
-    private fun observeIntentions() {
+    /** The status line depends on whether there are tasks, so refresh it when the list changes. */
+    private fun observeTasksForStatus() {
         lifecycleScope.launch {
-            val counts = com.example.goodintentions.data.AppDatabase.getDatabase(applicationContext)
-                .activityEventDao().checkInCountsByIntention()
-            kotlinx.coroutines.flow.combine(configRepository.intentionListFlow, counts) { list, c ->
-                list to c.associate { it.intentionId to it.count }
-            }.collectLatest { (intentions, countsById) ->
-                val top = intentions.firstOrNull()
-                if (top != null) {
-                    binding.cardIntention.visibility = View.VISIBLE
-                    binding.tvUpNextLabel.setText(R.string.main_up_next_label)
-                    binding.tvTopIntention.text = top.text
-                    // "2 check-ins for this task so far · + 1 more on your list"
-                    val checkIns = countsById[top.id] ?: 0
-                    val parts = listOfNotNull(
-                        checkIns.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.alert_task_checkins, it, it) },
-                        (intentions.size - 1).takeIf { it > 0 }?.let { getString(R.string.main_more_on_list, it) }
-                    )
-                    binding.tvIntentionMore.text = parts.joinToString(" · ")
-                    binding.tvIntentionMore.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
-                } else {
-                    // Empty list: check-ins are off, so say how to turn them on
-                    binding.cardIntention.visibility = View.VISIBLE
-                    binding.tvUpNextLabel.setText(R.string.main_list_empty_label)
-                    binding.tvTopIntention.setText(R.string.main_no_tasks_title)
-                    binding.tvIntentionMore.setText(R.string.main_no_tasks_body)
-                    binding.tvIntentionMore.visibility = View.VISIBLE
-                }
-                updateTrackingStatus()
-            }
+            configRepository.intentionListFlow.collectLatest { updateTrackingStatus() }
         }
     }
 
-    // ─── Navigation ───────────────────────────────────────────────────────────
+    // ─── Menu ─────────────────────────────────────────────────────────────────
 
-    private fun setupNavButtons() {
-        binding.cardIntention.setOnClickListener {
-            startActivity(Intent(this, IntentionListActivity::class.java))
+    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        menu.setGroupVisible(R.id.menu_group_dev, BuildConfig.DEBUG)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.menu_routines   -> startActivity(Intent(this, RoutineListActivity::class.java))
+            R.id.menu_overview   -> startActivity(Intent(this, StatsActivity::class.java))
+            R.id.menu_settings   -> startActivity(Intent(this, SettingsActivity::class.java))
+            R.id.menu_dev_preview -> devPreviewCheckIn()
+            R.id.menu_dev_tick   -> devTick()
+            R.id.menu_dev_reset  -> devReset()
+            else -> return super.onOptionsItemSelected(item)
         }
-        binding.btnSettings.setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        binding.btnIntentions.setOnClickListener {
-            startActivity(Intent(this, IntentionListActivity::class.java))
-        }
-        binding.btnStats.setOnClickListener {
-            startActivity(Intent(this, StatsActivity::class.java))
-        }
-        binding.btnRoutines.setOnClickListener {
-            startActivity(Intent(this, RoutineListActivity::class.java))
+        return true
+    }
+
+    // ─── DEV tools (debug builds, in the menu) ────────────────────────────────
+
+    /** Shows the real check-in screen with sample data (no tracking involved). */
+    private fun devPreviewCheckIn() {
+        lifecycleScope.launch {
+            val routine = configRepository.getActiveResolvedRoutine()
+            startActivity(
+                Intent(this@MainActivity, com.example.goodintentions.ui.alert.AlertActivity::class.java)
+                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_TRIGGER_TYPE,
+                        com.example.goodintentions.ui.alert.AlertActivity.TRIGGER_TYPE_THRESHOLD)
+                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_APP_PACKAGE, "com.google.android.youtube")
+                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_INTENTION_TEXT,
+                        configRepository.getTopIntention()?.text)
+                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
+                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_THRESHOLD_MINUTES,
+                        routine?.alertThresholdMinutes ?: 5)
+                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_LABEL,
+                        routine?.let { "${it.emoji} ${it.name}" })
+            )
         }
     }
 
-    // ─── DEV tools ────────────────────────────────────────────────────────────
+    private fun devTick() {
+        Log.d(TAG, "DEV: Sending immediate tick to service")
+        startService(Intent(this, UsageTrackingService::class.java).putExtra(EXTRA_DEV_TICK, true))
+    }
 
-    private fun setupDevTools() {
-        if (!BuildConfig.DEBUG) {
-            binding.layoutDevTools.visibility = View.GONE
-            return
-        }
-        binding.layoutDevTools.visibility = View.VISIBLE
-
-        // Shows the real check-in screen with sample data (no tracking involved)
-        binding.btnTestInterrupt.setOnClickListener {
-            lifecycleScope.launch {
-                val routine = configRepository.getActiveResolvedRoutine()
-                startActivity(
-                    Intent(this@MainActivity, com.example.goodintentions.ui.alert.AlertActivity::class.java)
-                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_TRIGGER_TYPE,
-                            com.example.goodintentions.ui.alert.AlertActivity.TRIGGER_TYPE_THRESHOLD)
-                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
-                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_APP_PACKAGE, "com.google.android.youtube")
-                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_INTENTION_TEXT,
-                            configRepository.getTopIntention()?.text)
-                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
-                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_THRESHOLD_MINUTES,
-                            routine?.alertThresholdMinutes ?: 5)
-                        .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_LABEL,
-                            routine?.let { "${it.emoji} ${it.name}" })
-                )
-            }
-        }
-
-        // Wipe state AND reset simulated permission — true factory fresh
-        binding.btnDevReset.setOnClickListener {
-            PermissionManager.devUsageGranted = false   // ← wipe simulated permission
-            lifecycleScope.launch {
-                configRepository.setOnboardingComplete(false)
-                configRepository.setSnoozedUntilMs(0L)
-                Log.d(TAG, "DEV: Full reset — permission flag cleared, onboarding restarted")
-                startActivity(
-                    Intent(this@MainActivity, OnboardingActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                )
-            }
-        }
-
-        binding.btnDevTick.setOnClickListener {
-            Log.d(TAG, "DEV: Sending immediate tick to service")
-            startService(
-                Intent(this, UsageTrackingService::class.java)
-                    .putExtra(EXTRA_DEV_TICK, true)
+    /** Wipe state and the simulated permission, then replay onboarding. */
+    private fun devReset() {
+        PermissionManager.devUsageGranted = false
+        lifecycleScope.launch {
+            configRepository.setOnboardingComplete(false)
+            configRepository.setSnoozedUntilMs(0L)
+            Log.d(TAG, "DEV: Full reset, onboarding restarted")
+            startActivity(
+                Intent(this@MainActivity, OnboardingActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             )
         }
     }
