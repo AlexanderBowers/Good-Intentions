@@ -12,6 +12,7 @@ import com.example.goodintentions.data.LegacyStorageMigration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
@@ -43,6 +44,13 @@ class GoodIntentionsApplication : Application() {
         // Geofences are cleared by reboots, Play services updates and location toggles;
         // re-registering on every process start is cheap and keeps place detection alive.
         appScope.launch { PlaceManager(this@GoodIntentionsApplication).registerGeofences() }
+        // Notes automations for routines without a place run on their start/end times.
+        // Rescheduled whenever routines change (and on every process start, e.g. after boot).
+        appScope.launch {
+            configRepository.routineListFlow.distinctUntilChanged().collect {
+                runCatching { com.example.goodintentions.context.RoutineAlarms.reschedule(this@GoodIntentionsApplication) }
+            }
+        }
         // Whatever woke the process (update, boot, reopening a screen), make sure tracking
         // is running. Update/boot broadcasts alone proved unreliable on Samsung.
         appScope.launch {

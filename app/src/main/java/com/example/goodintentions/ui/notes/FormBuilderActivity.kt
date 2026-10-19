@@ -73,7 +73,9 @@ class FormBuilderActivity : AppCompatActivity() {
         fields += start.fields
         binding.switchShowOnArrive.isChecked = start.showLastOnArrive
         binding.switchAskOnLeave.isChecked = start.askOnLeave
-        binding.tvWhenHint.visibility = if (intent.getBooleanExtra(EXTRA_HAS_PLACE, false)) View.GONE else View.VISIBLE
+        binding.tvWhenHint.setText(
+            if (intent.getBooleanExtra(EXTRA_HAS_PLACE, false)) R.string.form_builder_when_place else R.string.form_builder_when_time
+        )
 
         binding.btnTemplateClass.setOnClickListener { useTemplate(RoutineForm.classNotes()) }
         binding.btnTemplateWorkout.setOnClickListener { useTemplate(RoutineForm.workout()) }

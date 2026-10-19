@@ -21,12 +21,13 @@ import kotlinx.coroutines.flow.first
 /**
  * File: app/src/main/java/com/example/goodintentions/context/PlaceVisitHandler.kt
  *
- * What happens when the user arrives at or leaves a place:
+ * Notes notifications. For routines with a place, on arriving and leaving:
  *   - Records it (which places they're in, when the visit started).
  *   - Arriving: for each routine there with notes, shows last time's notes.
  *   - Leaving: asks to fill in this time's notes.
  *
- * Called by the geofence receiver, and by the debug menu to simulate a visit.
+ * Called by the geofence receiver, the debug menu (simulated visits), and
+ * [RoutineAlarms] for routines without a place (their start and end times).
  */
 object PlaceVisitHandler {
 
@@ -44,22 +45,27 @@ object PlaceVisitHandler {
         if (!transition.changed && !simulated) return
 
         val routines = config.routineListFlow.first()
-        val dao = AppDatabase.getDatabase(context).formEntryDao()
         if (inside) {
-            PlaceAutomation.onArrive(routines, placeId, now).forEach { routine ->
-                val last = dao.latest(routine.id) ?: return@forEach
-                val text = FormEntries.summary(last.data())
-                if (text.isBlank()) return@forEach
-                notifyArrive(context, routine, text)
-                HomeEventLog.add(context, "Showed last notes for ${routine.name}")
-            }
+            PlaceAutomation.onArrive(routines, placeId, now).forEach { showLastNotes(context, it) }
         } else {
             PlaceAutomation.onLeave(routines, placeId, transition.enteredAtMs, now, ignoreMinStay = simulated)
-                .forEach { routine ->
-                    notifyLeave(context, routine)
-                    HomeEventLog.add(context, "Asked for notes for ${routine.name}")
-                }
+                .forEach { askForNotes(context, it) }
         }
+    }
+
+    /** Last time's notes as a notification (nothing if there are none yet). */
+    suspend fun showLastNotes(context: Context, routine: Routine) {
+        val last = AppDatabase.getDatabase(context).formEntryDao().latest(routine.id) ?: return
+        val text = FormEntries.summary(last.data())
+        if (text.isBlank()) return
+        notifyArrive(context, routine, text)
+        HomeEventLog.add(context, "Showed last notes for ${routine.name}")
+    }
+
+    /** A notification asking to fill in this time's notes. */
+    fun askForNotes(context: Context, routine: Routine) {
+        notifyLeave(context, routine)
+        HomeEventLog.add(context, "Asked for notes for ${routine.name}")
     }
 
     private fun notifyArrive(context: Context, routine: Routine, summary: String) {

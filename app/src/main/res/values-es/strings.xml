@@ -379,10 +379,11 @@
     <string name="form_builder_title">Notas de %1$s</string>
     <string name="form_builder_intro">Crea las notas que quieres guardar para esta rutina. Añade las preguntas o campos que quieras, cámbiales el nombre, ordénalos o quítalos.</string>
     <string name="form_builder_when">Automatizaciones (opcional)</string>
-    <string name="form_builder_when_desc">Desactivadas salvo que las actives. Ambas necesitan un lugar para esta rutina.</string>
-    <string name="form_builder_show_on_arrive">Mostrar las notas de la última vez al llegar</string>
-    <string name="form_builder_ask_on_leave">Pedirme que las complete al salir</string>
-    <string name="form_builder_needs_place">Esta rutina aún no tiene lugar. Elige uno en Dónde para usarlas.</string>
+    <string name="form_builder_when_desc">Desactivadas salvo que las actives.</string>
+    <string name="form_builder_show_on_arrive">Mostrar las notas de la última vez al empezar</string>
+    <string name="form_builder_ask_on_leave">Pedirme que las complete al terminar</string>
+    <string name="form_builder_when_place">Esta rutina tiene un lugar: empieza al llegar allí y termina al salir.</string>
+    <string name="form_builder_when_time">Esta rutina no tiene lugar: se siguen sus horas de inicio y fin (o al activarla y desactivarla).</string>
     <string name="form_builder_start_from">Empezar con</string>
     <string name="form_template_class">🥋 Notas de clase: lo visto, a practicar, preguntas</string>
     <string name="form_template_workout">🏋️ Entrenamiento: ejercicios, series, repeticiones, peso</string>
@@ -445,13 +446,14 @@
     <string name="notes_saved">Notas guardadas</string>
     <string name="notes_save">Guardar notas</string>
     <string name="edit_routine_notes_label">Notas</string>
-    <string name="edit_routine_notes_desc">Opcional. Guarda tus propias notas para esta rutina, como lo que viste en clase o tus series y pesos. Si quieres, también puede mostrarte las notas de la última vez al llegar o recordarte completarlas al salir.</string>
+    <string name="edit_routine_notes_desc">Opcional. Guarda tus propias notas para esta rutina, como lo que viste en clase o tus series y pesos. Si quieres, también puede mostrarte las notas de la última vez al empezar la rutina o recordarte completarlas al terminar.</string>
     <string name="edit_routine_notes_none">Sin formulario de notas</string>
     <string name="edit_routine_notes_set_up">Crear notas</string>
     <string name="edit_routine_notes_edit">Editar formulario</string>
     <string name="edit_routine_notes_view">Ver notas</string>
     <string name="edit_routine_notes_on_arrive">Muestra las notas de la última vez al llegar</string>
     <string name="edit_routine_notes_on_leave">Pregunta al salir</string>
-    <string name="edit_routine_notes_needs_place">Los recordatorios al llegar y salir necesitan un lugar (elígelo en Dónde)</string>
+    <string name="edit_routine_notes_on_start">Muestra las notas de la última vez al empezar</string>
+    <string name="edit_routine_notes_on_end">Pregunta al terminar</string>
     <string name="routines_notes">Notas</string>
 </resources>

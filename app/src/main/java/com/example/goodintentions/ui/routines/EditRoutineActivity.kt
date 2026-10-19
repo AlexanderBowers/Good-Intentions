@@ -282,12 +282,11 @@ class EditRoutineActivity : AppCompatActivity() {
         }
         val parts = mutableListOf(f.fields.joinToString(", ") { it.label })
         val automations = buildList {
-            if (f.showLastOnArrive) add(getString(R.string.edit_routine_notes_on_arrive))
-            if (f.askOnLeave) add(getString(R.string.edit_routine_notes_on_leave))
+            val atPlace = effectivePlaceId() != null
+            if (f.showLastOnArrive) add(getString(if (atPlace) R.string.edit_routine_notes_on_arrive else R.string.edit_routine_notes_on_start))
+            if (f.askOnLeave) add(getString(if (atPlace) R.string.edit_routine_notes_on_leave else R.string.edit_routine_notes_on_end))
         }
-        if (automations.isNotEmpty()) parts +=
-            if (effectivePlaceId() != null) automations.joinToString(" · ")
-            else getString(R.string.edit_routine_notes_needs_place)
+        if (automations.isNotEmpty()) parts += automations.joinToString(" · ")
         binding.tvFormSummary.text = parts.joinToString("\n")
         binding.btnEditForm.setText(R.string.edit_routine_notes_edit)
         binding.btnViewNotes.visibility = if (existingId != null && existingRoutine?.form?.isEmpty == false) android.view.View.VISIBLE else android.view.View.GONE

@@ -93,6 +93,7 @@
 
         <receiver android:name=".tracking.ActivityTransitionReceiver" android:exported="false" />
         <receiver android:name=".context.GeofenceBroadcastReceiver" android:exported="false" />
+        <receiver android:name=".context.RoutineAlarms$Receiver" android:exported="false" />
 
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
