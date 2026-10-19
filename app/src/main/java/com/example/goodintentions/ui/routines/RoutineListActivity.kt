@@ -27,7 +27,6 @@ import com.example.goodintentions.domain.RoutineResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class RoutineListActivity : AppCompatActivity() {
@@ -62,16 +61,8 @@ class RoutineListActivity : AppCompatActivity() {
             onToggle = { routine, isChecked ->
                 lifecycleScope.launch {
                     configRepository.saveRoutine(routine.copy(isManuallyActive = isChecked))
-                    // A manual routine without a place "starts" and "ends" when switched
-                    val all = configRepository.routineListFlow.first()
-                    val r = all.firstOrNull { it.id == routine.id } ?: return@launch
-                    if (r in com.example.goodintentions.domain.RoutineTimeAutomation.candidates(all)) {
-                        val ctx = applicationContext
-                        if (isChecked && r.form?.showLastOnArrive == true)
-                            com.example.goodintentions.context.PlaceVisitHandler.showLastNotes(ctx, r)
-                        if (!isChecked && r.form?.askOnLeave == true)
-                            com.example.goodintentions.context.PlaceVisitHandler.askForNotes(ctx, r)
-                    }
+                    // Switching a manual routine starts or ends it (notes automations)
+                    com.example.goodintentions.context.PlaceVisitHandler.onManualToggle(applicationContext, routine.id, isChecked)
                 }
             },
             onEdit = { routine ->

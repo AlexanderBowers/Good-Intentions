@@ -282,9 +282,8 @@ class EditRoutineActivity : AppCompatActivity() {
         }
         val parts = mutableListOf(f.fields.joinToString(", ") { it.label })
         val automations = buildList {
-            val atPlace = effectivePlaceId() != null
-            if (f.showLastOnArrive) add(getString(if (atPlace) R.string.edit_routine_notes_on_arrive else R.string.edit_routine_notes_on_start))
-            if (f.askOnLeave) add(getString(if (atPlace) R.string.edit_routine_notes_on_leave else R.string.edit_routine_notes_on_end))
+            if (f.showLastOnArrive) add(getString(R.string.edit_routine_notes_on_start))
+            if (f.askOnLeave) add(getString(R.string.edit_routine_notes_on_end))
         }
         if (automations.isNotEmpty()) parts += automations.joinToString(" · ")
         binding.tvFormSummary.text = parts.joinToString("\n")

@@ -382,7 +382,7 @@
     <string name="form_builder_when_desc">Desactivadas salvo que las actives.</string>
     <string name="form_builder_show_on_arrive">Mostrar las notas de la última vez al empezar</string>
     <string name="form_builder_ask_on_leave">Pedirme que las complete al terminar</string>
-    <string name="form_builder_when_place">Esta rutina tiene un lugar: empieza al llegar allí y termina al salir.</string>
+    <string name="form_builder_when_place">Esta rutina tiene lugar y horario. Empieza cuando se cumplen ambos: llegas durante su horario o su horario empieza mientras estás allí. Termina al salir o al acabar su horario.</string>
     <string name="form_builder_when_time">Esta rutina no tiene lugar: se siguen sus horas de inicio y fin (o al activarla y desactivarla).</string>
     <string name="form_builder_start_from">Empezar con</string>
     <string name="form_template_class">🥋 Notas de clase: lo visto, a practicar, preguntas</string>
@@ -451,8 +451,6 @@
     <string name="edit_routine_notes_set_up">Crear notas</string>
     <string name="edit_routine_notes_edit">Editar formulario</string>
     <string name="edit_routine_notes_view">Ver notas</string>
-    <string name="edit_routine_notes_on_arrive">Muestra las notas de la última vez al llegar</string>
-    <string name="edit_routine_notes_on_leave">Pregunta al salir</string>
     <string name="edit_routine_notes_on_start">Muestra las notas de la última vez al empezar</string>
     <string name="edit_routine_notes_on_end">Pregunta al terminar</string>
     <string name="routines_notes">Notas</string>

@@ -7,11 +7,13 @@ import java.util.TimeZone
 /**
  * File: app/src/main/java/com/example/goodintentions/domain/RoutineTimeAutomation.kt
  *
- * Notes automations for routines without a place: they happen when the routine's
- * time window starts (show last notes) and ends (ask to fill them in). Routines with
- * a place use arriving and leaving instead (see [PlaceAutomation]).
+ * Notes automations, part 2: the clock. When a routine's hours begin or end, it starts
+ * or ends, as long as the user is at its place (or it has none). Arriving and leaving
+ * are handled by [PlaceAutomation].
  *
- * Routine windows are whole hours, so start/end boundaries fall on the hour.
+ * Routine hours are whole hours, so these boundaries fall on the hour. Which places the
+ * user will be at isn't known in advance, so [next] finds every boundary of a routine
+ * with automations, and [at] checks the place when the time comes.
  */
 object RoutineTimeAutomation {
 
@@ -22,16 +24,23 @@ object RoutineTimeAutomation {
         val isEmpty get() = starts.isEmpty() && ends.isEmpty()
     }
 
-    /** Routines with notes automations switched on and no place (own or inherited). */
+    /** Routines with a notes automation switched on. */
     fun candidates(all: List<Routine>): List<Routine> = all.filter { r ->
         val form = r.form
-        r.hasForm && form != null && (form.showLastOnArrive || form.askOnLeave) &&
-            RoutineResolver.resolve(r, all)?.placeId == null
+        r.hasForm && form != null && (form.showLastOnArrive || form.askOnLeave)
     }
 
-    /** What starts and ends at [atMs] (a top of the hour). */
-    fun at(all: List<Routine>, atMs: Long, zone: TimeZone = TimeZone.getDefault()): Boundary {
-        val cands = candidates(all)
+    /** The routine's place, own or inherited; null means anywhere. */
+    fun placeOf(routine: Routine, all: List<Routine>): Long? = RoutineResolver.resolve(routine, all)?.placeId
+
+    /**
+     * What starts and ends at [atMs] (a top of the hour). With [insidePlaces], routines
+     * tied to a place the user isn't at are left out; null leaves them all in.
+     */
+    fun at(all: List<Routine>, atMs: Long, insidePlaces: Set<Long>? = null, zone: TimeZone = TimeZone.getDefault()): Boundary {
+        val cands = candidates(all).filter { r ->
+            insidePlaces == null || placeOf(r, all).let { it == null || it in insidePlaces }
+        }
         if (cands.isEmpty()) return Boundary(atMs, emptyList(), emptyList())
         val now  = activeIds(all, atMs, zone)
         val prev = activeIds(all, atMs - HOUR, zone)
@@ -42,12 +51,12 @@ object RoutineTimeAutomation {
         )
     }
 
-    /** The next boundary after [afterMs] where something happens, within a week. */
+    /** The next boundary after [afterMs] where some routine's hours begin or end, within a week. */
     fun next(all: List<Routine>, afterMs: Long, zone: TimeZone = TimeZone.getDefault()): Boundary? {
         if (candidates(all).isEmpty()) return null
         var t = topOfNextHour(afterMs, zone)
         repeat(LOOKAHEAD_HOURS) {
-            val b = at(all, t, zone)
+            val b = at(all, t, null, zone)
             if (!b.isEmpty) return b
             t += HOUR
         }

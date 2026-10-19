@@ -376,7 +376,7 @@
     <string name="form_builder_when_desc">Off unless you turn them on.</string>
     <string name="form_builder_show_on_arrive">Show last time\'s notes when it starts</string>
     <string name="form_builder_ask_on_leave">Ask me to fill them in when it ends</string>
-    <string name="form_builder_when_place">This routine has a place, so it starts when you arrive there and ends when you leave.</string>
+    <string name="form_builder_when_place">This routine has a place and hours. It starts when both are true: you arrive during its hours, or its hours begin while you\'re there. It ends when you leave or its hours end.</string>
     <string name="form_builder_when_time">This routine has no place, so these follow its start and end times (or switching it on and off).</string>
     <string name="form_builder_start_from">Start from</string>
     <string name="form_template_class">🥋 Class notes: covered, to drill, questions</string>
@@ -445,8 +445,6 @@
     <string name="edit_routine_notes_set_up">Set up notes</string>
     <string name="edit_routine_notes_edit">Edit notes form</string>
     <string name="edit_routine_notes_view">View notes</string>
-    <string name="edit_routine_notes_on_arrive">Shows last time\'s notes when you arrive</string>
-    <string name="edit_routine_notes_on_leave">Asks when you leave</string>
     <string name="edit_routine_notes_on_start">Shows last time\'s notes when it starts</string>
     <string name="edit_routine_notes_on_end">Asks when it ends</string>
     <string name="routines_notes">Notes</string>

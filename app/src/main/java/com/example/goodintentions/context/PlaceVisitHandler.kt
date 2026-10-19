@@ -15,6 +15,7 @@ import com.example.goodintentions.config.Routine
 import com.example.goodintentions.data.AppDatabase
 import com.example.goodintentions.domain.FormEntries
 import com.example.goodintentions.domain.PlaceAutomation
+import com.example.goodintentions.domain.RoutineTimeAutomation
 import com.example.goodintentions.ui.notes.NotesActivity
 import kotlinx.coroutines.flow.first
 
@@ -51,6 +52,17 @@ object PlaceVisitHandler {
             PlaceAutomation.onLeave(routines, placeId, transition.enteredAtMs, now, ignoreMinStay = simulated)
                 .forEach { askForNotes(context, it) }
         }
+    }
+
+    /** A manual routine switched on or off starts or ends it, if the user is at its place (or it has none). */
+    suspend fun onManualToggle(context: Context, routineId: Long, on: Boolean) {
+        val config = (context.applicationContext as GoodIntentionsApplication).configRepository
+        val all = config.routineListFlow.first()
+        val r = RoutineTimeAutomation.candidates(all).firstOrNull { it.id == routineId } ?: return
+        val place = RoutineTimeAutomation.placeOf(r, all)
+        if (place != null && place !in config.getPlacesInside()) return
+        if (on && r.form?.showLastOnArrive == true) showLastNotes(context, r)
+        if (!on && r.form?.askOnLeave == true) askForNotes(context, r)
     }
 
     /** Last time's notes as a notification (nothing if there are none yet). */

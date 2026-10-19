@@ -40,10 +40,20 @@ class RoutineTimeAutomationTest {
     }
 
     @Test
-    fun `nothing is scheduled without automations or with a place`() {
+    fun `nothing is scheduled without automations`() {
         assertNull(RoutineTimeAutomation.next(listOf(cls.copy(form = RoutineForm(form.fields))), mon(12), utc))
-        assertNull(RoutineTimeAutomation.next(listOf(cls.copy(placeId = 3L)), mon(12), utc))
         assertNull(RoutineTimeAutomation.next(listOf(cls.copy(form = null)), mon(12), utc))
+    }
+
+    @Test
+    fun `a routine with a place starts by the clock only while the user is there`() {
+        val gymClass = cls.copy(placeId = 3L)
+        val b = RoutineTimeAutomation.next(listOf(gymClass), mon(12), utc)!!
+        assertEquals(mon(18), b.atMs)
+        assertEquals(listOf(1L), RoutineTimeAutomation.at(listOf(gymClass), b.atMs, setOf(3L), utc).starts.map { it.id })
+        assertTrue(RoutineTimeAutomation.at(listOf(gymClass), b.atMs, setOf(1L), utc).isEmpty)
+        assertTrue(RoutineTimeAutomation.at(listOf(gymClass), mon(20), emptySet(), utc).isEmpty)
+        assertEquals(listOf(1L), RoutineTimeAutomation.at(listOf(gymClass), mon(20), setOf(3L), utc).ends.map { it.id })
     }
 
     @Test

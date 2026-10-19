@@ -32,8 +32,14 @@ class PlaceAutomationTest {
     }.timeInMillis
 
     @Test
-    fun `arriving a little early shows last notes`() {
-        assertEquals(listOf(1L), PlaceAutomation.onArrive(listOf(jiuJitsu), gym, mon(17, 45), utc).map { it.id })
+    fun `arriving during class shows last notes`() {
+        assertEquals(listOf(1L), PlaceAutomation.onArrive(listOf(jiuJitsu), gym, mon(18, 20), utc).map { it.id })
+    }
+
+    @Test
+    fun `arriving early waits for the clock`() {
+        // Starts at 6:00 by RoutineTimeAutomation instead
+        assertTrue(PlaceAutomation.onArrive(listOf(jiuJitsu), gym, mon(17, 45), utc).isEmpty())
     }
 
     @Test
@@ -43,8 +49,14 @@ class PlaceAutomationTest {
     }
 
     @Test
-    fun `leaving after class asks for notes, even after the routine ended`() {
-        assertEquals(listOf(1L), PlaceAutomation.onLeave(listOf(jiuJitsu), gym, mon(17, 50), mon(20, 15), utc).map { it.id })
+    fun `leaving during class asks for notes`() {
+        assertEquals(listOf(1L), PlaceAutomation.onLeave(listOf(jiuJitsu), gym, mon(17, 50), mon(19, 30), utc).map { it.id })
+    }
+
+    @Test
+    fun `leaving after class has already ended does not ask twice`() {
+        // It ended at 8:00 by the clock while the user was still there
+        assertTrue(PlaceAutomation.onLeave(listOf(jiuJitsu), gym, mon(17, 50), mon(20, 15), utc).isEmpty())
     }
 
     @Test
