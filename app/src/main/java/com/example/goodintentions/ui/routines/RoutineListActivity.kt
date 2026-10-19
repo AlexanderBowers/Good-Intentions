@@ -86,12 +86,14 @@ class RoutineListActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             configRepository.routinesFlow.flowWithLifecycle(lifecycle).collectLatest { routines ->
+                adapter.placeLabels = configRepository.getPlaces().associate { it.id to it.label }
                 // Same rule the tracking service uses: today's schedule AND inside active hours
                 val now = java.util.Calendar.getInstance()
                 val activeRoutines = ActiveRoutineSelector.activeRoutines(
                     routines,
                     now.get(java.util.Calendar.DAY_OF_WEEK),
-                    now.get(java.util.Calendar.HOUR_OF_DAY)
+                    now.get(java.util.Calendar.HOUR_OF_DAY),
+                    configRepository.getPlacesInside()
                 )
                 val errors = RoutineResolver.validate(routines)
 
@@ -162,6 +164,9 @@ class RoutineAdapter(
         diffResult.dispatchUpdatesTo(this)
     }
 
+    /** Place id → "🏠 Home", for "· at 🏠 Home" in each row. */
+    var placeLabels: Map<Long, String> = emptyMap()
+
     class RoutineViewHolder(val binding: ItemRoutineBinding) :
         RecyclerView.ViewHolder(binding.root)
 
@@ -180,7 +185,8 @@ class RoutineAdapter(
         // ── Identity ──────────────────────────────────────────────────────
         b.tvEmoji.text       = routine.emoji
         b.tvRoutineName.text = routine.name
-        b.tvScheduleSummary.text = routine.listSummary()
+        b.tvScheduleSummary.text = routine.listSummary() +
+            (routine.placeId?.let { placeLabels[it] }?.let { " · " + context.getString(R.string.edit_routine_where_at, it) } ?: "")
 
         // ── Active now chip ───────────────────────────────────────────────
         b.chipActive.visibility =

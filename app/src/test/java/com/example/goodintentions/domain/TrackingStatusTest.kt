@@ -17,9 +17,9 @@ class TrackingStatusTest {
 
     private fun status(
         usage: Boolean = true, paused: Boolean = false, snoozedUntil: Long = 0L,
-        homeSet: Boolean = false, atHome: Boolean = true, hasTasks: Boolean = true,
-        enforced: ResolvedRoutine? = routine
-    ) = TrackingStatus.of(usage, paused, 1_000L, snoozedUntil, homeSet, atHome, hasTasks, enforced)
+        hasTasks: Boolean = true, enforced: ResolvedRoutine? = routine,
+        waitingAt: TrackingStatus.NotAtPlace? = null
+    ) = TrackingStatus.of(usage, paused, 1_000L, snoozedUntil, hasTasks, enforced, waitingAt)
 
     @Test fun `active routine is described`() {
         assertEquals(TrackingStatus.Active("🎮", "Critical Count", 2, 2, 1), status())
@@ -29,8 +29,8 @@ class TrackingStatusTest {
         assertEquals(TrackingStatus.NoUsageAccess, status(usage = false, paused = true))
     }
 
-    @Test fun `paused beats snooze and home`() {
-        assertEquals(TrackingStatus.Paused, status(paused = true, snoozedUntil = 5_000L, homeSet = true, atHome = false))
+    @Test fun `paused beats snooze`() {
+        assertEquals(TrackingStatus.Paused, status(paused = true, snoozedUntil = 5_000L))
     }
 
     @Test fun `snoozed until a future time`() {
@@ -41,9 +41,10 @@ class TrackingStatusTest {
         assertTrue(status(snoozedUntil = 500L) is TrackingStatus.Active)
     }
 
-    @Test fun `away from home pauses check-ins only when a home is set`() {
-        assertEquals(TrackingStatus.AwayFromHome, status(homeSet = true, atHome = false))
-        assertTrue(status(homeSet = false, atHome = false) is TrackingStatus.Active)
+    @Test fun `waiting for a place only when no routine applies`() {
+        val waiting = TrackingStatus.NotAtPlace("🏠 Home", "📅 Default")
+        assertEquals(waiting, status(enforced = null, waitingAt = waiting))
+        assertTrue(status(waitingAt = waiting) is TrackingStatus.Active)   // another routine applies
     }
 
     @Test fun `no tasks means no check-ins, even with a routine active`() {

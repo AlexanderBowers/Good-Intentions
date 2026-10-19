@@ -38,7 +38,10 @@ data class Routine(
     // ── Not inherited — each routine's manual toggle is independent ──────────
     val isManuallyActive: Boolean = false,
 
-    val locationName: String? = null
+    val locationName: String? = null,
+
+    /** Only runs while the user is at this [Place]. Null: anywhere (top level) or the parent's place. */
+    val placeId: Long? = null
 ) {
     val isRoot: Boolean get() = parentId == null
 

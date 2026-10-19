@@ -52,6 +52,10 @@ class EditRoutineActivity : AppCompatActivity() {
     private var selectedEmoji: String = "🧠"
     private var selectedDays: MutableSet<Int> = mutableSetOf(1, 2, 3, 4, 5, 6, 7)
 
+    // Where it runs: null = anywhere (or the parent's place for a child routine)
+    private var placeId: Long? = null
+    private var places: List<com.example.goodintentions.config.Place> = emptyList()
+
     // Apps that get a check-in the moment they open (this routine's own additions)
     private var onOpenPackages: Set<String> = emptySet()
     private var loadedOnOpenPackages: Set<String> = emptySet()
@@ -91,6 +95,7 @@ class EditRoutineActivity : AppCompatActivity() {
         }
 
         setupTimePickers()
+        setupPlacePicker()
         setupOnOpenApps()
         setupSaveButton()
     }
@@ -114,6 +119,9 @@ class EditRoutineActivity : AppCompatActivity() {
             loadedEndHour   = endHour
             loadedThreshold = routine.alertThresholdMinutes ?: 5
             loadedDays      = selectedDays.toSet()
+
+            placeId = routine.placeId
+            updatePlaceLabel()
 
             onOpenPackages       = routine.onOpenPromptOverrides?.add ?: emptySet()
             loadedOnOpenPackages = onOpenPackages
@@ -182,6 +190,41 @@ class EditRoutineActivity : AppCompatActivity() {
         return String.format(Locale.getDefault(), "%d:00 %s", h, amPm)
     }
 
+    // ─── Where ────────────────────────────────────────────────────────────────
+
+    private fun setupPlacePicker() {
+        lifecycleScope.launch { places = configRepository.getPlaces(); updatePlaceLabel() }
+        binding.btnChoosePlace.setOnClickListener { showPlaceChoices() }
+    }
+
+    private val isChildRoutine get() = existingRoutine?.parentId != null
+
+    /** Anywhere (or "same as parent"), each saved place, or save where you are now. */
+    private fun showPlaceChoices() {
+        val anywhere = getString(if (isChildRoutine) R.string.edit_routine_where_parent else R.string.edit_routine_where_anywhere)
+        val labels = listOf(anywhere) + places.map { it.label } + getString(R.string.edit_routine_where_add)
+        val checked = places.indexOfFirst { it.id == placeId }.let { if (it < 0) 0 else it + 1 }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.edit_routine_where_label)
+            .setSingleChoiceItems(labels.toTypedArray(), checked) { dialog, which ->
+                dialog.dismiss()
+                when (which) {
+                    0 -> { placeId = null; updatePlaceLabel() }
+                    labels.lastIndex -> com.example.goodintentions.ui.places.PlaceDialogs.addPlaceHere(this) { place ->
+                        places = places + place; placeId = place.id; updatePlaceLabel()
+                    }
+                    else -> { placeId = places[which - 1].id; updatePlaceLabel() }
+                }
+            }
+            .show()
+    }
+
+    private fun updatePlaceLabel() {
+        binding.btnChoosePlace.text = places.firstOrNull { it.id == placeId }
+            ?.let { getString(R.string.edit_routine_where_at, it.label) }
+            ?: getString(if (isChildRoutine) R.string.edit_routine_where_parent else R.string.edit_routine_where_anywhere)
+    }
+
     private fun setupOnOpenApps() {
         updateOnOpenSummary()
         binding.btnChooseOnOpenApps.setOnClickListener {
@@ -245,7 +288,8 @@ class EditRoutineActivity : AppCompatActivity() {
                     endHour               = keepInherited(existing.endHour, loadedEndHour, endHour),
                     alertThresholdMinutes = keepInherited(existing.alertThresholdMinutes, loadedThreshold, threshold),
                     schedule              = editedSchedule(existing.schedule),
-                    onOpenPromptOverrides = editedOnOpenOverrides(existing.onOpenPromptOverrides)
+                    onOpenPromptOverrides = editedOnOpenOverrides(existing.onOpenPromptOverrides),
+                    placeId               = placeId
                 )
             } else {
                 Routine(
@@ -259,7 +303,8 @@ class EditRoutineActivity : AppCompatActivity() {
                     schedule              = RoutineSchedule.DaysOfWeek(selectedDays.toSet()),
                     excludedAppOverrides  = null,
                     onOpenPromptOverrides = editedOnOpenOverrides(null),
-                    isManuallyActive      = false
+                    isManuallyActive      = false,
+                    placeId               = placeId
                 )
             }
 

@@ -6,7 +6,7 @@ package com.example.goodintentions
 
 import android.app.Application
 import com.example.goodintentions.config.ConfigRepository
-import com.example.goodintentions.context.HomeLocationManager
+import com.example.goodintentions.context.PlaceManager
 import com.example.goodintentions.data.AppDatabase
 import com.example.goodintentions.data.LegacyStorageMigration
 import kotlinx.coroutines.CoroutineScope
@@ -41,8 +41,8 @@ class GoodIntentionsApplication : Application() {
         LegacyStorageMigration.run(this)
         pruneOldEvents()
         // Geofences are cleared by reboots, Play services updates and location toggles;
-        // re-registering on every process start is cheap and keeps home detection alive.
-        appScope.launch { HomeLocationManager(this@GoodIntentionsApplication).registerGeofence() }
+        // re-registering on every process start is cheap and keeps place detection alive.
+        appScope.launch { PlaceManager(this@GoodIntentionsApplication).registerGeofences() }
         // Whatever woke the process (update, boot, reopening a screen), make sure tracking
         // is running. Update/boot broadcasts alone proved unreliable on Samsung.
         appScope.launch {

@@ -11,7 +11,8 @@ sealed class TrackingStatus {
     object NoUsageAccess : TrackingStatus()
     object Paused : TrackingStatus()
     data class Snoozed(val untilMs: Long) : TrackingStatus()
-    object AwayFromHome : TrackingStatus()
+    /** A routine's hours are now, but the user isn't at its place (e.g. "Not at Home"). */
+    data class NotAtPlace(val placeLabel: String, val routineLabel: String) : TrackingStatus()
     /** Nothing on the task list: check-ins only remind you of a task, so none run. */
     object NoTasks : TrackingStatus()
     object NoRoutineNow : TrackingStatus()
@@ -29,16 +30,16 @@ sealed class TrackingStatus {
             paused: Boolean,
             nowMs: Long,
             snoozedUntilMs: Long,
-            homeSet: Boolean,
-            atHome: Boolean,
             hasTasks: Boolean,
-            enforced: ResolvedRoutine?
+            enforced: ResolvedRoutine?,
+            /** Set when routines are waiting for the user to reach their place. */
+            waitingAt: NotAtPlace? = null
         ): TrackingStatus = when {
             !hasUsageAccess         -> NoUsageAccess
             paused                  -> Paused
             nowMs < snoozedUntilMs  -> Snoozed(snoozedUntilMs)
-            homeSet && !atHome      -> AwayFromHome
             !hasTasks               -> NoTasks
+            enforced == null && waitingAt != null -> waitingAt
             enforced == null        -> NoRoutineNow
             else -> Active(
                 emoji            = enforced.emoji,

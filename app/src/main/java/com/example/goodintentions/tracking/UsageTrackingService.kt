@@ -103,7 +103,6 @@ class UsageTrackingService : Service() {
     private val foregroundTracker = ForegroundAppTracker()
     private val reAlertTracker    = ReAlertTracker()
     private var lastEventQueryMs  = 0L
-    private var lastTickWasAway: Boolean? = null
     private val launcherPackages by lazy { findLauncherPackages() }
 
     // Quiet end-of-session note when the screen turns off (rate-limited inside)
@@ -305,21 +304,6 @@ class UsageTrackingService : Service() {
             return
         }
 
-        // Home detection: when a home is set, check-ins only run while the user is there.
-        val away = configRepository.getHomeLocation() != null && !configRepository.isAtHome()
-        if (away != lastTickWasAway && configRepository.getHomeLocation() != null) {
-            lastTickWasAway = away
-            com.example.goodintentions.context.HomeEventLog.add(
-                this, if (away) "Service: away, skipping check-ins" else "Service: home, check-ins active"
-            )
-        }
-        if (away) {
-            evaluator.reset()
-            heuristicsEngine.resetBuffer()
-            note("skipped: away from home")
-            return
-        }
-
         // No tasks on the list: nothing to remind the user of, so no check-ins.
         if (configRepository.getTopIntention() == null) {
             evaluator.reset()
@@ -328,12 +312,14 @@ class UsageTrackingService : Service() {
             return
         }
 
-        // No routine active right now (off-day, outside hours, manual routine switched off)
+        // No routine active right now (off-day, outside hours, manual routine switched
+        // off, or the routine's place isn't where the user is)
         val routine = configRepository.getActiveResolvedRoutine()
         if (routine == null) {
             evaluator.reset()
             heuristicsEngine.resetBuffer()
-            note("skipped: no routine active")
+            note(if (configRepository.getRoutinesWaitingForPlace().isNotEmpty()) "skipped: not at the routine's place"
+                 else "skipped: no routine active")
             return
         }
 

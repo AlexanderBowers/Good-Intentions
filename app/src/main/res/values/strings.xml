@@ -189,8 +189,8 @@
 
 
     <!-- Home detection -->
-    <string name="settings_home_title">Home presence (optional)</string>
-    <string name="settings_home_desc">When set, check-ins only run while you\'re home and pause automatically when you leave.</string>
+    <string name="settings_home_title">Places</string>
+    <string name="settings_home_desc">Save places like Home, Work or the gym, then choose in each routine where it runs. A routine with a place only checks in while you\'re there.</string>
     <string name="settings_home_set">Save current location as Home</string>
     <string name="settings_home_reset">Update Home to current location</string>
     <string name="settings_home_clear">Turn off home presence</string>
@@ -330,4 +330,33 @@
     <string name="menu_routines">Routines</string>
     <string name="menu_overview">Weekly overview</string>
     <string name="menu_settings">Settings</string>
+    <string name="places_add_here">Save where I am now as a place</string>
+    <string name="places_add_title">Save this spot</string>
+    <string name="places_name_hint">Name (e.g. Home, Gym)</string>
+    <string name="places_name_required">Give the place a name</string>
+    <string name="places_add_hint">Uses your current location, with a radius of about 150 m.</string>
+    <string name="places_save">Save place</string>
+    <string name="places_saved">%1$s saved</string>
+    <string name="places_need_location">Allow location access, then try again.</string>
+    <string name="places_here">You\'re here</string>
+    <string name="places_away">Away</string>
+    <string name="places_none">No places yet. Routines run wherever you are.</string>
+    <string name="places_need_background">Location must be set to \"Allow all the time\" for routines to notice when you arrive or leave.</string>
+    <string name="places_move_here">Move to where I am now</string>
+    <string name="places_delete">Delete</string>
+    <string name="places_delete_title">Delete %1$s?</string>
+    <string name="places_delete_body">Routines that used it will run anywhere.</string>
+    <string name="places_cd_menu">Place options</string>
+    <string name="places_home_name">Home</string>
+    <string name="edit_routine_where_label">Where</string>
+    <string name="edit_routine_where_desc">Only check in while you\'re at this place.</string>
+    <string name="edit_routine_where_anywhere">Anywhere</string>
+    <string name="edit_routine_where_parent">Same as parent routine</string>
+    <string name="edit_routine_where_add">+ Save where I am now…</string>
+    <string name="edit_routine_where_at">at %1$s</string>
+    <string name="main_status_not_at_place">Not at %1$s · %2$s runs there</string>
+    <plurals name="places_used_by">
+        <item quantity="one">Used by %d routine</item>
+        <item quantity="other">Used by %d routines</item>
+    </plurals>
 </resources>

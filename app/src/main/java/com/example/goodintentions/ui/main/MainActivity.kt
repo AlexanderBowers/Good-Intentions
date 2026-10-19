@@ -136,10 +136,9 @@ class MainActivity : AppCompatActivity() {
             paused         = configRepository.areCheckInsPaused(),
             nowMs          = System.currentTimeMillis(),
             snoozedUntilMs = configRepository.getSnoozedUntilMs(),
-            homeSet        = configRepository.getHomeLocation() != null,
-            atHome         = configRepository.isAtHome(),
             hasTasks       = configRepository.getTopIntention() != null,
-            enforced       = configRepository.getActiveResolvedRoutine()
+            enforced       = configRepository.getActiveResolvedRoutine(),
+            waitingAt      = waitingForPlace()
         )
         binding.viewStatusDot.setBackgroundResource(
             if (status is TrackingStatus.Active) R.drawable.indicator_dot_active else R.drawable.indicator_dot_inactive
@@ -150,7 +149,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvTrackingStatus.text = when (status) {
             TrackingStatus.NoUsageAccess -> getString(R.string.main_status_no_usage)
             TrackingStatus.Paused        -> getString(R.string.main_status_paused)
-            TrackingStatus.AwayFromHome  -> getString(R.string.main_status_away)
+            is TrackingStatus.NotAtPlace -> getString(R.string.main_status_not_at_place, status.placeLabel, status.routineLabel)
             TrackingStatus.NoTasks       -> getString(R.string.main_status_no_tasks)
             TrackingStatus.NoRoutineNow  -> noRoutineStatusText()
             is TrackingStatus.Snoozed    -> getString(
@@ -166,6 +165,13 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.main_status_active, status.emoji, status.name, until, status.thresholdMinutes)
             }
         }
+    }
+
+    /** "Not at 🏠 Home · 📅 Default runs there", when a routine is waiting for its place. */
+    private suspend fun waitingForPlace(): TrackingStatus.NotAtPlace? {
+        val routine = configRepository.getRoutinesWaitingForPlace().firstOrNull() ?: return null
+        val place = configRepository.getPlaces().firstOrNull { it.id == routine.placeId } ?: return null
+        return TrackingStatus.NotAtPlace(place.label, "${routine.emoji} ${routine.name}")
     }
 
     /** "No routine right now · 🎮 Critical Count starts at 11:00 PM" (or tomorrow / a weekday). */

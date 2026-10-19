@@ -19,13 +19,15 @@ import androidx.lifecycle.lifecycleScope
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
 import com.example.goodintentions.billing.BillingManager
-import com.example.goodintentions.context.HomeLocationManager
+import com.example.goodintentions.context.PlaceManager
+import com.example.goodintentions.ui.places.PlaceDialogs
 import com.example.goodintentions.databinding.ActivitySettingsBinding
 import com.example.goodintentions.tracking.UsageTrackingService
 import com.example.goodintentions.ui.excluded.ExcludedAppsActivity
 import com.example.goodintentions.utils.PermissionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
@@ -33,17 +35,10 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private val configRepository get() = (application as GoodIntentionsApplication).configRepository
     private lateinit var billingManager: BillingManager
-    private val homeLocationManager by lazy { HomeLocationManager(this) }
+    private val placeManager by lazy { PlaceManager(this) }
     private val permissionManager by lazy { PermissionManager(this) }
     private var backgroundRequestStartedAt = 0L
     private var lastKnownBackgroundPermission: Boolean? = null
-
-    private val foregroundLocationLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        if (result.values.any { it }) setHomeHere()
-        else Toast.makeText(this, R.string.home_need_location_toast, Toast.LENGTH_LONG).show()
-    }
 
     private val backgroundLocationLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -54,8 +49,8 @@ class SettingsActivity : AppCompatActivity() {
         if (!granted && answeredInstantly) openAppPermissionSettings()
         else if (!granted) Toast.makeText(this, R.string.home_background_still_missing_toast, Toast.LENGTH_LONG).show()
         lifecycleScope.launch {
-            homeLocationManager.registerGeofence()
-            refreshHomeStatus()
+            placeManager.registerGeofences()
+            refreshPlaces()
         }
     }
 
@@ -72,7 +67,7 @@ class SettingsActivity : AppCompatActivity() {
 
         applyWindowInsets()
         setupUI()
-        setupHomeDetection()
+        setupPlaces()
         observeProStatus()
         observeBillingState()
     }
@@ -88,13 +83,12 @@ class SettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             // Only re-register when coming back from system settings could have changed
             // something (background access just granted); otherwise just refresh the status.
-            val background = homeLocationManager.hasBackgroundPermission()
-            if (background && lastKnownBackgroundPermission == false &&
-                configRepository.getHomeLocation() != null) {
-                homeLocationManager.registerGeofence()
+            val background = placeManager.hasBackgroundPermission()
+            if (background && lastKnownBackgroundPermission == false && configRepository.getPlaces().isNotEmpty()) {
+                placeManager.registerGeofences()
             }
             lastKnownBackgroundPermission = background
-            refreshHomeStatus()
+            refreshPlaces()
         }
     }
 
@@ -149,46 +143,72 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvPrivacyPolicy.setOnClickListener { showPrivacyPolicyDialog() }
     }
 
-    // ─── Home detection ───────────────────────────────────────────────────────
+    // ─── Places ───────────────────────────────────────────────────────────────
 
-    private fun setupHomeDetection() {
-        binding.btnSetHome.setOnClickListener {
-            if (permissionManager.hasLocationPermission()) {
-                setHomeHere()
-            } else {
-                foregroundLocationLauncher.launch(arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                ))
-            }
+    private fun setupPlaces() {
+        binding.btnAddPlace.setOnClickListener {
+            PlaceDialogs.addPlaceHere(this) { lifecycleScope.launch { refreshPlaces() } }
         }
         binding.btnAllowAllTheTime.setOnClickListener { showBackgroundLocationRationale() }
-        binding.btnClearHome.setOnClickListener {
-            lifecycleScope.launch {
-                homeLocationManager.clearHome()
-                refreshHomeStatus()
-            }
-        }
     }
 
-    private fun setHomeHere() {
-        binding.btnSetHome.isEnabled = false
-        binding.tvHomeStatus.setText(R.string.home_status_locating)
-        lifecycleScope.launch {
-            val result = homeLocationManager.setHomeToCurrentLocation()
-            binding.btnSetHome.isEnabled = true
-            when (result) {
-                is HomeLocationManager.SetHomeResult.Saved -> {
-                    Toast.makeText(this@SettingsActivity, R.string.home_saved_toast, Toast.LENGTH_SHORT).show()
-                    if (!result.geofenceActive) showBackgroundLocationRationale()
-                }
-                HomeLocationManager.SetHomeResult.NoLocationPermission ->
-                    Toast.makeText(this@SettingsActivity, R.string.home_need_location_toast, Toast.LENGTH_LONG).show()
-                HomeLocationManager.SetHomeResult.LocationUnavailable ->
-                    Toast.makeText(this@SettingsActivity, R.string.home_location_unavailable_toast, Toast.LENGTH_LONG).show()
-            }
-            refreshHomeStatus()
+    /** One row per place ("You're here" / "Away", used by N routines) plus a ⋮ menu. */
+    private suspend fun refreshPlaces() {
+        val places  = configRepository.getPlaces()
+        val inside  = configRepository.getPlacesInside()
+        val routines = configRepository.routineListFlow.first()
+        val background = placeManager.hasBackgroundPermission()
+
+        binding.layoutPlaces.removeAllViews()
+        places.forEach { place ->
+            val row = com.example.goodintentions.databinding.ItemPlaceBinding.inflate(layoutInflater, binding.layoutPlaces, false)
+            row.tvPlaceName.text = place.label
+            val used = routines.count { it.placeId == place.id }
+            row.tvPlaceDetail.text = listOf(
+                getString(if (place.id in inside) R.string.places_here else R.string.places_away),
+                resources.getQuantityString(R.plurals.places_used_by, used, used)
+            ).joinToString(" · ")
+            row.btnPlaceMenu.setOnClickListener { v -> showPlaceMenu(v, place) }
+            binding.layoutPlaces.addView(row.root)
         }
+
+        binding.tvPlacesStatus.visibility = when {
+            places.isEmpty() -> { binding.tvPlacesStatus.setText(R.string.places_none); View.VISIBLE }
+            !background      -> { binding.tvPlacesStatus.setText(R.string.places_need_background); View.VISIBLE }
+            else             -> View.GONE
+        }
+        binding.btnAllowAllTheTime.visibility = if (places.isNotEmpty() && !background) View.VISIBLE else View.GONE
+    }
+
+    private fun showPlaceMenu(anchor: View, place: com.example.goodintentions.config.Place) {
+        val menu = android.widget.PopupMenu(this, anchor)
+        menu.menu.add(0, 1, 0, R.string.places_move_here)
+        menu.menu.add(0, 2, 1, R.string.places_delete)
+        menu.setOnMenuItemClickListener { item ->
+            lifecycleScope.launch {
+                when (item.itemId) {
+                    1 -> when (val r = placeManager.moveToHere(place)) {
+                        is PlaceManager.SaveResult.Saved ->
+                            Toast.makeText(this@SettingsActivity, getString(R.string.places_saved, place.label), Toast.LENGTH_SHORT).show()
+                        PlaceManager.SaveResult.NoLocationPermission ->
+                            permissionManager.requestLocationPermission(this@SettingsActivity)
+                        PlaceManager.SaveResult.LocationUnavailable ->
+                            Toast.makeText(this@SettingsActivity, R.string.home_location_unavailable_toast, Toast.LENGTH_LONG).show()
+                    }
+                    2 -> MaterialAlertDialogBuilder(this@SettingsActivity)
+                        .setTitle(getString(R.string.places_delete_title, place.label))
+                        .setMessage(R.string.places_delete_body)
+                        .setPositiveButton(R.string.places_delete) { _, _ ->
+                            lifecycleScope.launch { placeManager.deletePlace(place); refreshPlaces() }
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+                refreshPlaces()
+            }
+            true
+        }
+        menu.show()
     }
 
     private fun showBackgroundLocationRationale() {
@@ -209,22 +229,6 @@ class SettingsActivity : AppCompatActivity() {
     private fun openAppPermissionSettings() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             Uri.fromParts("package", packageName, null)))
-    }
-
-    private suspend fun refreshHomeStatus() {
-        val home       = configRepository.getHomeLocation()
-        val background = homeLocationManager.hasBackgroundPermission()
-        val atHome     = configRepository.isAtHome()
-
-        binding.tvHomeStatus.setText(when {
-            home == null -> R.string.home_status_not_set
-            !background  -> R.string.home_status_needs_background
-            atHome       -> R.string.home_status_at_home
-            else         -> R.string.home_status_away
-        })
-        binding.btnSetHome.setText(if (home == null) R.string.settings_home_set else R.string.settings_home_reset)
-        binding.btnClearHome.visibility       = if (home != null) View.VISIBLE else View.GONE
-        binding.btnAllowAllTheTime.visibility = if (home != null && !background) View.VISIBLE else View.GONE
     }
 
     private fun observeProStatus() {

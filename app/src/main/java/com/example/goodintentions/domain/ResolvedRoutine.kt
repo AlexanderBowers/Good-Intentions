@@ -14,5 +14,7 @@ data class ResolvedRoutine(
     val schedule: RoutineSchedule,
     val isManuallyActive: Boolean,
     val inheritanceChain: List<String>,
-    val locationName: String? = null
+    val locationName: String? = null,
+    /** Where it runs (inherited through parents); null means anywhere. */
+    val placeId: Long? = null
 )

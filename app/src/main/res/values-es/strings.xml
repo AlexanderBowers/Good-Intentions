@@ -211,8 +211,8 @@
     <string name="cd_check_excluded">Marcar app como intencional: no activará revisiones</string>
     <string name="onboarding_btn_skip_permission">Omitir por ahora</string>
     <string name="onboarding_usage_return_hint">Vuelve aquí cuando termines; continuaré automáticamente ✓</string>
-    <string name="settings_home_title">Presencia en casa (opcional)</string>
-    <string name="settings_home_desc">Si la configuras, las revisiones solo funcionan mientras estás en casa y se pausan automáticamente al salir.</string>
+    <string name="settings_home_title">Lugares</string>
+    <string name="settings_home_desc">Guarda lugares como Casa, Trabajo o el gimnasio y elige en cada rutina dónde funciona. Una rutina con lugar solo hace revisiones mientras estás allí.</string>
     <string name="settings_home_set">Guardar ubicación actual como casa</string>
     <string name="settings_home_reset">Actualizar casa a la ubicación actual</string>
     <string name="settings_home_clear">Desactivar presencia en casa</string>
@@ -336,4 +336,33 @@
     <string name="menu_routines">Rutinas</string>
     <string name="menu_overview">Resumen semanal</string>
     <string name="menu_settings">Ajustes</string>
+    <string name="places_add_here">Guardar dónde estoy como lugar</string>
+    <string name="places_add_title">Guardar este sitio</string>
+    <string name="places_name_hint">Nombre (p. ej. Casa, Gimnasio)</string>
+    <string name="places_name_required">Ponle un nombre al lugar</string>
+    <string name="places_add_hint">Usa tu ubicación actual, con un radio de unos 150 m.</string>
+    <string name="places_save">Guardar lugar</string>
+    <string name="places_saved">%1$s guardado</string>
+    <string name="places_need_location">Permite el acceso a la ubicación y vuelve a intentarlo.</string>
+    <string name="places_here">Estás aquí</string>
+    <string name="places_away">Fuera</string>
+    <string name="places_none">Aún no hay lugares. Las rutinas funcionan estés donde estés.</string>
+    <string name="places_need_background">La ubicación debe estar en \"Permitir todo el tiempo\" para que las rutinas noten cuándo llegas o sales.</string>
+    <string name="places_move_here">Mover a donde estoy ahora</string>
+    <string name="places_delete">Eliminar</string>
+    <string name="places_delete_title">¿Eliminar %1$s?</string>
+    <string name="places_delete_body">Las rutinas que lo usaban funcionarán en cualquier lugar.</string>
+    <string name="places_cd_menu">Opciones del lugar</string>
+    <string name="places_home_name">Casa</string>
+    <string name="edit_routine_where_label">Dónde</string>
+    <string name="edit_routine_where_desc">Solo hace revisiones mientras estás en este lugar.</string>
+    <string name="edit_routine_where_anywhere">En cualquier lugar</string>
+    <string name="edit_routine_where_parent">Igual que la rutina principal</string>
+    <string name="edit_routine_where_add">+ Guardar dónde estoy…</string>
+    <string name="edit_routine_where_at">en %1$s</string>
+    <string name="main_status_not_at_place">No estás en %1$s · %2$s funciona allí</string>
+    <plurals name="places_used_by">
+        <item quantity="one">Usado por %d rutina</item>
+        <item quantity="other">Usado por %d rutinas</item>
+    </plurals>
 </resources>

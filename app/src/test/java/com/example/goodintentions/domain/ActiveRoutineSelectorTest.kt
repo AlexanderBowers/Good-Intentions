@@ -115,4 +115,36 @@ class ActiveRoutineSelectorTest {
     fun `no routines means no next start`() {
         assertNull(ActiveRoutineSelector.nextStart(emptyList(), THU, 12))
     }
+
+    // ─── Places ──────────────────────────────────────────────────────────────
+
+    private val HOME = 1L; private val GYM = 2L
+    private val atHome = RoutinePresets.EVERYDAY.copy(id = 10L, placeId = HOME)
+
+    @Test
+    fun `routine with a place runs only while there`() {
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(atHome), THU, 12, insidePlaces = setOf(HOME)))
+        assertNull(ActiveRoutineSelector.enforced(listOf(atHome), THU, 12, insidePlaces = setOf(GYM)))
+        assertNull(ActiveRoutineSelector.enforced(listOf(atHome), THU, 12, insidePlaces = emptySet()))
+    }
+
+    @Test
+    fun `routine without a place runs anywhere`() {
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(RoutinePresets.EVERYDAY), THU, 12, insidePlaces = emptySet()))
+    }
+
+    @Test
+    fun `child routine inherits its parent's place`() {
+        val child = Routine(id = 11L, name = "Child", parentId = atHome.id)
+        val r = ActiveRoutineSelector.activeRoutines(listOf(atHome, child), THU, 12, insidePlaces = setOf(HOME))
+        assertEquals(setOf(10L, 11L), r.map { it.id }.toSet())
+        assertTrue(ActiveRoutineSelector.activeRoutines(listOf(atHome, child), THU, 12, insidePlaces = emptySet()).isEmpty())
+    }
+
+    @Test
+    fun `away from the place the routine is waiting for it`() {
+        val waiting = ActiveRoutineSelector.waitingForPlace(listOf(atHome), THU, 12, insidePlaces = emptySet())
+        assertEquals(listOf(10L), waiting.map { it.id })
+        assertTrue(ActiveRoutineSelector.waitingForPlace(listOf(atHome), THU, 23, emptySet()).isEmpty()) // outside hours
+    }
 }

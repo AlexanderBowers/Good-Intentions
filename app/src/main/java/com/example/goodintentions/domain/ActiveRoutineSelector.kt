@@ -17,20 +17,38 @@ import com.example.goodintentions.config.Routine
  */
 object ActiveRoutineSelector {
 
-    fun activeRoutines(all: List<Routine>, dayOfWeek: Int, hour: Int): List<ResolvedRoutine> {
+    /**
+     * Routines that apply now. With [insidePlaces] (the places the user is in), a
+     * routine tied to a place only counts while the user is there; null skips the
+     * place check entirely.
+     */
+    fun activeRoutines(
+        all: List<Routine>, dayOfWeek: Int, hour: Int, insidePlaces: Set<Long>? = null
+    ): List<ResolvedRoutine> =
+        inTimeWindow(all, dayOfWeek, hour).filter { atPlace(it, insidePlaces) }
+
+    /** In their time window right now, but the user isn't at their place. */
+    fun waitingForPlace(all: List<Routine>, dayOfWeek: Int, hour: Int, insidePlaces: Set<Long>): List<ResolvedRoutine> =
+        inTimeWindow(all, dayOfWeek, hour).filterNot { atPlace(it, insidePlaces) }
+
+    private fun inTimeWindow(all: List<Routine>, dayOfWeek: Int, hour: Int): List<ResolvedRoutine> {
         val errors = mutableListOf<RoutineError>()
         return RoutineResolver.resolveCurrentlyActive(all, dayOfWeek, hour)
             .mapNotNull { RoutineResolver.resolve(it, all, errors) }
             .filter { RoutineMerger.HourRange(it.startHour, it.endHour).contains(hour) }
     }
 
+    private fun atPlace(r: ResolvedRoutine, insidePlaces: Set<Long>?): Boolean =
+        insidePlaces == null || r.placeId == null || r.placeId in insidePlaces
+
     fun enforced(
         all: List<Routine>,
         dayOfWeek: Int,
         hour: Int,
-        globalExcludedApps: Set<String> = emptySet()
+        globalExcludedApps: Set<String> = emptySet(),
+        insidePlaces: Set<Long>? = null
     ): ResolvedRoutine? {
-        val active    = activeRoutines(all, dayOfWeek, hour)
+        val active    = activeRoutines(all, dayOfWeek, hour, insidePlaces)
         val strictest = active.minByOrNull { it.alertThresholdMinutes } ?: return null
         return strictest.copy(
             excludedApps         = active.flatMap { it.excludedApps }.toSet() + globalExcludedApps,
@@ -51,6 +69,7 @@ object ActiveRoutineSelector {
             val total = hour + ahead
             val day   = (dayOfWeek - 1 + total / 24) % 7 + 1
             val h     = total % 24
+            // Time only: "starts at …" is about the schedule, not where the user will be
             enforced(all, day, h)?.let { return NextStart(it, ahead, day, h) }
         }
         return null

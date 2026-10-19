@@ -104,6 +104,7 @@ object RoutineResolver {
         var endHour               = root.endHour!!
         var alertThresholdMinutes = root.alertThresholdMinutes!!
         var schedule              = root.schedule!!
+        var placeId               = root.placeId
 
         var excludedApps = emptySet<String>()
         root.excludedAppOverrides?.let { excludedApps = applyDelta(excludedApps, it) }
@@ -118,6 +119,7 @@ object RoutineResolver {
             routine.schedule?.let               { schedule = it }
             routine.excludedAppOverrides?.let   { excludedApps = applyDelta(excludedApps, it) }
             routine.onOpenPromptOverrides?.let  { onOpenPromptPackages = applyDelta(onOpenPromptPackages, it) }
+            routine.placeId?.let                { placeId = it }
         }
 
         val leaf = chain.last()
@@ -133,7 +135,8 @@ object RoutineResolver {
             schedule              = schedule,
             isManuallyActive      = leaf.isManuallyActive,
             inheritanceChain      = chain.map { it.name },
-            locationName          = leaf.locationName
+            locationName          = leaf.locationName,
+            placeId               = placeId
         )
     }
 

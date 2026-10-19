@@ -15,7 +15,7 @@ import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
 import com.example.goodintentions.config.ConfigRepository
 import com.example.goodintentions.config.RoutinePresets
-import com.example.goodintentions.context.HomeLocationManager
+import com.example.goodintentions.context.PlaceManager
 import com.example.goodintentions.databinding.ActivityOnboardingBinding
 import com.example.goodintentions.ui.main.MainActivity
 import com.example.goodintentions.utils.PermissionManager
@@ -165,6 +165,8 @@ class OnboardingActivity : AppCompatActivity() {
                     configRepository.updateRoutineList(existing + preset)
                 }
             }
+            // Home saved on the location page: the starting routine runs there
+            configRepository.getPlaces().firstOrNull()?.let { configRepository.assignPlaceToRoutinesWithoutOne(it.id) }
             goToMain()
         }
     }
@@ -251,10 +253,10 @@ class OnboardingActivity : AppCompatActivity() {
             val btn = view?.findViewById<MaterialButton>(R.id.btnEnableLocation) ?: return
             btn.isEnabled = false
             viewLifecycleOwner.lifecycleScope.launch {
-                val result = HomeLocationManager(activity).setHomeToCurrentLocation()
+                val result = PlaceManager(activity).addPlaceHere(getString(R.string.places_home_name), "🏠")
                 btn.isEnabled = true
                 when (result) {
-                    is HomeLocationManager.SetHomeResult.Saved -> {
+                    is PlaceManager.SaveResult.Saved -> {
                         // Explain, then ask for "Allow all the time" so arrivals and departures are detected.
                         if (!result.geofenceActive) {
                             MaterialAlertDialogBuilder(activity)
@@ -267,9 +269,9 @@ class OnboardingActivity : AppCompatActivity() {
                                 .show()
                         }
                     }
-                    HomeLocationManager.SetHomeResult.NoLocationPermission ->
+                    PlaceManager.SaveResult.NoLocationPermission ->
                         pm.requestLocationPermission(activity)
-                    HomeLocationManager.SetHomeResult.LocationUnavailable ->
+                    PlaceManager.SaveResult.LocationUnavailable ->
                         Toast.makeText(activity, R.string.home_location_unavailable_toast, Toast.LENGTH_LONG).show()
                 }
                 refreshState()
@@ -284,11 +286,11 @@ class OnboardingActivity : AppCompatActivity() {
             val config = (requireActivity().application as GoodIntentionsApplication).configRepository
 
             viewLifecycleOwner.lifecycleScope.launch {
-                val homeSaved = config.getHomeLocation() != null
+                val homeSaved = config.getPlaces().isNotEmpty()
                 // Back from granting "Allow all the time": register the geofence now rather
                 // than waiting for the next app start.
                 if (homeSaved && pm.hasBackgroundLocationPermission() && !geofenceRegistered) {
-                    geofenceRegistered = HomeLocationManager(requireActivity()).registerGeofence()
+                    geofenceRegistered = PlaceManager(requireActivity()).registerGeofences()
                 }
                 when {
                     !pm.hasLocationPermission() -> {

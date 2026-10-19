@@ -15,7 +15,6 @@ import java.io.IOException
 import com.example.goodintentions.domain.ResolvedRoutine
 import com.example.goodintentions.domain.ActiveRoutineSelector
 import java.util.Calendar
-import com.example.goodintentions.context.HomeLocation
 import com.example.goodintentions.data.LegacyStorageMigration
 
 // ─── DataStore singleton ──────────────────────────────────────────────────────
@@ -36,6 +35,9 @@ class ConfigRepository(private val context: Context) {
         val HOME_LONGITUDE               = doublePreferencesKey("home_longitude")
         val HOME_RADIUS_METERS           = floatPreferencesKey("home_radius_meters")
         val IS_AT_HOME                   = booleanPreferencesKey("is_at_home")
+        val PLACES                       = stringPreferencesKey("places")
+        val PLACES_INSIDE                = stringSetPreferencesKey("places_inside")
+        val PLACES_MIGRATED              = booleanPreferencesKey("places_migrated")
     }
 
     private val dataStore = context.dataStore
@@ -87,37 +89,74 @@ class ConfigRepository(private val context: Context) {
         dataStore.edit { it[Keys.SNOOZED_UNTIL_MS] = untilMs }
     }
 
-    // ─── Home detection ───────────────────────────────────────────────────────
+    // ─── Places ───────────────────────────────────────────────────────────────
 
-    suspend fun getHomeLocation(): HomeLocation? {
+    val placesFlow: Flow<List<Place>> = dataStore.data
+        .catchIOException()
+        .map { prefs -> prefs[Keys.PLACES]?.deserializeList<Place>() ?: emptyList() }
+
+    suspend fun getPlaces(): List<Place> { ensurePlacesMigrated(); return placesFlow.first() }
+
+    suspend fun savePlace(place: Place) {
+        val current = getPlaces().toMutableList()
+        val index = current.indexOfFirst { it.id == place.id }
+        if (index >= 0) current[index] = place else current.add(place)
+        dataStore.edit { it[Keys.PLACES] = Json.encodeToString(current) }
+    }
+
+    /** Deletes a place; routines that used it go back to "anywhere" (children to their parent's). */
+    suspend fun deletePlace(id: Long) {
+        val remaining = getPlaces().filterNot { it.id == id }
+        dataStore.edit {
+            it[Keys.PLACES] = Json.encodeToString(remaining)
+            it[Keys.PLACES_INSIDE] = (it[Keys.PLACES_INSIDE] ?: emptySet()) - id.toString()
+        }
+        updateRoutineList(routineListFlow.first().map { if (it.placeId == id) it.copy(placeId = null) else it })
+    }
+
+    /** Places the user is currently inside, as reported by the geofences. */
+    suspend fun getPlacesInside(): Set<Long> {
+        ensurePlacesMigrated()
+        return dataStore.data.first()[Keys.PLACES_INSIDE].orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+    }
+
+    suspend fun setInsidePlace(id: Long, inside: Boolean) {
+        dataStore.edit {
+            val current = it[Keys.PLACES_INSIDE] ?: emptySet()
+            it[Keys.PLACES_INSIDE] = if (inside) current + id.toString() else current - id.toString()
+        }
+    }
+
+    /** Gives every top-level routine without a place this one (children inherit it). */
+    suspend fun assignPlaceToRoutinesWithoutOne(placeId: Long) {
+        updateRoutineList(routineListFlow.first().map {
+            if (it.isRoot && it.placeId == null) it.copy(placeId = placeId) else it
+        })
+    }
+
+    /**
+     * One-time move from the single "home" setting (which paused every check-in away
+     * from home) to places: home becomes the place "Home" and the existing top-level
+     * routines are set to it, so behavior doesn't change.
+     */
+    private suspend fun ensurePlacesMigrated() {
         val prefs = dataStore.data.first()
-        val lat = prefs[Keys.HOME_LATITUDE] ?: return null
-        val lng = prefs[Keys.HOME_LONGITUDE] ?: return null
-        return HomeLocation(lat, lng, prefs[Keys.HOME_RADIUS_METERS] ?: 150f)
-    }
-
-    suspend fun setHomeLocation(home: HomeLocation) {
-        dataStore.edit {
-            it[Keys.HOME_LATITUDE]      = home.latitude
-            it[Keys.HOME_LONGITUDE]     = home.longitude
-            it[Keys.HOME_RADIUS_METERS] = home.radiusMeters
+        if (prefs[Keys.PLACES_MIGRATED] == true) return
+        val lat = prefs[Keys.HOME_LATITUDE]
+        val lng = prefs[Keys.HOME_LONGITUDE]
+        if (lat != null && lng != null && prefs[Keys.PLACES] == null) {
+            val home = Place(Place.HOME_ID, "Home", "🏠", lat, lng, prefs[Keys.HOME_RADIUS_METERS] ?: Place.DEFAULT_RADIUS_METERS)
+            dataStore.edit {
+                it[Keys.PLACES] = Json.encodeToString(listOf(home))
+                if (prefs[Keys.IS_AT_HOME] != false) it[Keys.PLACES_INSIDE] = setOf(home.id.toString())
+            }
+            assignPlaceToRoutinesWithoutOne(home.id)
         }
-    }
-
-    suspend fun clearHomeLocation() {
         dataStore.edit {
-            it.remove(Keys.HOME_LATITUDE)
-            it.remove(Keys.HOME_LONGITUDE)
-            it.remove(Keys.HOME_RADIUS_METERS)
+            it[Keys.PLACES_MIGRATED] = true
+            it.remove(Keys.HOME_LATITUDE); it.remove(Keys.HOME_LONGITUDE)
+            it.remove(Keys.HOME_RADIUS_METERS); it.remove(Keys.IS_AT_HOME)
         }
-    }
-
-    /** Defaults to true so check-ins run until the geofence reports otherwise. */
-    suspend fun isAtHome(): Boolean =
-        dataStore.data.map { it[Keys.IS_AT_HOME] ?: true }.first()
-
-    suspend fun setAtHome(atHome: Boolean) {
-        dataStore.edit { it[Keys.IS_AT_HOME] = atHome }
     }
 
     // ─── Routine flows ────────────────────────────────────────────────────────
@@ -137,7 +176,8 @@ class ConfigRepository(private val context: Context) {
     suspend fun getActiveResolvedRoutines(
         dayOfWeek: Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK),
         hour: Int      = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    ): List<ResolvedRoutine> = ActiveRoutineSelector.activeRoutines(routineListFlow.first(), dayOfWeek, hour)
+    ): List<ResolvedRoutine> =
+        ActiveRoutineSelector.activeRoutines(routineListFlow.first(), dayOfWeek, hour, getPlacesInside())
 
     /** The stored routine behind [getActiveResolvedRoutine], or null if none is active. */
     suspend fun getActiveRoutine(): Routine? {
@@ -156,7 +196,16 @@ class ConfigRepository(private val context: Context) {
             all                = routineListFlow.first(),
             dayOfWeek          = now.get(Calendar.DAY_OF_WEEK),
             hour               = now.get(Calendar.HOUR_OF_DAY),
-            globalExcludedApps = getExcludedApps()
+            globalExcludedApps = getExcludedApps(),
+            insidePlaces       = getPlacesInside()
+        )
+    }
+
+    /** Routines whose time window is now but that are waiting for the user to reach their place. */
+    suspend fun getRoutinesWaitingForPlace(): List<ResolvedRoutine> {
+        val now = Calendar.getInstance()
+        return ActiveRoutineSelector.waitingForPlace(
+            routineListFlow.first(), now.get(Calendar.DAY_OF_WEEK), now.get(Calendar.HOUR_OF_DAY), getPlacesInside()
         )
     }
 
