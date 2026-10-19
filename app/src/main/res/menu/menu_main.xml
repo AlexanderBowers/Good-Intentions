@@ -8,6 +8,8 @@
     <group android:id="@+id/menu_group_dev" android:visible="false">
         <item android:id="@+id/menu_dev_preview" android:title="@string/main_dev_preview_checkin" app:showAsAction="never" />
         <item android:id="@+id/menu_dev_tick" android:title="@string/main_dev_tick" app:showAsAction="never" />
+        <item android:id="@+id/menu_dev_arrive" android:title="@string/main_dev_arrive" app:showAsAction="never" />
+        <item android:id="@+id/menu_dev_leave" android:title="@string/main_dev_leave" app:showAsAction="never" />
         <item android:id="@+id/menu_dev_reset" android:title="@string/main_dev_reset" app:showAsAction="never" />
     </group>
 </menu>

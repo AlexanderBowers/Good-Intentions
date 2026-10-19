@@ -57,6 +57,18 @@ data class IntentionCompletion(
     val checkInCount: Int
 )
 
+/** One filled-in notes form for a routine. [valuesJson] is a FormEntryData. */
+@Entity(tableName = "form_entries", indices = [Index("routineId")])
+data class FormEntry(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val routineId: Long,
+    val createdAtMs: Long,
+    val valuesJson: String
+) {
+    fun data() = com.example.goodintentions.domain.FormEntryData.fromJson(valuesJson)
+}
+
 // ─── Query result types ───────────────────────────────────────────────────────
 
 data class ActionCount(val action: String, val count: Int)
@@ -172,13 +184,35 @@ interface IntentionCompletionDao {
     fun completedSince(sinceMs: Long): Flow<List<IntentionCompletion>>
 }
 
+@Dao
+interface FormEntryDao {
+    @Insert
+    suspend fun insert(entry: FormEntry): Long
+
+    @Update
+    suspend fun update(entry: FormEntry)
+
+    @Query("DELETE FROM form_entries WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM form_entries WHERE id = :id")
+    suspend fun get(id: Long): FormEntry?
+
+    @Query("SELECT * FROM form_entries WHERE routineId = :routineId ORDER BY createdAtMs DESC LIMIT 1")
+    suspend fun latest(routineId: Long): FormEntry?
+
+    @Query("SELECT * FROM form_entries WHERE routineId = :routineId ORDER BY createdAtMs DESC")
+    fun entriesFor(routineId: Long): Flow<List<FormEntry>>
+}
+
 // ─── Database ─────────────────────────────────────────────────────────────────
 
-@Database(entities = [ActivityEvent::class, IntentionCompletion::class], version = 6, exportSchema = false)
+@Database(entities = [ActivityEvent::class, IntentionCompletion::class, FormEntry::class], version = 7, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun activityEventDao(): ActivityEventDao
     abstract fun intentionCompletionDao(): IntentionCompletionDao
+    abstract fun formEntryDao(): FormEntryDao
 
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null
@@ -198,6 +232,19 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** 6 → 7: routine notes. */
+        val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS form_entries (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "routineId INTEGER NOT NULL, createdAtMs INTEGER NOT NULL, " +
+                        "valuesJson TEXT NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_form_entries_routineId ON form_entries (routineId)")
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase =
             INSTANCE ?: synchronized(this) {
                 Room.databaseBuilder(
@@ -205,7 +252,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     LegacyStorageMigration.DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_5_6)
+                    .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { INSTANCE = it }

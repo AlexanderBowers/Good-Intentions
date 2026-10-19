@@ -127,6 +127,32 @@ class ConfigRepository(private val context: Context) {
         }
     }
 
+    /**
+     * Records arriving at or leaving a place. [Transition.changed] is false when the user
+     * was already inside (or outside): geofences re-fire ENTER when they are re-registered,
+     * which must not count as a new arrival. [Transition.enteredAtMs] is when this visit
+     * started (null if unknown, e.g. inside since before the app recorded arrivals).
+     */
+    data class Transition(val changed: Boolean, val enteredAtMs: Long?)
+
+    suspend fun recordPlaceTransition(id: Long, inside: Boolean, nowMs: Long): Transition {
+        ensurePlacesMigrated()
+        val enteredKey = longPreferencesKey("place_entered_$id")
+        var result = Transition(false, null)
+        dataStore.edit {
+            val current = it[Keys.PLACES_INSIDE] ?: emptySet()
+            val wasInside = id.toString() in current
+            it[Keys.PLACES_INSIDE] = if (inside) current + id.toString() else current - id.toString()
+            result = if (inside) {
+                if (!wasInside) it[enteredKey] = nowMs
+                Transition(!wasInside, it[enteredKey])
+            } else {
+                Transition(wasInside, it[enteredKey]).also { _ -> it.remove(enteredKey) }
+            }
+        }
+        return result
+    }
+
     /** Gives every top-level routine without a place this one (children inherit it). */
     suspend fun assignPlaceToRoutinesWithoutOne(placeId: Long) {
         updateRoutineList(routineListFlow.first().map {

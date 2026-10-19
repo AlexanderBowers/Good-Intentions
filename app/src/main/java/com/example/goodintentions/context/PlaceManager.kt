@@ -97,7 +97,7 @@ class PlaceManager(context: Context) {
 
         val place = build(location.latitude, location.longitude)
         config.savePlace(place)
-        config.setInsidePlace(place.id, true) // the user is standing there right now
+        config.recordPlaceTransition(place.id, true, System.currentTimeMillis()) // the user is standing there right now
         HomeEventLog.add(appContext, "Place saved: ${place.name} (GPS accuracy ${location.accuracy.toInt()} m)")
         return SaveResult.Saved(place, geofenceActive = registerGeofences())
     }

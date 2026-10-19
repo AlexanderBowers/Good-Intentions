@@ -71,6 +71,9 @@ class RoutineListActivity : AppCompatActivity() {
             },
             onDelete = { routine ->
                 confirmDelete(routine)
+            },
+            onNotes = { routine ->
+                startActivity(com.example.goodintentions.ui.notes.NotesActivity.viewIntent(this, routine.id))
             }
         )
 
@@ -142,7 +145,8 @@ class RoutineListActivity : AppCompatActivity() {
 class RoutineAdapter(
     private val onToggle: (Routine, Boolean) -> Unit,
     private val onEdit:   (Routine) -> Unit,
-    private val onDelete: (Routine) -> Unit
+    private val onDelete: (Routine) -> Unit,
+    private val onNotes:  (Routine) -> Unit
 ) : RecyclerView.Adapter<RoutineAdapter.RoutineViewHolder>() {
 
     private var routines  = listOf<Routine>()
@@ -224,6 +228,8 @@ class RoutineAdapter(
 
         b.btnEdit.setOnClickListener   { onEdit(routine) }
         b.btnDelete.setOnClickListener { onDelete(routine) }
+        b.btnNotes.visibility = if (routine.hasForm) View.VISIBLE else View.GONE
+        b.btnNotes.setOnClickListener  { onNotes(routine) }
     }
 
     override fun getItemCount() = routines.size

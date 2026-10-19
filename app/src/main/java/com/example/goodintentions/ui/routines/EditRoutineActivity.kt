@@ -60,6 +60,18 @@ class EditRoutineActivity : AppCompatActivity() {
     private var onOpenPackages: Set<String> = emptySet()
     private var loadedOnOpenPackages: Set<String> = emptySet()
 
+    // Notes form, edited in FormBuilderActivity and saved with the routine
+    private var form: com.example.goodintentions.config.RoutineForm? = null
+
+    private val editForm = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val (returned, newForm) = com.example.goodintentions.ui.notes.FormBuilderActivity.parseResult(result.data)
+            if (returned) { form = newForm; updateFormSummary() }
+        }
+    }
+
     private val pickOnOpenApps = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -97,6 +109,7 @@ class EditRoutineActivity : AppCompatActivity() {
         setupTimePickers()
         setupPlacePicker()
         setupOnOpenApps()
+        setupNotes()
         setupSaveButton()
     }
 
@@ -122,6 +135,9 @@ class EditRoutineActivity : AppCompatActivity() {
 
             placeId = routine.placeId
             updatePlaceLabel()
+
+            form = routine.form
+            updateFormSummary()
 
             onOpenPackages       = routine.onOpenPromptOverrides?.add ?: emptySet()
             loadedOnOpenPackages = onOpenPackages
@@ -193,7 +209,11 @@ class EditRoutineActivity : AppCompatActivity() {
     // ─── Where ────────────────────────────────────────────────────────────────
 
     private fun setupPlacePicker() {
-        lifecycleScope.launch { places = configRepository.getPlaces(); updatePlaceLabel() }
+        lifecycleScope.launch {
+            places = configRepository.getPlaces()
+            configRepositoryRoutines = configRepository.routineListFlow.first()
+            updatePlaceLabel()
+        }
         binding.btnChoosePlace.setOnClickListener { showPlaceChoices() }
     }
 
@@ -223,6 +243,54 @@ class EditRoutineActivity : AppCompatActivity() {
         binding.btnChoosePlace.text = places.firstOrNull { it.id == placeId }
             ?.let { getString(R.string.edit_routine_where_at, it.label) }
             ?: getString(if (isChildRoutine) R.string.edit_routine_where_parent else R.string.edit_routine_where_anywhere)
+        updateFormSummary()
+    }
+
+    // ─── Notes ────────────────────────────────────────────────────────────────
+
+    private fun setupNotes() {
+        updateFormSummary()
+        binding.btnEditForm.setOnClickListener {
+            val title = binding.etName.text?.toString()?.trim().orEmpty()
+                .ifEmpty { getString(R.string.edit_routine_title_new) }
+            editForm.launch(
+                com.example.goodintentions.ui.notes.FormBuilderActivity.intent(this, form, title, hasPlace = effectivePlaceId() != null)
+            )
+        }
+        binding.btnViewNotes.setOnClickListener {
+            existingId?.let { startActivity(com.example.goodintentions.ui.notes.NotesActivity.viewIntent(this, it)) }
+        }
+    }
+
+    /** This routine's place, or for a child routine left on "same as parent", the parent's. */
+    private fun effectivePlaceId(): Long? = placeId ?: run {
+        val all = configRepositoryRoutines
+        var parent = all.firstOrNull { it.id == existingRoutine?.parentId }
+        var guard = 0
+        while (parent != null && parent.placeId == null && guard++ < 10) parent = all.firstOrNull { it.id == parent!!.parentId }
+        parent?.placeId
+    }
+    private var configRepositoryRoutines: List<Routine> = emptyList()
+
+    private fun updateFormSummary() {
+        val f = form
+        if (f == null || f.isEmpty) {
+            binding.tvFormSummary.setText(R.string.edit_routine_notes_none)
+            binding.btnEditForm.setText(R.string.edit_routine_notes_set_up)
+            binding.btnViewNotes.visibility = android.view.View.GONE
+            return
+        }
+        val parts = mutableListOf(f.fields.joinToString(", ") { it.label })
+        val automations = buildList {
+            if (f.showLastOnArrive) add(getString(R.string.edit_routine_notes_on_arrive))
+            if (f.askOnLeave) add(getString(R.string.edit_routine_notes_on_leave))
+        }
+        if (automations.isNotEmpty()) parts +=
+            if (effectivePlaceId() != null) automations.joinToString(" · ")
+            else getString(R.string.edit_routine_notes_needs_place)
+        binding.tvFormSummary.text = parts.joinToString("\n")
+        binding.btnEditForm.setText(R.string.edit_routine_notes_edit)
+        binding.btnViewNotes.visibility = if (existingId != null && existingRoutine?.form?.isEmpty == false) android.view.View.VISIBLE else android.view.View.GONE
     }
 
     private fun setupOnOpenApps() {
@@ -289,7 +357,8 @@ class EditRoutineActivity : AppCompatActivity() {
                     alertThresholdMinutes = keepInherited(existing.alertThresholdMinutes, loadedThreshold, threshold),
                     schedule              = editedSchedule(existing.schedule),
                     onOpenPromptOverrides = editedOnOpenOverrides(existing.onOpenPromptOverrides),
-                    placeId               = placeId
+                    placeId               = placeId,
+                    form                  = form
                 )
             } else {
                 Routine(
@@ -304,7 +373,8 @@ class EditRoutineActivity : AppCompatActivity() {
                     excludedAppOverrides  = null,
                     onOpenPromptOverrides = editedOnOpenOverrides(null),
                     isManuallyActive      = false,
-                    placeId               = placeId
+                    placeId               = placeId,
+                    form                  = form
                 )
             }
 

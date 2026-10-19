@@ -12,7 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Version 5 → 6 keeps existing check-in history (the app would otherwise wipe it). */
+/** Versions 5 → 6 → 7 keep existing check-in history (the app would otherwise wipe it). */
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
 
@@ -40,7 +40,7 @@ class MigrationTest {
         }
 
         val room = Room.databaseBuilder(context, AppDatabase::class.java, name)
-            .addMigrations(AppDatabase.MIGRATION_5_6)
+            .addMigrations(AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7)
             .build()
         try {
             val events = room.activityEventDao().getAllEventsForWeek(0L).first()
@@ -48,6 +48,9 @@ class MigrationTest {
             assertEquals("com.google.android.youtube", events[0].appPackage)
             assertNull(events[0].intentionId)
             assertEquals(0, room.intentionCompletionDao().completedSince(0L).first().size)
+            // 6 → 7 adds routine notes
+            val id = room.formEntryDao().insert(FormEntry(routineId = 1, createdAtMs = 1, valuesJson = "{}"))
+            assertEquals(id, room.formEntryDao().latest(1)?.id)
         } finally {
             room.close()
             context.deleteDatabase(name)

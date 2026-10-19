@@ -41,8 +41,13 @@ data class Routine(
     val locationName: String? = null,
 
     /** Only runs while the user is at this [Place]. Null: anywhere (top level) or the parent's place. */
-    val placeId: Long? = null
+    val placeId: Long? = null,
+
+    /** Notes form filled in for this routine (not inherited). Null: no form. */
+    val form: RoutineForm? = null
 ) {
+    val hasForm: Boolean get() = form != null && !form.isEmpty
+
     val isRoot: Boolean get() = parentId == null
 
     fun overrides(field: RoutineField): Boolean = when (field) {

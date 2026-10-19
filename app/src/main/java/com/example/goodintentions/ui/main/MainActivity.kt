@@ -225,6 +225,8 @@ class MainActivity : AppCompatActivity() {
             R.id.menu_dev_preview -> devPreviewCheckIn()
             R.id.menu_dev_tick   -> devTick()
             R.id.menu_dev_reset  -> devReset()
+            R.id.menu_dev_arrive -> devSimulateVisit(inside = true)
+            R.id.menu_dev_leave  -> devSimulateVisit(inside = false)
             else -> return super.onOptionsItemSelected(item)
         }
         return true
@@ -256,6 +258,24 @@ class MainActivity : AppCompatActivity() {
     private fun devTick() {
         Log.d(TAG, "DEV: Sending immediate tick to service")
         startService(Intent(this, UsageTrackingService::class.java).putExtra(EXTRA_DEV_TICK, true))
+    }
+
+    /** Runs the arrive/leave automations for a chosen place without going anywhere. */
+    private fun devSimulateVisit(inside: Boolean) {
+        lifecycleScope.launch {
+            val places = configRepository.getPlaces()
+            if (places.isEmpty()) return@launch
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle(if (inside) R.string.main_dev_arrive else R.string.main_dev_leave)
+                .setItems(places.map { it.label }.toTypedArray()) { _, which ->
+                    (application as com.example.goodintentions.GoodIntentionsApplication).appScope.launch {
+                        com.example.goodintentions.context.PlaceVisitHandler.onTransition(
+                            this@MainActivity, places[which].id, inside, simulated = true
+                        )
+                    }
+                }
+                .show()
+        }
     }
 
     /** Wipe state and the simulated permission, then replay onboarding. */

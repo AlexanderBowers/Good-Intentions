@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small text button added from code (✕ remove, + Add row) -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.GoodIntentions.Button.RowText"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content" />

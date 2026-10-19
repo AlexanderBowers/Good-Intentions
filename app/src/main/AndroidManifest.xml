@@ -56,6 +56,10 @@
         <activity android:name=".ui.routines.RoutineListActivity" />
         <activity android:name=".ui.routines.EditRoutineActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.notes.NotesActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.notes.FormBuilderActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.excluded.ExcludedAppsActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.stats.StatsActivity" />
