@@ -15,7 +15,10 @@ class PlaceAutomationTest {
 
     private val utc = TimeZone.getTimeZone("UTC")
     private val gym = 7L
-    private val form = RoutineForm(listOf(FormField(label = "What we covered", type = FieldType.TEXT)))
+    private val form = RoutineForm(
+        listOf(FormField(label = "What we covered", type = FieldType.TEXT)),
+        showLastOnArrive = true, askOnLeave = true
+    )
 
     /** Jiu jitsu: Mondays 6–8 PM at the gym. */
     private val jiuJitsu = Routine(
@@ -56,6 +59,13 @@ class PlaceAutomationTest {
         assertTrue(PlaceAutomation.onArrive(listOf(noAsk), gym, mon(18), utc).isEmpty())
         assertTrue(PlaceAutomation.onLeave(listOf(noAsk), gym, mon(18), mon(19), utc).isEmpty())
         assertTrue(PlaceAutomation.onArrive(listOf(jiuJitsu.copy(form = null)), gym, mon(18), utc).isEmpty())
+    }
+
+    @Test
+    fun `automations are off unless turned on`() {
+        val plain = jiuJitsu.copy(form = RoutineForm(form.fields))
+        assertTrue(PlaceAutomation.onArrive(listOf(plain), gym, mon(18), utc).isEmpty())
+        assertTrue(PlaceAutomation.onLeave(listOf(plain), gym, mon(18), mon(19), utc).isEmpty())
     }
 
     @Test

@@ -15,10 +15,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RoutineForm(
     val fields: List<FormField> = emptyList(),
-    /** On arriving at the routine's place, show the last entry as a notification. */
-    val showLastOnArrive: Boolean = true,
-    /** On leaving the routine's place, send a notification asking to fill the form in. */
-    val askOnLeave: Boolean = true
+    /** Optional add-on, off unless the user turns it on: on arriving at the routine's place, show the last entry. */
+    val showLastOnArrive: Boolean = false,
+    /** Optional add-on, off unless the user turns it on: on leaving the routine's place, ask to fill the form in. */
+    val askOnLeave: Boolean = false
 ) {
     val isEmpty: Boolean get() = fields.isEmpty()
 

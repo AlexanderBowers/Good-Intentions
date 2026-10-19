@@ -372,10 +372,11 @@
     <string name="notes_channel_desc">Last time\'s notes when you arrive, and a reminder to fill them in when you leave</string>
     <string name="form_builder_title">Notes for %1$s</string>
     <string name="form_builder_intro">Build the notes you want to keep for this routine. Add any questions or fields, rename them, reorder them or remove them.</string>
-    <string name="form_builder_when">When</string>
+    <string name="form_builder_when">Automations (optional)</string>
+    <string name="form_builder_when_desc">Off unless you turn them on. Both need a place for this routine.</string>
     <string name="form_builder_show_on_arrive">Show last time\'s notes when I arrive</string>
     <string name="form_builder_ask_on_leave">Ask me to fill them in when I leave</string>
-    <string name="form_builder_needs_place">These need a place for this routine (set it under Where).</string>
+    <string name="form_builder_needs_place">This routine has no place yet. Set one under Where to use these.</string>
     <string name="form_builder_start_from">Start from</string>
     <string name="form_template_class">🥋 Class notes: covered, to drill, questions</string>
     <string name="form_template_workout">🏋️ Workout: exercises, sets, reps, weight</string>
@@ -438,7 +439,7 @@
     <string name="notes_saved">Notes saved</string>
     <string name="notes_save">Save notes</string>
     <string name="edit_routine_notes_label">Notes</string>
-    <string name="edit_routine_notes_desc">Keep your own notes for this routine, like what you covered in class or your sets and weights. See last time\'s notes when you arrive, and get a reminder to fill them in when you leave.</string>
+    <string name="edit_routine_notes_desc">Optional. Keep your own notes for this routine, like what you covered in class or your sets and weights. If you want, it can also show last time\'s notes when you arrive, or remind you to fill them in when you leave.</string>
     <string name="edit_routine_notes_none">No notes form</string>
     <string name="edit_routine_notes_set_up">Set up notes</string>
     <string name="edit_routine_notes_edit">Edit notes form</string>
