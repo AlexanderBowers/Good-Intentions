@@ -21,13 +21,27 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <org.maplibre.android.maps.MapView
+        <com.google.android.gms.maps.MapView
             android:id="@+id/mapView"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
+        <!-- Shown instead of the map when no Google Maps key is configured -->
+        <TextView
+            android:id="@+id/tvMapUnavailable"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/surface_variant"
+            android:gravity="center"
+            android:padding="32dp"
+            android:text="@string/place_map_unavailable"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
         <!-- Pin tip sits on the map's center -->
         <ImageView
+            android:id="@+id/ivPin"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="center"

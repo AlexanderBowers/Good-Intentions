@@ -21,6 +21,7 @@ import com.example.goodintentions.R
 import com.example.goodintentions.billing.BillingManager
 import com.example.goodintentions.context.PlaceManager
 import com.example.goodintentions.ui.places.PlaceDialogs
+import androidx.core.net.toUri
 import com.example.goodintentions.databinding.ActivitySettingsBinding
 import com.example.goodintentions.tracking.UsageTrackingService
 import com.example.goodintentions.ui.excluded.ExcludedAppsActivity
@@ -197,11 +198,16 @@ class SettingsActivity : AppCompatActivity() {
     private fun showPlaceMenu(anchor: View, place: com.example.goodintentions.config.Place) {
         val menu = android.widget.PopupMenu(this, anchor)
         menu.menu.add(0, 3, 0, R.string.places_edit_map)
-        menu.menu.add(0, 1, 1, R.string.places_move_here)
-        menu.menu.add(0, 2, 2, R.string.places_delete)
+        menu.menu.add(0, 4, 1, R.string.places_open_in_maps)
+        menu.menu.add(0, 1, 2, R.string.places_move_here)
+        menu.menu.add(0, 2, 3, R.string.places_delete)
         menu.setOnMenuItemClickListener { item ->
             if (item.itemId == 3) {
                 drawPlace.launch(com.example.goodintentions.ui.places.PlaceMapActivity.editIntent(this, place.id))
+                return@setOnMenuItemClickListener true
+            }
+            if (item.itemId == 4) {
+                openInMaps(place)
                 return@setOnMenuItemClickListener true
             }
             lifecycleScope.launch {
@@ -228,6 +234,17 @@ class SettingsActivity : AppCompatActivity() {
             true
         }
         menu.show()
+    }
+
+    /** Shows the place in the user's own map app (whichever handles geo: links). */
+    private fun openInMaps(place: com.example.goodintentions.config.Place) {
+        val uri = "geo:${place.latitude},${place.longitude}?q=${place.latitude},${place.longitude}(${android.net.Uri.encode(place.name)})"
+            .toUri()
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, R.string.places_no_map_app, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun showBackgroundLocationRationale() {

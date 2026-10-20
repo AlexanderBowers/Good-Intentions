@@ -15,7 +15,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-    <!-- Map images for drawing a place's perimeter -->
+    <!-- Google Maps, for drawing a place's perimeter -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+ package visibility: app names for check-ins, and the home screen
@@ -41,6 +41,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.GoodIntentions">
+
+        <!-- Google Maps key from local.properties (MAPS_API_KEY); empty turns the place map off -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
 
         <activity
             android:name=".ui.main.MainActivity"

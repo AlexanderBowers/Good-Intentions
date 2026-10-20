@@ -6,10 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
+import com.example.goodintentions.BuildConfig
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
 import com.example.goodintentions.config.Place
@@ -20,32 +23,27 @@ import com.example.goodintentions.utils.PermissionManager
 import com.example.goodintentions.utils.applySystemBarPadding
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.model.Circle
+import com.google.android.gms.maps.model.CircleOptions
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
-import org.maplibre.android.MapLibre
-import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.geometry.LatLngBounds
-import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
-import org.maplibre.android.style.layers.FillLayer
-import org.maplibre.android.style.layers.LineLayer
-import org.maplibre.android.style.layers.PropertyFactory
-import org.maplibre.android.style.sources.GeoJsonSource
-import org.maplibre.geojson.Feature
-import org.maplibre.geojson.Point
-import org.maplibre.geojson.Polygon
 
 /**
  * File: app/src/main/java/com/example/goodintentions/ui/places/PlaceMapActivity.kt
  *
- * Draw a place's perimeter on a map. The circle is always centered under the pin, so
- * dragging the map moves it; the slider sets its radius. Geofences are circles, and
- * Android can't reliably detect anything smaller than ~100 m, so that's the minimum.
+ * Draw a place's perimeter on a Google map. The circle is always centered under the
+ * pin, so dragging the map moves it; the slider sets its radius. Geofences are
+ * circles, and Android can't reliably detect anything smaller than ~100 m, so that's
+ * the minimum.
  *
- * The map is MapLibre with OpenFreeMap tiles (free, no API key, apps allowed). Only the
- * map area being viewed is downloaded; saved places stay on the phone.
+ * Needs a Maps key (MAPS_API_KEY in local.properties, see README). Without one the
+ * map is replaced by a "not set up" message and nothing can be saved here.
  *
  * Returns RESULT_OK with [EXTRA_PLACE_ID], and [EXTRA_NEEDS_BACKGROUND] when the
  * geofence couldn't be registered because "Allow all the time" location is missing.
@@ -56,13 +54,13 @@ class PlaceMapActivity : AppCompatActivity() {
         const val EXTRA_PLACE_ID         = "place_id"
         const val EXTRA_NEEDS_BACKGROUND = "needs_background"
         private const val EXTRA_NAME     = "name"
+        private const val MAP_STATE      = "map_state"
 
         const val MIN_RADIUS = 100f
         const val MAX_RADIUS = 1000f
 
-        private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty"
-        private const val STYLE_DARK  = "https://tiles.openfreemap.org/styles/dark"
-        private const val SOURCE_ID   = "place-circle"
+        /** False when this build has no Google Maps key. */
+        val isMapAvailable: Boolean get() = BuildConfig.MAPS_API_KEY.isNotBlank()
 
         fun newIntent(context: Context, suggestedName: String = "") =
             Intent(context, PlaceMapActivity::class.java).putExtra(EXTRA_NAME, suggestedName)
@@ -84,13 +82,11 @@ class PlaceMapActivity : AppCompatActivity() {
     private var emoji = PlaceDialogs.EMOJIS.last()
     private var radius = Place.DEFAULT_RADIUS_METERS
 
-    private var map: MapLibreMap? = null
-    private var circleSource: GeoJsonSource? = null
+    private var map: GoogleMap? = null
+    private var circle: Circle? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MapLibre.getInstance(applicationContext)
-
         binding = ActivityPlaceMapBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.applySystemBarPadding()
@@ -105,16 +101,30 @@ class PlaceMapActivity : AppCompatActivity() {
         binding.btnSavePlace.setOnClickListener { save() }
         binding.btnSavePlace.isEnabled = false   // until the map is ready
 
-        binding.mapView.onCreate(savedInstanceState)
+        if (!isMapAvailable) {
+            binding.mapView.visibility = View.GONE
+            binding.fabMyLocation.visibility = View.GONE
+            binding.ivPin.visibility = View.GONE
+            binding.tvMapUnavailable.visibility = View.VISIBLE
+            lifecycleScope.launch { loadPlace(placeId) }
+            return
+        }
+
+        binding.mapView.onCreate(savedInstanceState?.getBundle(MAP_STATE))
         binding.mapView.getMapAsync { m ->
             map = m
-            m.uiSettings.isRotateGesturesEnabled = false
-            m.uiSettings.isTiltGesturesEnabled = false
-            m.setStyle(Style.Builder().fromUri(if (isNight()) STYLE_DARK else STYLE_LIGHT)) { style ->
-                addCircleLayers(style)
-                m.addOnCameraMoveListener { updateCircle() }
-                lifecycleScope.launch { loadPlace(placeId) }
+            m.uiSettings.apply {
+                isRotateGesturesEnabled   = false
+                isTiltGesturesEnabled     = false
+                isMapToolbarEnabled       = false
+                isMyLocationButtonEnabled = false   // our own button sits in the same corner
             }
+            if (isNight()) m.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_night))
+            showMyLocationDot(m)
+            addCircle(m)
+            m.setOnCameraMoveListener { updateCircle() }
+            m.setOnCameraIdleListener { updateCircle() }
+            lifecycleScope.launch { loadPlace(placeId) }
         }
     }
 
@@ -130,12 +140,12 @@ class PlaceMapActivity : AppCompatActivity() {
         } else {
             binding.etPlaceName.setText(intent.getStringExtra(EXTRA_NAME).orEmpty())
             binding.sliderRadius.value = snap(radius)
-            map?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(39.5, -98.35), 3.0)) // until we know where the user is
+            map?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(39.5, -98.35), 3f)) // until we know where the user is
             goToMyLocation(animate = false)
         }
         setupEmojiChips()
         updateCircle()
-        binding.btnSavePlace.isEnabled = true
+        binding.btnSavePlace.isEnabled = map != null
     }
 
     // ─── Map ──────────────────────────────────────────────────────────────────
@@ -143,39 +153,42 @@ class PlaceMapActivity : AppCompatActivity() {
     private fun isNight() =
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    private fun addCircleLayers(style: Style) {
+    @SuppressLint("MissingPermission")
+    private fun showMyLocationDot(m: GoogleMap) {
+        if (PermissionManager(this).hasLocationPermission()) m.isMyLocationEnabled = true
+    }
+
+    private fun addCircle(m: GoogleMap) {
         val primary = ContextCompat.getColor(this, R.color.primary)
         val outline = if (isNight()) ContextCompat.getColor(this, R.color.primary_container) else primary
-        val source = GeoJsonSource(SOURCE_ID)
-        style.addSource(source)
-        style.addLayer(FillLayer("$SOURCE_ID-fill", SOURCE_ID).withProperties(
-            PropertyFactory.fillColor(primary), PropertyFactory.fillOpacity(0.22f)
-        ))
-        style.addLayer(LineLayer("$SOURCE_ID-line", SOURCE_ID).withProperties(
-            PropertyFactory.lineColor(outline), PropertyFactory.lineWidth(3f)
-        ))
-        circleSource = source
+        circle = m.addCircle(
+            CircleOptions()
+                .center(m.cameraPosition.target)
+                .radius(radius.toDouble())
+                .fillColor(ColorUtils.setAlphaComponent(primary, 56))
+                .strokeColor(outline)
+                .strokeWidth(3f * resources.displayMetrics.density)
+        )
     }
 
     private fun center(): LatLng? = map?.cameraPosition?.target
 
-    private fun ring(c: LatLng, r: Double) =
-        GeoCircle.points(GeoCircle.LatLng(c.latitude, c.longitude), r)
-
     private fun updateCircle() {
         val c = center() ?: return
-        val pts = ring(c, radius.toDouble()).map { Point.fromLngLat(it.lng, it.lat) }
-        circleSource?.setGeoJson(Feature.fromGeometry(Polygon.fromLngLats(listOf(pts))))
+        circle?.center = c
+        circle?.radius = radius.toDouble()
     }
 
     /** Centers on [point], zoomed so the circle fills about half the map. */
     private fun showAt(point: LatLng, animate: Boolean) {
         val m = map ?: return
-        val bounds = LatLngBounds.Builder()
-            .includes(ring(point, radius * 2.0).map { LatLng(it.lat, it.lng) })
-            .build()
-        val update = CameraUpdateFactory.newLatLngBounds(bounds, 0)
-        if (animate) m.animateCamera(update, 600) else m.moveCamera(update)
+        val ring = GeoCircle.points(GeoCircle.LatLng(point.latitude, point.longitude), radius * 2.0)
+        val bounds = LatLngBounds.builder().apply { ring.forEach { include(LatLng(it.lat, it.lng)) } }.build()
+        val w = binding.mapView.width
+        val h = binding.mapView.height
+        val update = if (w > 0 && h > 0) CameraUpdateFactory.newLatLngBounds(bounds, w, h, 0)
+                     else CameraUpdateFactory.newLatLngZoom(point, 16f)
+        if (animate) m.animateCamera(update, 600, null) else m.moveCamera(update)
         updateCircle()
     }
 
@@ -249,14 +262,17 @@ class PlaceMapActivity : AppCompatActivity() {
         }
     }
 
-    // ─── MapView lifecycle ────────────────────────────────────────────────────
+    // ─── MapView lifecycle (only once it was created) ─────────────────────────
 
-    override fun onStart()   { super.onStart(); binding.mapView.onStart() }
-    override fun onResume()  { super.onResume(); binding.mapView.onResume() }
-    override fun onPause()   { binding.mapView.onPause(); super.onPause() }
-    override fun onStop()    { binding.mapView.onStop(); super.onStop() }
-    override fun onDestroy() { binding.mapView.onDestroy(); super.onDestroy() }
-    override fun onLowMemory() { super.onLowMemory(); binding.mapView.onLowMemory() }
-    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); binding.mapView.onSaveInstanceState(outState) }
+    override fun onStart()   { super.onStart(); if (isMapAvailable) binding.mapView.onStart() }
+    override fun onResume()  { super.onResume(); if (isMapAvailable) binding.mapView.onResume() }
+    override fun onPause()   { if (isMapAvailable) binding.mapView.onPause(); super.onPause() }
+    override fun onStop()    { if (isMapAvailable) binding.mapView.onStop(); super.onStop() }
+    override fun onDestroy() { if (isMapAvailable) binding.mapView.onDestroy(); super.onDestroy() }
+    override fun onLowMemory() { super.onLowMemory(); if (isMapAvailable) binding.mapView.onLowMemory() }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (isMapAvailable) outState.putBundle(MAP_STATE, Bundle().also { binding.mapView.onSaveInstanceState(it) })
+    }
     override fun onSupportNavigateUp(): Boolean { onBackPressedDispatcher.onBackPressed(); return true }
 }

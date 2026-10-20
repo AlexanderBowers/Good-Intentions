@@ -90,6 +90,14 @@ cd good-intentions
 
 3. **In-app product** — create a one-time product in Play Console with ID `good_intentions_pro` and price $0.99.
 
+4. **Google Maps key** (for drawing places on a map) — in Google Cloud Console, enable *Maps SDK for Android* on a project with billing turned on, create an API key, and restrict it to Android apps with the package names `com.example.goodintentions` and `com.example.goodintentions.debug` plus your signing certificates' SHA-1 (`./gradlew signingReport`). Then add it to `local.properties`, which is never committed:
+
+   ```properties
+   MAPS_API_KEY=your-key-here
+   ```
+
+   Without a key everything else works; the place map shows a "not set up" message.
+
 ### Permissions
 
 | Permission | When requested | Purpose |

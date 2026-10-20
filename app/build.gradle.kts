@@ -19,6 +19,15 @@ android {
         versionName   = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Google Maps key: MAPS_API_KEY in local.properties (never committed) or the
+        // environment. Without it the app builds and runs; only the place map is off.
+        val localProps = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }
+        val mapsKey = localProps.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: ""
+        manifestPlaceholders["MAPS_API_KEY"] = mapsKey
+        buildConfigField("String", "MAPS_API_KEY", "\"$mapsKey\"")
     }
 
     signingConfigs {
@@ -100,9 +109,8 @@ dependencies {
 
     // Background & Location (RESTORED)
     implementation(libs.play.services.location)
-    // Map for drawing a place's perimeter (OpenFreeMap tiles, no API key). The OpenGL
-    // build: the default Vulkan one crashes on emulators and some older phones.
-    implementation(libs.maplibre)
+    // Google Maps, for drawing a place's perimeter. Needs MAPS_API_KEY (see README).
+    implementation(libs.play.services.maps)
     implementation(libs.work.runtime.ktx)
 
     // Unit tests

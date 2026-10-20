@@ -492,10 +492,17 @@
     <string name="place_map_hint">Arrastra el mapa para mover el círculo.</string>
     <string name="place_map_radius">radio de %1$d m</string>
     <string name="place_map_my_location">Ir a mi ubicación</string>
-    <string name="place_map_tiles_note">Mapa © OpenFreeMap, OpenStreetMap. Tus lugares se quedan en este teléfono.</string>
+    <string name="place_map_tiles_note">Tus lugares se quedan en este teléfono.</string>
     <string name="place_map_locating">Buscándote…</string>
     <string name="edit_routine_where_pick_map">+ Dibujar en un mapa…</string>
     <string name="places_add_map">Dibujar un lugar en un mapa</string>
     <string name="places_edit_map">Editar en el mapa</string>
     <string name="places_radius">%1$d m</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="place_map_unavailable">El mapa aún no está configurado en esta versión. Todavía puedes guardar dónde estás como lugar.</string>
+    <string name="places_open_in_maps">Abrir en Mapas</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="places_no_map_app">No se encontró una app de mapas</string>
 </resources>

@@ -487,10 +487,17 @@
     <string name="place_map_hint">Drag the map to move the circle.</string>
     <string name="place_map_radius">%1$d m radius</string>
     <string name="place_map_my_location">Go to my location</string>
-    <string name="place_map_tiles_note">Map © OpenFreeMap, OpenStreetMap. Your places stay on this phone.</string>
+    <string name="place_map_tiles_note">Your places stay on this phone.</string>
     <string name="place_map_locating">Finding you…</string>
     <string name="edit_routine_where_pick_map">+ Draw on a map…</string>
     <string name="places_add_map">Draw a place on a map</string>
     <string name="places_edit_map">Edit on map</string>
     <string name="places_radius">%1$d m</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="place_map_unavailable">The map isn\'t set up in this build yet. You can still save where you are now as a place.</string>
+    <string name="places_open_in_maps">Open in Maps</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="places_no_map_app">No map app found</string>
 </resources>
