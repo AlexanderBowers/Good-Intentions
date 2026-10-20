@@ -354,6 +354,7 @@ class MainActivity : AppCompatActivity() {
                 "form" -> routine?.let { com.example.goodintentions.ui.notes.FormBuilderActivity.intent(this@MainActivity, it.form, it.name, it.placeId != null) }
                 "apps" -> Intent(this@MainActivity, com.example.goodintentions.ui.excluded.ExcludedAppsActivity::class.java)
                 "onboarding" -> Intent(this@MainActivity, OnboardingActivity::class.java).putExtra("dev_preview", true)
+                    .putExtra("dev_page", intent.getIntExtra("dev_page", 0))
                 "checkin" -> { devPreviewCheckIn(); null }
                 else -> null
             }

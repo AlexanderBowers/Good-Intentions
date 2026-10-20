@@ -58,7 +58,7 @@ class OnboardingActivity : AppCompatActivity() {
         val page = binding.viewPager.currentItem
         if (page == 1 && permissionManager.hasUsageStatsPermission()) {
             showUsageGrantedStatus()
-            markCompleteAndAdvance()
+            askNotificationsThenAdvance()
         }
         if (page == 2) refreshLocationPage()
     }
@@ -71,6 +71,10 @@ class OnboardingActivity : AppCompatActivity() {
         setupButtons()
         setupIndicators()
         updateButtonLabel(0)
+        // Debug preview only: open on a given page (0-3) for screenshots
+        if (com.example.goodintentions.BuildConfig.DEBUG && intent.getBooleanExtra("dev_preview", false)) {
+            intent.getIntExtra("dev_page", 0).takeIf { it in 1 until pageCount }?.let { advanceTo(it) }
+        }
     }
 
     private fun setupViewPager() {
@@ -120,13 +124,36 @@ class OnboardingActivity : AppCompatActivity() {
     private fun handleUsageAccessPage() {
         if (permissionManager.hasUsageStatsPermission()) {
             showUsageGrantedStatus()
-            markCompleteAndAdvance()
+            askNotificationsThenAdvance()
         } else {
             // Order matters: set the debug flag first, then open the real system
             // settings screen. When the user comes back, onResume() runs the real
             // AppOps check and auto-advances only if access was actually granted.
             PermissionManager.devUsageGranted = true
             permissionManager.requestUsageStatsPermission(this)
+        }
+    }
+
+    // ─── Notifications (same step, right after Usage Access) ──────────────────
+
+    /** True once the notification prompt has been shown (or wasn't needed), so onResume doesn't ask twice. */
+    private var notificationsAsked = false
+
+    private val notificationPermission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { markCompleteAndAdvance() } // allowed or not, onboarding goes on; Settings can grant it later
+
+    /**
+     * Android 13+: ask to post notifications (the quiet routine status and notes
+     * reminders), then advance. Older versions, or already granted: just advance.
+     */
+    private fun askNotificationsThenAdvance() {
+        if (notificationsAsked) return
+        notificationsAsked = true
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !permissionManager.hasNotificationPermission()) {
+            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            markCompleteAndAdvance()
         }
     }
 

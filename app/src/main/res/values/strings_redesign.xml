@@ -161,7 +161,9 @@
 
     <!-- Onboarding -->
     <string name="onboarding_step_1">Step 1 of 4 · Philosophy</string>
-    <string name="onboarding_step_2">Step 2 of 4 · Usage access</string>
+    <string name="onboarding_step_2">Step 2 of 4 · Permissions</string>
+    <string name="onboarding_notifications_label">Then: notifications</string>
+    <string name="onboarding_notifications_body">After Usage Access, Android will ask to allow notifications. They\'re for a quiet status of the running routine, and your notes reminders when you arrive at or leave a place.</string>
     <string name="onboarding_step_3">Step 3 of 4 · Places (optional)</string>
     <string name="onboarding_step_4">Step 4 of 4 · First routine</string>
 

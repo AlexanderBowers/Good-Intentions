@@ -86,6 +86,37 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- What comes next: the notification prompt -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.GoodIntentions.Card.Info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/onboarding_notifications_label"
+                    android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                    android:textColor="?attr/colorOnSecondaryContainer"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingMultiplier="1.4"
+                    android:text="@string/onboarding_notifications_body"
+                    android:textColor="?attr/colorOnSecondaryContainer"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:id="@+id/tvUsageStatus"
             style="@style/Widget.GoodIntentions.Pill.Primary"
