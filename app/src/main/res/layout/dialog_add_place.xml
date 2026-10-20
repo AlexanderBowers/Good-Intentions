@@ -36,6 +36,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/places_add_hint"
-        android:textColor="@color/on_surface_variant"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="12sp" />
 </LinearLayout>

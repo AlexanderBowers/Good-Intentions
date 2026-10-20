@@ -53,6 +53,12 @@ class UsageTrackingService : Service() {
         const val CHANNEL_ID      = "tracking_channel"
         const val NOTIFICATION_ID = 1001
         private const val CHECK_INTERVAL_MS = 30_000L
+        /**
+         * While the active routine has on-open apps and the screen is on, check this
+         * often so "check in when I open Facebook" fires within a couple of seconds
+         * (at 30 s it lagged, and a quick visit was missed entirely).
+         */
+        private const val ON_OPEN_INTERVAL_MS = 2_000L
         private const val TAG = "UsageTrackingService"
 
         private const val EXTRA_SNOOZE_MINUTES = "snooze_minutes"
@@ -206,22 +212,83 @@ class UsageTrackingService : Service() {
         false
     }
 
-    private fun buildNotification(): Notification {
+    /** What the ongoing notification shows; rebuilt only when this changes. */
+    private data class OngoingContent(
+        val title: String,
+        val text: String,
+        val addedTasks: List<String> = emptyList(),
+        val canSnooze: Boolean = false
+    )
+    private var ongoing: OngoingContent? = null
+    /** Default tasks the current routine added when it started (kept until the routine changes). */
+    private var lastAdded: Pair<Long?, List<String>> = null to emptyList()
+
+    private fun buildNotification(content: OngoingContent? = ongoing): Notification {
         val launchIntent  = packageManager.getLaunchIntentForPackage(packageName)
         val pendingIntent = PendingIntent.getActivity(
             this, 0, launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.status_active))
+        val c = content ?: OngoingContent(getString(R.string.app_name), getString(R.string.status_active))
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(c.title)
+            .setContentText(c.text)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(com.example.goodintentions.ui.theme.Appearance
+                .previewContext(this, com.example.goodintentions.ui.theme.Appearance.palette(this))
+                .let { com.google.android.material.color.MaterialColors.getColor(it, androidx.appcompat.R.attr.colorPrimary, 0) })
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setSilent(true)
+            .setShowWhen(false)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .build()
+        if (c.addedTasks.isNotEmpty()) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(
+                c.text + "\n" + getString(R.string.ongoing_added_tasks) + "\n" +
+                    c.addedTasks.joinToString("\n") { "• $it" }
+            ))
+        }
+        if (c.canSnooze) {
+            builder.addAction(0, getString(R.string.main_snooze_15), PendingIntent.getService(
+                this, 15, snoozeIntent(this, 15),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            ))
+        }
+        return builder.build()
+    }
+
+    /** "💼 Weekday Focus · every 5m" / "Until 6 PM · 🏠 Home", or why check-ins are off. */
+    private suspend fun refreshOngoingNotification(now: Long, routine: com.example.goodintentions.domain.ResolvedRoutine?) {
+        val time = android.text.format.DateFormat.getTimeFormat(this)
+        val snoozedUntil = configRepository.getSnoozedUntilMs()
+        if (lastAdded.first != routine?.id) lastAdded = routine?.id to emptyList()
+        val content = when {
+            configRepository.areCheckInsPaused() ->
+                OngoingContent(getString(R.string.app_name), getString(R.string.ongoing_paused))
+            now < snoozedUntil ->
+                OngoingContent(getString(R.string.app_name),
+                    getString(R.string.ongoing_snoozed, time.format(java.util.Date(snoozedUntil))))
+            routine != null -> {
+                val until = time.format(java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, routine.endHour); set(java.util.Calendar.MINUTE, 0)
+                }.time)
+                val place = routine.placeId?.let { id -> configRepository.getPlaces().firstOrNull { it.id == id }?.label }
+                OngoingContent(
+                    getString(R.string.ongoing_routine_title, routine.emoji, routine.name, routine.alertThresholdMinutes),
+                    if (place != null) getString(R.string.ongoing_routine_text_at, until, place)
+                    else getString(R.string.ongoing_routine_text, until),
+                    addedTasks = lastAdded.second,
+                    canSnooze = true
+                )
+            }
+            else -> OngoingContent(getString(R.string.app_name), getString(R.string.ongoing_no_routine))
+        }
+        if (content == ongoing) return
+        ongoing = content
+        runCatching {
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(content))
+        }
     }
 
     private fun createNotificationChannel() {
@@ -256,7 +323,8 @@ class UsageTrackingService : Service() {
         trackingJob = serviceScope.launch {
             while (isActive) {
                 try { tick() } catch (e: Exception) { Log.e(TAG, "Tick failed", e) }
-                delay(CHECK_INTERVAL_MS)
+                val interactive = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+                delay(if (watchingOnOpen && interactive) ON_OPEN_INTERVAL_MS else CHECK_INTERVAL_MS)
             }
         }
     }
@@ -282,10 +350,15 @@ class UsageTrackingService : Service() {
         writer.println("  last outcome: $lastTickOutcome")
         writer.println("  session: ${evaluator.currentPackage}")
         writer.println("  alert level: ${reAlertTracker.currentAlertLevel()}")
+        writer.println("  fast on-open polling: $watchingOnOpen")
         writer.println("  home screens (not counted): $launcherPackages")
     }
 
+    /** True when the last tick found an active routine with on-open apps (fast polling). */
+    @Volatile private var watchingOnOpen = false
+
     private suspend fun tick() {
+        watchingOnOpen = false
         val now = System.currentTimeMillis()
         val foreground = getForegroundPackage(now)
         lastTickMs = now
@@ -302,7 +375,9 @@ class UsageTrackingService : Service() {
         val applying = configRepository.getActiveResolvedRoutines().map { it.id }.toSet()
         configRepository.applyRoutineStarts(applying, now).takeIf { it.isNotEmpty() }?.let {
             Log.i(TAG, "Routine started; added default intentions: $it")
+            lastAdded = configRepository.getActiveResolvedRoutine()?.id to it
         }
+        refreshOngoingNotification(now, configRepository.getActiveResolvedRoutine())
 
         if (now < configRepository.getSnoozedUntilMs()) {
             evaluator.reset()
@@ -333,6 +408,7 @@ class UsageTrackingService : Service() {
         if (foreground == null) reAlertTracker.reset()
 
         val excluded = if (configRepository.isProVersion()) routine.excludedApps else emptySet()
+        watchingOnOpen = routine.onOpenPromptPackages.isNotEmpty()
         val rules = UsageSessionEvaluator.Rules(
             thresholdMs     = routine.alertThresholdMinutes * 60_000L,
             onOpenPackages  = routine.onOpenPromptPackages,

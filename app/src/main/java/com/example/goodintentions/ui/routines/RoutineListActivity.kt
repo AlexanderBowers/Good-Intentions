@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.goodintentions.R
+import com.example.goodintentions.ui.theme.themeColor
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.config.Routine
 import com.example.goodintentions.config.RoutineSchedule
@@ -35,26 +36,16 @@ class RoutineListActivity : AppCompatActivity() {
     private lateinit var binding: ActivityRoutineListBinding
     private val configRepository get() = (application as GoodIntentionsApplication).configRepository
     private lateinit var adapter: RoutineAdapter
-    private val fabMarginPx by lazy { (24 * resources.displayMetrics.density).toInt() }
-    private val fabClearancePx by lazy { (96 * resources.displayMetrics.density).toInt() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRoutineListBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        com.example.goodintentions.ui.nav.BottomNav.attach(this, binding.navBar.bottomNav, R.id.nav_routines)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.root.setPadding(0, bars.top, 0, 0)
-            // Keep the XML side/top padding; leave room at the bottom for the FAB
-            binding.recyclerView.updatePadding(bottom = bars.bottom + fabClearancePx)
-            binding.fabAddRoutine.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = fabMarginPx + bars.bottom
-            }
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            binding.root.setPadding(bars.left, bars.top, bars.right, 0)
             insets
         }
 
@@ -92,7 +83,8 @@ class RoutineListActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             configRepository.routinesFlow.flowWithLifecycle(lifecycle).collectLatest { routines ->
-                adapter.placeLabels = configRepository.getPlaces().associate { it.id to it.label }
+                val places = configRepository.getPlaces()
+                adapter.placeLabels = places.associate { it.id to it.label }
                 // Same rule the tracking service uses: today's schedule AND inside active hours
                 val now = java.util.Calendar.getInstance()
                 val activeRoutines = ActiveRoutineSelector.activeRoutines(
@@ -113,16 +105,38 @@ class RoutineListActivity : AppCompatActivity() {
                 }.toSet()
 
                 adapter.submitRoutines(routines, activeIds, brokenIds)
+                showResolver(activeRoutines.size, configRepository.getActiveResolvedRoutine(), places)
 
-                if (routines.isEmpty()) {
-                    binding.emptyText.visibility = View.VISIBLE
-                    binding.recyclerView.visibility = View.GONE
-                } else {
-                    binding.emptyText.visibility = View.GONE
-                    binding.recyclerView.visibility = View.VISIBLE
-                }
+                binding.emptyText.visibility = if (routines.isEmpty()) View.VISIBLE else View.GONE
+                binding.recyclerView.visibility = if (routines.isEmpty()) View.GONE else View.VISIBLE
             }
         }
+    }
+
+    /** "Running now": the routine in charge (after merging overlaps) and how merging works. */
+    private suspend fun showResolver(
+        activeCount: Int,
+        enforced: com.example.goodintentions.domain.ResolvedRoutine?,
+        places: List<com.example.goodintentions.config.Place>
+    ) {
+        binding.tvResolverCount.text = resources.getQuantityString(R.plurals.routines_enabled_count, activeCount, activeCount)
+        if (enforced == null) {
+            val waiting = configRepository.getRoutinesWaitingForPlace().firstOrNull()
+            val waitPlace = waiting?.placeId?.let { id -> places.firstOrNull { it.id == id }?.label }
+            binding.tvResolverTitle.text = if (waiting != null && waitPlace != null)
+                getString(R.string.routines_resolver_waiting, "${waiting.emoji} ${waiting.name}", waitPlace)
+            else getString(R.string.routines_resolver_none)
+            binding.tvResolverDetail.setText(R.string.routines_resolver_detail)
+            return
+        }
+        val name = "${enforced.emoji} ${enforced.name}"
+        val place = enforced.placeId?.let { id -> places.firstOrNull { it.id == id }?.label }
+        binding.tvResolverTitle.text = if (place != null)
+            getString(R.string.routines_resolver_active_at, name, enforced.alertThresholdMinutes, place)
+        else getString(R.string.routines_resolver_active, name, enforced.alertThresholdMinutes)
+        binding.tvResolverDetail.text = if (activeCount > 1)
+            getString(R.string.routines_resolver_merged, activeCount.toString())
+        else getString(R.string.routines_resolver_detail)
     }
 
     private fun confirmDelete(routine: Routine) {
@@ -195,8 +209,9 @@ class RoutineAdapter(
         // ── Identity ──────────────────────────────────────────────────────
         RoutineIcons.bind(b.tvEmoji, b.ivIcon, routine)
         b.tvRoutineName.text = routine.name
-        b.tvScheduleSummary.text = routine.listSummary() +
-            (routine.placeId?.let { placeLabels[it] }?.let { " · " + context.getString(R.string.edit_routine_where_at, it) } ?: "")
+        val resolved = RoutineResolver.resolve(routine, routines)
+        b.tvScheduleSummary.text = routine.metaLine(resolved, placeLabels)
+        bindDays(b.layoutDays, (resolved?.schedule ?: routine.schedule))
 
         // ── Active now chip ───────────────────────────────────────────────
         b.chipActive.visibility =
@@ -239,6 +254,34 @@ class RoutineAdapter(
     }
 
     override fun getItemCount() = routines.size
+
+    /** S M T W T F S dots; filled on the days the routine runs (none for manual routines). */
+    private fun bindDays(container: android.widget.LinearLayout, schedule: RoutineSchedule?) {
+        val ctx = container.context
+        val days = when (schedule) {
+            is RoutineSchedule.DaysOfWeek -> schedule.days
+            is RoutineSchedule.TimedDays  -> schedule.days
+            else -> emptySet()
+        }
+        container.visibility = if (schedule is RoutineSchedule.Manual || schedule == null) View.INVISIBLE else View.VISIBLE
+        container.removeAllViews()
+        val size = (22 * ctx.resources.displayMetrics.density).toInt()
+        val gap = (3 * ctx.resources.displayMetrics.density).toInt()
+        listOf("S", "M", "T", "W", "T", "F", "S").forEachIndexed { i, label ->
+            val on = (i + 1) in days
+            container.addView(android.widget.TextView(ctx).apply {
+                text = label
+                textSize = 10f
+                gravity = android.view.Gravity.CENTER
+                setTypeface(typeface, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                setBackgroundResource(if (on) R.drawable.bg_day_dot_on else R.drawable.bg_day_dot_off)
+                setTextColor(ctx.themeColor(
+                    if (on) com.google.android.material.R.attr.colorOnPrimaryContainer
+                    else R.attr.giTextMuted))
+                layoutParams = android.widget.LinearLayout.LayoutParams(size, size).apply { marginEnd = gap }
+            })
+        }
+    }
 }
 
 // ─── DiffUtil for fine-grained UI updates ──────────────────────────────────
@@ -270,24 +313,23 @@ class RoutineDiffCallback(
     }
 }
 
-// ─── Extension: display summary on raw Routine ────────────────────────────────
+// ─── Extension: one-line summary for the card ────────────────────────────────
 
-private fun Routine.listSummary(): String {
-    val scheduleStr = when (val s = schedule) {
-        is RoutineSchedule.Manual     -> "Manual"
-        is RoutineSchedule.DaysOfWeek -> formatDays(s.days)
-        is RoutineSchedule.TimedDays  -> "${formatDays(s.days)} from ${fmtHour(s.activateHour)}"
-        null                          -> "Inherits schedule"
+/** "⏱ Every 5m · 8 AM–6 PM · 🏠 Home" (effective values, inherited ones included). */
+private fun Routine.metaLine(resolved: com.example.goodintentions.domain.ResolvedRoutine?, placeLabels: Map<Long, String>): String {
+    val parts = mutableListOf<String>()
+    val threshold = resolved?.alertThresholdMinutes ?: alertThresholdMinutes
+    if (threshold != null) parts += "⏱ Every ${threshold}m"
+    val start = resolved?.startHour ?: startHour
+    val end = resolved?.endHour ?: endHour
+    if (start != null && end != null) parts += "${fmtHour(start)}–${fmtHour(end)}"
+    when (val s = resolved?.schedule ?: schedule) {
+        is RoutineSchedule.Manual -> parts += "Manual"
+        is RoutineSchedule.TimedDays -> parts += "starts ${fmtHour(s.activateHour)}"
+        else -> Unit
     }
-    val timeStr = if (startHour != null && endHour != null) {
-        "${fmtHour(startHour)}–${fmtHour(endHour)}"
-    } else "Inherits hours"
-
-    val thresholdStr = if (alertThresholdMinutes != null) {
-        "$alertThresholdMinutes min interval"
-    } else "Inherits threshold"
-
-    return "$scheduleStr · $timeStr · $thresholdStr"
+    (resolved?.placeId ?: placeId)?.let { placeLabels[it] }?.let { parts += it }
+    return parts.joinToString(" · ")
 }
 
 private fun formatDays(days: Set<Int>): String = when (days.sorted().toSet()) {

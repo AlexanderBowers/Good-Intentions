@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings added with the 2026-10 redesign (bottom nav, Focus queue, Appearance, Pause & Reset…) -->
+<resources>
+    <!-- Bottom navigation -->
+    <string name="tab_focus">Focus</string>
+    <string name="tab_routines">Routines</string>
+    <string name="tab_insights">Insights</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Focus tab -->
+    <string name="main_queue_title">Your Focus Queue</string>
+    <string name="main_test_checkin">Test check-in</string>
+    <string name="main_dev_menu_cd">Developer tools</string>
+    <string name="main_snooze_15">Snooze 15m</string>
+    <string name="main_resume">Resume</string>
+    <string name="main_snoozed_toast">Check-ins snoozed for 15 minutes</string>
+    <string name="main_mark_done">✓ Mark done</string>
+    <string name="main_cd_remove">Remove without marking done</string>
+    <string name="main_up_next">Up next (%1$d)</string>
+    <string name="main_up_next_hint">Tap ↑ to show it on check-ins</string>
+    <string name="main_add_hint">Add an intention for today…</string>
+    <string name="main_add">+ Add</string>
+    <string name="main_added_today">Added today, %1$s</string>
+    <string name="main_added_yesterday">Added yesterday, %1$s</string>
+    <string name="main_added_on">Added %1$s</string>
+    <plurals name="main_checkins_so_far">
+        <item quantity="one">%d check-in so far</item>
+        <item quantity="other">%d check-ins so far</item>
+    </plurals>
+    <string name="main_status_title_active">%1$s · every %2$dm</string>
+    <string name="main_status_detail_active">Until %1$s</string>
+    <string name="main_status_detail_active_at">%1$s · until %2$s</string>
+    <string name="main_status_title_snoozed">Snoozed</string>
+    <string name="main_status_detail_snoozed">Quiet until %1$s</string>
+    <string name="main_status_title_paused">Check-ins paused</string>
+    <string name="main_status_detail_paused">Resume anytime in Settings</string>
+    <string name="main_status_title_no_tasks">Waiting for a task</string>
+    <string name="main_status_detail_no_tasks">Check-ins start when you add one</string>
+    <string name="main_status_title_no_routine">No routine right now</string>
+    <string name="main_status_title_not_at_place">Not at %1$s</string>
+    <string name="main_status_detail_not_at_place">%1$s runs there</string>
+    <string name="main_status_detail_none">No routines scheduled · add or switch one on</string>
+    <string name="main_status_detail_next_today">%1$s starts at %2$s</string>
+    <string name="main_status_detail_next_tomorrow">%1$s starts tomorrow at %2$s</string>
+    <string name="main_status_detail_next_day">%1$s starts %2$s at %3$s</string>
+
+    <!-- Check-in -->
+    <string name="alert_btn_stretch">🧘  30s Stretch &amp; Reset</string>
+    <string name="alert_routine_pill">%1$s · %2$d min check-in</string>
+
+    <!-- Pause & Reset -->
+    <string name="pause_title">Pause &amp; Reset</string>
+    <string name="pause_message_app">You\'ve been on &lt;b>%1$s&lt;/b> for a while. Thirty seconds of moving resets attention faster than willpower does.</string>
+    <string name="pause_message">Thirty seconds of moving resets attention faster than willpower does.</string>
+    <string name="pause_tip_label">Physical reset</string>
+    <string name="pause_tip_why">A small physical change breaks the scroll loop. No need to decide anything yet.</string>
+    <string name="pause_start">▶  Start 30-second reset</string>
+    <string name="pause_again">↻  Another 30 seconds</string>
+    <string name="pause_running">Breathe slowly…</string>
+    <string name="pause_done">Nice. That\'s a reset.</string>
+    <string name="pause_back">Back to it</string>
+    <string name="pause_new_tip">Another idea</string>
+    <string-array name="pause_tips">
+        <item>Look at something 20 feet away, drop your shoulders, and take 3 slow breaths.</item>
+        <item>Stand up, reach both arms overhead, and stretch to each side.</item>
+        <item>Roll your shoulders back five times, then your neck, slowly each way.</item>
+        <item>Walk to another room and back. Get a glass of water if you\'re there.</item>
+        <item>Press your feet into the floor, unclench your jaw, and breathe out longer than you breathe in.</item>
+        <item>Open a window or step outside and notice three things you can hear.</item>
+    </string-array>
+
+    <!-- Settings -->
+    <string name="settings_eyebrow">Preferences &amp; privacy</string>
+    <string name="settings_privacy_title">100% on-device privacy</string>
+    <string name="settings_privacy_body">Your app usage, tasks and places never leave this phone. No accounts, no analytics, no servers.</string>
+    <string name="settings_apps_title">Allowed &amp; on-open apps</string>
+    <plurals name="settings_apps_allowed">
+        <item quantity="one">%d app allowed everywhere</item>
+        <item quantity="other">%d apps allowed everywhere</item>
+    </plurals>
+    <string name="settings_apps_pro">Pro · choose apps that never trigger check-ins</string>
+    <string name="settings_configure">Configure →</string>
+    <string name="settings_places_eyebrow">Saved places &amp; geofences</string>
+    <string name="settings_place_here_short">📍 Save where I am</string>
+    <string name="settings_place_map_short">🗺️ Draw on map</string>
+    <string name="settings_permissions_eyebrow">System permissions health</string>
+    <string name="settings_perm_usage">📊  Usage Access</string>
+    <string name="settings_perm_overlay">🪟  Display over other apps</string>
+    <string name="settings_perm_location">🧭  Background location</string>
+    <string name="settings_perm_granted">Granted ✓</string>
+    <string name="settings_perm_grant">Grant</string>
+    <string name="settings_perm_allow_always">Allow all the time</string>
+    <string name="settings_perm_not_needed">Not needed</string>
+    <string name="settings_pro_unlocked_badge">Pro unlocked ✓</string>
+
+    <!-- Appearance -->
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_mode">Theme</string>
+    <string name="appearance_mode_system">System</string>
+    <string name="appearance_mode_light">Light</string>
+    <string name="appearance_mode_dark">Dark</string>
+    <string name="appearance_palette">Color palette</string>
+    <string name="appearance_fonts">Typography</string>
+    <string name="appearance_font_sample">Aa</string>
+
+    <!-- Routines -->
+    <string name="routines_eyebrow">Schedules &amp; context</string>
+    <string name="routines_new_short">+ New</string>
+    <string name="routines_notes_short">📝 Notes</string>
+    <string name="routines_resolver_eyebrow">Running now</string>
+    <plurals name="routines_enabled_count">
+        <item quantity="one">%d active</item>
+        <item quantity="other">%d active</item>
+    </plurals>
+    <string name="routines_resolver_active">%1$s is in charge · every %2$d min</string>
+    <string name="routines_resolver_active_at">%1$s is in charge · every %2$d min at %3$s</string>
+    <string name="routines_resolver_waiting">%1$s starts when you get to %2$s</string>
+    <string name="routines_resolver_none">No routine is running right now</string>
+    <string name="routines_resolver_detail">When routines overlap, the shortest interval wins and their allowed apps combine.</string>
+    <string name="routines_resolver_merged">%1$s overlap now: the shortest interval wins and their allowed apps combine.</string>
+    <string name="routines_meta_every">⏱ Every %1$dm</string>
+    <string name="routines_meta_manual">Manual</string>
+
+    <!-- Insights -->
+    <string name="stats_eyebrow">Past 7 days</string>
+    <string name="stats_title_new">Weekly Overview</string>
+    <string name="stats_subtitle_new">How many check-ins your tasks needed before you finished them.</string>
+    <string name="stats_tile_checkins">Check-ins</string>
+    <string name="stats_tile_checkins_detail">This week</string>
+    <string name="stats_tile_done">Tasks done</string>
+    <string name="stats_tile_done_detail">Completed</string>
+    <string name="stats_tile_average">Avg / task</string>
+    <string name="stats_tile_average_detail">Check-ins</string>
+    <string name="stats_insight_eyebrow">🌿 Rhythm insight</string>
+    <string name="stats_insight_title">%1$s sittings usually run about %2$d min</string>
+    <string name="stats_insight_body">That\'s about %1$s check-ins per sitting at every %2$d min. A %3$d-minute interval would check in once, around when you usually wrap up. Your call.</string>
+    <string name="stats_insight_try">Try %1$dm</string>
+    <string name="stats_insight_applied">%1$s now checks in every %2$d min</string>
+    <string name="stats_tap_bar">Tap a bar</string>
+    <plurals name="stats_day_checkins">
+        <item quantity="one">%1$s: %2$d check-in</item>
+        <item quantity="other">%1$s: %2$d check-ins</item>
+    </plurals>
+    <string name="stats_top_app_line">Most check-ins happened in %1$s (%2$d)</string>
+
+    <!-- Routine editor -->
+    <string name="edit_routine_save_short">Save</string>
+    <string name="edit_routine_tab_when">When</string>
+    <string name="edit_routine_tab_checkins">Check-ins</string>
+    <string name="edit_routine_tab_tasks">Tasks</string>
+
+    <!-- Notes -->
+    <string name="notes_screen_title">Routine Notes</string>
+    <string name="notes_customize">🛠 Customize</string>
+    <string name="notes_mode_read">📍 Last time</string>
+    <string name="notes_mode_log">✍️ Log today</string>
+    <string name="notes_label_last">Last time</string>
+    <string name="notes_label_earlier">Earlier session</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step_1">Step 1 of 4 · Philosophy</string>
+    <string name="onboarding_step_2">Step 2 of 4 · Usage access</string>
+    <string name="onboarding_step_3">Step 3 of 4 · Places (optional)</string>
+    <string name="onboarding_step_4">Step 4 of 4 · First routine</string>
+
+    <!-- Ongoing (silent) notification -->
+    <string name="ongoing_routine_title">%1$s %2$s · every %3$dm</string>
+    <string name="ongoing_routine_text">Check-ins until %1$s</string>
+    <string name="ongoing_routine_text_at">Check-ins until %1$s · %2$s</string>
+    <string name="ongoing_added_tasks">Added to your Focus Queue:</string>
+    <string name="ongoing_snoozed">Snoozed until %1$s</string>
+    <string name="ongoing_paused">Check-ins paused</string>
+    <string name="ongoing_no_routine">No routine right now · resting quietly</string>
+</resources>

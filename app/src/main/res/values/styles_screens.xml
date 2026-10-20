@@ -3,15 +3,15 @@
 <resources>
     <!-- Toolbar sitting on the screen background with a bold title -->
     <style name="Widget.GoodIntentions.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/background</item>
+        <item name="android:background">?android:attr/colorBackground</item>
         <item name="titleTextAppearance">@style/TextAppearance.GoodIntentions.ToolbarTitle</item>
-        <item name="navigationIconTint">@color/on_surface_variant</item>
+        <item name="navigationIconTint">?attr/colorOnSurfaceVariant</item>
     </style>
     <style name="TextAppearance.GoodIntentions.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
     <!-- Full-width primary action at the bottom of a screen -->
@@ -20,7 +20,7 @@
         <item name="android:minHeight">54dp</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
 
     <!-- Small square-ish tonal action inside a row (↑ promote) -->
@@ -33,8 +33,37 @@
         <item name="android:paddingStart">8dp</item>
         <item name="android:paddingEnd">8dp</item>
         <item name="android:textStyle">bold</item>
-        <item name="backgroundTint">@color/primary_container</item>
-        <item name="android:textColor">@color/on_primary_container</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+    </style>
+
+    <!-- Segmented choice (System / Light / Dark, notes view switcher) -->
+    <style name="Widget.GoodIntentions.Button.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="backgroundTint">@color/segment_bg</item>
+        <item name="android:textColor">@color/segment_text</item>
+    </style>
+
+    <!-- Time box in the routine editor ("8:00 AM") -->
+    <style name="Widget.GoodIntentions.Button.TimeBox" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">?attr/giFontMono</item>
+        <item name="backgroundTint">?attr/colorSurfaceVariant</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Small neutral row action (✓ done, ✕ remove) -->
+    <style name="Widget.GoodIntentions.Button.RowNeutral" parent="Widget.GoodIntentions.Button.RowAction">
+        <item name="backgroundTint">?attr/colorSurfaceVariant</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <!-- Plain text row action (✕ remove, Edit) -->
@@ -46,13 +75,13 @@
         <item name="android:paddingStart">8dp</item>
         <item name="android:paddingEnd">8dp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <!-- One-line helper under a section label (8 words or fewer; "?" has the rest) -->
     <style name="TextAppearance.GoodIntentions.Helper" parent="">
         <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <!-- Round picture (routine icon) -->
@@ -69,18 +98,18 @@
         <item name="android:paddingBottom">3dp</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="Widget.GoodIntentions.Pill.Primary">
         <item name="android:background">@drawable/bg_pill_primary</item>
-        <item name="android:textColor">@color/on_primary_container</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
     </style>
     <style name="Widget.GoodIntentions.Pill.Muted">
         <item name="android:background">@drawable/bg_pill_muted</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
     <style name="Widget.GoodIntentions.Pill.Info">
         <item name="android:background">@drawable/bg_pill_info</item>
-        <item name="android:textColor">@color/on_secondary_container</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
     </style>
 </resources>

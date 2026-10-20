@@ -1,5 +1,7 @@
 package com.example.goodintentions.ui.notes
 
+import com.example.goodintentions.ui.theme.themeColor
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -84,7 +86,39 @@ class NotesActivity : AppCompatActivity() {
         })
         binding.btnLogNew.setOnClickListener { startEntry(null) }
         binding.btnSaveEntry.setOnClickListener { saveDraft() }
+        binding.toggleMode.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked || syncingToggle) return@addOnButtonCheckedListener
+            if (id == R.id.btnModeLog) startEntry(null) else showReading()
+        }
+        binding.btnCustomize.setOnClickListener {
+            val r = routine ?: return@setOnClickListener
+            customizeForm.launch(FormBuilderActivity.intent(this, r.form, r.name, hasPlace = r.placeId != null))
+        }
         load(intent)
+    }
+
+    /** Back from the form builder: save the routine's new form. */
+    private val customizeForm = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val (changed, form) = FormBuilderActivity.parseResult(result.data)
+        val r = routine ?: return@registerForActivityResult
+        if (!changed) return@registerForActivityResult
+        lifecycleScope.launch {
+            val updated = r.copy(form = form)
+            (application as GoodIntentionsApplication).configRepository.saveRoutine(updated)
+            routine = updated
+            if (draft == null) showReading() else startEntry(editingEntry)
+        }
+    }
+
+    /** Keeps the Last time / Log today switch in step without re-triggering it. */
+    private var syncingToggle = false
+    private fun syncToggle(log: Boolean) {
+        syncingToggle = true
+        binding.toggleMode.check(if (log) R.id.btnModeLog else R.id.btnModeRead)
+        syncingToggle = false
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -103,7 +137,8 @@ class NotesActivity : AppCompatActivity() {
             val r = app.configRepository.routineListFlow.first().firstOrNull { it.id == id }
             if (r == null) { finish(); return@launch }
             routine = r
-            supportActionBar?.title = getString(R.string.notes_title, r.emoji, r.name)
+            supportActionBar?.title = ""
+            binding.tvRoutineEyebrow.text = "${r.emoji} ${r.name}"
             if (openedToLog) {
                 PlaceVisitHandler.cancelLeaveNotification(this@NotesActivity, r.id)
                 entries = dao.entriesFor(r.id).first()
@@ -121,7 +156,8 @@ class NotesActivity : AppCompatActivity() {
         openedToLog = false
         binding.layoutEdit.visibility = View.GONE
         binding.layoutView.visibility = View.VISIBLE
-        binding.btnLogNew.visibility = if (routine?.hasForm == true) View.VISIBLE else View.GONE
+        binding.toggleMode.visibility = if (routine?.hasForm == true) View.VISIBLE else View.GONE
+        syncToggle(log = false)
         hideKeyboard()
         renderEntries()
     }
@@ -136,7 +172,15 @@ class NotesActivity : AppCompatActivity() {
                 this, entry.createdAtMs,
                 DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_SHOW_TIME
             )
-            card.tvEntryDate.text = if (i == 0) getString(R.string.notes_last_time, date) else date
+            card.tvEntryDate.text = date
+            card.tvEntryLabel.setText(if (i == 0) R.string.notes_label_last else R.string.notes_label_earlier)
+            if (i == 0) {
+                card.cardEntry.strokeColor = themeColor(androidx.appcompat.R.attr.colorPrimary)
+                card.cardEntry.strokeWidth = dp(2)
+            } else {
+                card.tvEntryLabel.setBackgroundResource(R.drawable.bg_pill_muted)
+                card.tvEntryLabel.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
+            }
             renderReadOnly(card.layoutEntryFields, entry.data())
             card.btnEntryMenu.setOnClickListener { v ->
                 PopupMenu(this, v).apply {
@@ -159,27 +203,97 @@ class NotesActivity : AppCompatActivity() {
             return
         }
         answered.forEach { f ->
-            container.addView(text(f.label, label = true))
-            val body = when (f.type) {
-                FieldType.TEXT -> f.text.trim()
-                FieldType.NUMBER -> f.text.trim() + if (f.unit.isBlank()) "" else " " + f.unit
-                FieldType.CHECKLIST -> f.items.joinToString("\n") { (if (it in f.checked) "✓ " else "○ ") + it }
-                FieldType.ROWS -> f.rows.filter { r -> r.any { it.isNotBlank() } }
-                    .joinToString("\n") { "• " + FormEntries.rowText(it, f.columns) }
+            when (f.type) {
+                FieldType.ROWS -> {
+                    container.addView(text(f.label, label = true))
+                    container.addView(table(f.columns, f.rows.filter { r -> r.any { it.isNotBlank() } }))
+                }
+                FieldType.CHECKLIST -> {
+                    container.addView(text(f.label, label = true))
+                    val group = com.google.android.material.chip.ChipGroup(this).apply { chipSpacingVertical = dp(4) }
+                    f.items.forEach { item ->
+                        val done = item in f.checked
+                        group.addView(com.google.android.material.chip.Chip(this).apply {
+                            text = (if (done) "✓ " else "○ ") + item
+                            isClickable = false
+                            isCheckable = false
+                            isChecked = done
+                            setChipBackgroundColorResource(R.color.chip_bg_selector)
+                            alpha = if (done) 1f else 0.6f
+                        })
+                    }
+                    container.addView(group)
+                }
+                FieldType.NUMBER -> {
+                    container.addView(text(f.label, label = true))
+                    container.addView(TextView(this).apply {
+                        text = f.text.trim() + if (f.unit.isBlank()) "" else " " + f.unit.trim()
+                        setTextAppearance(R.style.TextAppearance_GoodIntentions_Mono)
+                        textSize = 13f
+                        setTextColor(themeColor(com.google.android.material.R.attr.colorOnSecondaryContainer))
+                        setBackgroundResource(R.drawable.bg_pill_info)
+                        setPadding(dp(10), dp(4), dp(10), dp(4))
+                    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                }
+                FieldType.TEXT -> {
+                    container.addView(text(f.label, label = true))
+                    container.addView(text("“" + f.text.trim() + "”").apply {
+                        setTypeface(typeface, android.graphics.Typeface.ITALIC)
+                        setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                    })
+                }
             }
-            container.addView(text(body))
         }
+    }
+
+    /** Rows field as a small table: column headings, then one line per row (numbers in mono). */
+    private fun table(columns: List<String>, rows: List<List<String>>): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_container_rounded)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        fun line(cells: List<String>, header: Boolean) = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(5), 0, dp(5))
+            columns.indices.forEach { c ->
+                addView(TextView(this@NotesActivity).apply {
+                    text = cells.getOrElse(c) { "" }
+                    gravity = if (c == 0) android.view.Gravity.START else android.view.Gravity.END
+                    if (header) {
+                        setTextAppearance(R.style.TextAppearance_GoodIntentions_Eyebrow)
+                        textSize = 10f
+                        setTextColor(themeColor(R.attr.giTextMuted))
+                    } else if (c == 0) {
+                        textSize = 13f
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface))
+                    } else {
+                        setTextAppearance(R.style.TextAppearance_GoodIntentions_Mono)
+                        textSize = 13f
+                        setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface))
+                    }
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, columnWeight(c)))
+            }
+        }
+        box.addView(line(columns, header = true))
+        rows.forEach { r ->
+            box.addView(View(this).apply { setBackgroundColor(themeColor(com.google.android.material.R.attr.colorOutlineVariant)) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+            box.addView(line(r, header = false))
+        }
+        return box
     }
 
     private fun text(value: String, label: Boolean = false, secondary: Boolean = false) = TextView(this).apply {
         text = value
         if (label) {
             setTextAppearance(R.style.TextAppearance_GoodIntentions_Eyebrow)
-            setTextColor(getColor(R.color.on_surface_variant))
+            setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
             setPadding(0, dp(10), 0, dp(2))
         } else {
             textSize = 14f
-            setTextColor(getColor(if (secondary) R.color.on_surface_variant else R.color.on_surface))
+            setTextColor(themeColor(if (secondary) com.google.android.material.R.attr.colorOnSurfaceVariant else com.google.android.material.R.attr.colorOnSurface))
             setLineSpacing(dp(2).toFloat(), 1f)
         }
     }
@@ -203,6 +317,7 @@ class NotesActivity : AppCompatActivity() {
         draft = (existing?.data() ?: FormEntries.blankEntry(form!!, entries.firstOrNull()?.data())).fields.toMutableList()
         binding.layoutView.visibility = View.GONE
         binding.layoutEdit.visibility = View.VISIBLE
+        syncToggle(log = true)
         binding.tvEditHint.text = when {
             existing != null -> getString(R.string.notes_editing_hint)
             entries.isNotEmpty() && draft!!.any { it.type == FieldType.ROWS || it.type == FieldType.NUMBER } ->
@@ -260,7 +375,7 @@ class NotesActivity : AppCompatActivity() {
             header.addView(TextView(this).apply {
                 text = column
                 textSize = 12f
-                setTextColor(getColor(R.color.on_surface_variant))
+                setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
                 setPadding(dp(4), 0, 0, dp(2))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, columnWeight(c)).apply { marginEnd = dp(4) })
         }
@@ -303,7 +418,7 @@ class NotesActivity : AppCompatActivity() {
                 line.addView(rowButton().apply {
                     text = getString(R.string.form_remove_symbol)
                     contentDescription = getString(R.string.notes_cd_remove_row)
-                    setTextColor(getColor(R.color.on_surface_variant))
+                    setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
                     setOnClickListener {
                         val cur = fields[index]
                         fields[index] = cur.copy(rows = cur.rows.filterIndexed { i, _ -> i != r })
@@ -317,7 +432,7 @@ class NotesActivity : AppCompatActivity() {
         rebuild()
         binding.layoutInputs.addView(rowButton().apply {
             text = getString(R.string.notes_add_row)
-            setTextColor(getColor(R.color.primary))
+            setTextColor(themeColor(androidx.appcompat.R.attr.colorPrimary))
             setOnClickListener {
                 val cur = fields[index]
                 fields[index] = cur.copy(rows = cur.rows + listOf(List(cur.columns.size) { "" }))
@@ -365,7 +480,7 @@ class NotesActivity : AppCompatActivity() {
         text = label
         textSize = 14f
         setTypeface(typeface, android.graphics.Typeface.BOLD)
-        setTextColor(getColor(R.color.on_surface))
+        setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface))
         setPadding(0, dp(4), 0, dp(6))
     }
 

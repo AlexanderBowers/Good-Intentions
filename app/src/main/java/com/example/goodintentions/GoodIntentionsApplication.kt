@@ -38,6 +38,8 @@ class GoodIntentionsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Palette, fonts and light/dark from Settings > Appearance, on every screen
+        com.example.goodintentions.ui.theme.Appearance.install(this)
         // Before anything opens DataStore or Room: carry data over from the old file names.
         LegacyStorageMigration.run(this)
         pruneOldEvents()

@@ -1,5 +1,7 @@
 package com.example.goodintentions.ui.places
 
+import com.example.goodintentions.ui.theme.themeColor
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -159,8 +161,8 @@ class PlaceMapActivity : AppCompatActivity() {
     }
 
     private fun addCircle(m: GoogleMap) {
-        val primary = ContextCompat.getColor(this, R.color.primary)
-        val outline = if (isNight()) ContextCompat.getColor(this, R.color.primary_container) else primary
+        val primary = this.themeColor(androidx.appcompat.R.attr.colorPrimary)
+        val outline = if (isNight()) this.themeColor(com.google.android.material.R.attr.colorPrimaryContainer) else primary
         circle = m.addCircle(
             CircleOptions()
                 .center(m.cameraPosition.target)

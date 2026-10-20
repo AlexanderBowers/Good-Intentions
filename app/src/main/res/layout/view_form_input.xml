@@ -10,7 +10,7 @@
     app:boxCornerRadiusBottomStart="12dp"
     app:boxCornerRadiusTopEnd="12dp"
     app:boxCornerRadiusTopStart="12dp"
-    app:boxStrokeColor="@color/primary">
+    app:boxStrokeColor="?attr/colorPrimary">
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/et"

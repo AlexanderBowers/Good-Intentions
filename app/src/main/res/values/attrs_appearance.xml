@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme attributes the palettes and font pairings fill in (Settings > Appearance).
+     Screens reference these (or Material's color attrs), never fixed colors, so a
+     palette or font change applies everywhere. -->
+<resources>
+    <attr name="giAccent" format="color" />
+    <attr name="giAccentContainer" format="color" />
+    <attr name="giTextMuted" format="color" />
+    <attr name="giAlertTop" format="color" />
+    <attr name="giAlertMid" format="color" />
+    <attr name="giAlertBot" format="color" />
+    <attr name="giGroundingBg" format="color" />
+    <attr name="giChipBg" format="color" />
+
+    <attr name="giFontDisplay" format="reference" />
+    <attr name="giFontBody" format="reference" />
+    <attr name="giFontMono" format="reference" />
+    <attr name="giDisplayTracking" format="float" />
+</resources>

@@ -1,237 +1,163 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Weekly overview: how many check-ins tasks took before they were done -->
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  Insights tab, past 7 days: check-ins · tasks done · check-ins per task, a rhythm
+  insight when a routine checks in several times per sitting, check-ins by day
+  (tap a bar), finished tasks with their check-in counts, and what's still open.
+  It tracks how many check-ins a task needs, never how a check-in was answered.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
-
-    <com.google.android.material.appbar.AppBarLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/background"
-        app:liftOnScroll="false">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            style="@style/Widget.GoodIntentions.Toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:title="@string/stats_title" />
-    </com.google.android.material.appbar.AppBarLayout>
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingBottom="24dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/stats_eyebrow"
+                android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                android:textColor="?attr/colorPrimary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/stats_title_new"
+                android:textAppearance="@style/TextAppearance.GoodIntentions.ScreenTitle" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                android:lineSpacingMultiplier="1.35"
-                android:text="@string/stats_subtitle"
-                android:textColor="@color/on_surface_variant"
+                android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.3"
+                android:text="@string/stats_subtitle_new"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvNoData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                android:background="@drawable/bg_card_outlined"
-                android:gravity="center"
-                android:padding="24dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_container_rounded"
+                android:padding="16dp"
                 android:text="@string/stats_no_data"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="13sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="14sp"
                 android:visibility="gone" />
 
+            <!-- Three numbers -->
             <LinearLayout
                 android:id="@+id/layoutSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.GoodIntentions.Card"
+                <include
+                    android:id="@+id/statCheckins"
+                    layout="@layout/view_stat_tile"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1">
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/stats_total_checkins"
-                            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                            android:textColor="@color/on_surface_variant"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvCheckinCount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="0"
-                            android:textColor="@color/primary"
-                            android:textSize="30sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.GoodIntentions.Card"
+                <include
+                    android:id="@+id/statDone"
+                    layout="@layout/view_stat_tile"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1">
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/stats_tasks_done"
-                            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                            android:textColor="@color/on_surface_variant"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvTasksDoneCount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="0"
-                            android:textColor="@color/secondary"
-                            android:textSize="30sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
+                <include
+                    android:id="@+id/statAverage"
+                    layout="@layout/view_stat_tile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
             </LinearLayout>
 
+            <!-- Rhythm insight (only when there's something to suggest) -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAverage"
-                style="@style/Widget.GoodIntentions.Card"
+                android:id="@+id/cardInsight"
+                style="@style/Widget.GoodIntentions.Card.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginTop="14dp"
+                android:visibility="gone"
+                app:cardCornerRadius="22dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:text="@string/stats_average_label"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="10sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/stats_insight_eyebrow"
+                            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                            android:textColor="?attr/colorOnPrimaryContainer" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTryInsight"
+                            style="@style/Widget.GoodIntentions.Button.FilledSmall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
 
                     <TextView
-                        android:id="@+id/tvAverage"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/tvInsightTitle"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="—"
-                        android:textColor="@color/primary"
-                        android:textSize="30sp"
+                        android:layout_marginTop="4dp"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvAverageDetail"
+                        android:id="@+id/tvInsightBody"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="@color/on_surface_variant"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingMultiplier="1.3"
+                        android:textColor="?attr/colorOnPrimaryContainer"
                         android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardFinished"
-                style="@style/Widget.GoodIntentions.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:text="@string/stats_finished_label"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="10sp" />
-
-                    <LinearLayout
-                        android:id="@+id/layoutFinished"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardOpenTasks"
-                style="@style/Widget.GoodIntentions.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:text="@string/stats_open_label"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="10sp" />
-
-                    <LinearLayout
-                        android:id="@+id/layoutOpenTasks"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
+            <!-- Check-ins by day -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDailyBreakdown"
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginTop="14dp"
+                app:cardCornerRadius="22dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -241,28 +167,60 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
                         android:text="@string/stats_by_day"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="10sp" />
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSelectedDay"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/Widget.GoodIntentions.Pill.Muted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stats_tap_bar" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/layoutDayBars"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:gravity="bottom"
                         android:orientation="horizontal" />
+
+                    <TextView
+                        android:id="@+id/tvTopApp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Finished -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardTopApp"
+                android:id="@+id/cardFinished"
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginTop="14dp"
+                app:cardCornerRadius="22dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -272,30 +230,52 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:text="@string/stats_top_trigger"
+                        android:text="@string/stats_finished_label"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="10sp" />
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <TextView
-                        android:id="@+id/tvTopApp"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/layoutFinished"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvTopAppDetail"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="12sp" />
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Still open -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardOpenTasks"
+                style="@style/Widget.GoodIntentions.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:cardCornerRadius="22dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_open_label"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutOpenTasks"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <include
+        android:id="@+id/navBar"
+        layout="@layout/view_bottom_nav" />
+</LinearLayout>

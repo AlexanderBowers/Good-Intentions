@@ -2,33 +2,41 @@ package com.example.goodintentions.ui.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.util.Log
 import android.view.View
+import android.widget.PopupMenu
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import com.example.goodintentions.GoodIntentionsApplication
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.goodintentions.BuildConfig
+import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
 import com.example.goodintentions.databinding.ActivityMainBinding
+import com.example.goodintentions.domain.TrackingStatus
 import com.example.goodintentions.tracking.UsageTrackingService
+import com.example.goodintentions.ui.alert.AlertActivity
+import com.example.goodintentions.ui.alert.AlertExplanationActivity
 import com.example.goodintentions.ui.intentions.TaskListController
-import com.example.goodintentions.utils.applySystemBarPadding
+import com.example.goodintentions.ui.nav.BottomNav
 import com.example.goodintentions.ui.onboarding.OnboardingActivity
 import com.example.goodintentions.ui.routines.RoutineListActivity
-import com.example.goodintentions.ui.settings.SettingsActivity
-import com.example.goodintentions.ui.stats.StatsActivity
 import com.example.goodintentions.utils.PermissionManager
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import android.text.format.DateFormat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.repeatOnLifecycle
-import com.example.goodintentions.domain.TrackingStatus
-import kotlinx.coroutines.delay
 import java.util.Calendar
 import java.util.Date
 
+/**
+ * The Focus tab: routine status, the task queue (TaskListController) and the
+ * composer. Debug builds also get "Test check-in" and a ⋮ menu of DEV tools.
+ */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -38,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "GoodIntentions_Main"
         const val EXTRA_DEV_TICK = "dev_tick"
+        private const val SNOOZE_MINUTES = 15
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,27 +60,60 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.applySystemBarPadding()   // includes the keyboard, for the add box
-        setSupportActionBar(binding.toolbar)
+        applyInsets()
+        BottomNav.attach(this, binding.navBar.bottomNav, R.id.nav_focus)
 
         permissionManager = PermissionManager(this)
         TaskListController(
-            activity       = this,
-            recycler       = binding.recyclerViewIntentions,
-            input          = binding.etNewIntention,
-            addButton      = binding.btnAddIntention,
-            emptyView      = binding.tvEmpty,
+            activity = this,
+            views = TaskListController.Views(
+                emptyView       = binding.tvEmpty,
+                spotlightCard   = binding.cardSpotlight,
+                spotlightText   = binding.tvSpotlightText,
+                spotlightCount  = binding.tvSpotlightCount,
+                spotlightAdded  = binding.tvSpotlightAdded,
+                spotlightDone   = binding.btnSpotlightDone,
+                spotlightRemove = binding.btnSpotlightRemove,
+                upNextHeader    = binding.layoutUpNextHeader,
+                upNextLabel     = binding.tvUpNext,
+                recycler        = binding.recyclerViewIntentions,
+                input           = binding.etNewIntention,
+                addButton       = binding.btnAddIntention
+            ),
             snackbarAnchor = binding.root
         ).attach()
-        binding.layoutStatus.setOnClickListener { startActivity(Intent(this, RoutineListActivity::class.java)) }
+
+        binding.cardStatus.setOnClickListener { startActivity(Intent(this, RoutineListActivity::class.java)) }
+        setupDevTools()
         observeTasksForStatus()
         refreshStatusWhileVisible()
+        handleDevIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleDevIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
         updatePermissionBanner()
         maybeStartTrackingService()
+    }
+
+    /**
+     * Status bar on top; the nav bar handles the bottom inset itself. While the
+     * keyboard is open the nav bar hides so the composer sits right above it.
+     */
+    private fun applyInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.navBar.root.visibility = if (imeVisible) View.GONE else View.VISIBLE
+            view.setPadding(bars.left, bars.top, bars.right, if (imeVisible) ime.bottom else 0)
+            insets
+        }
     }
 
     // ─── Permission banner ────────────────────────────────────────────────────
@@ -116,7 +158,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ─── Status line ──────────────────────────────────────────────────────────
+    // ─── Routine status card ──────────────────────────────────────────────────
 
     /** Re-evaluates the status every 30 s while the screen is visible (routines change by the hour). */
     private fun refreshStatusWhileVisible() {
@@ -130,40 +172,79 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private data class StatusView(
+        val emoji: String,
+        val title: String,
+        val detail: String,
+        val active: Boolean,
+        /** null: no button; true: "Snooze 15m"; false: "Resume". */
+        val snooze: Boolean?
+    )
+
     private suspend fun updateTrackingStatus() {
+        val enforced = configRepository.getActiveResolvedRoutine()
         val status = TrackingStatus.of(
             hasUsageAccess = permissionManager.hasUsageStatsPermission(),
             paused         = configRepository.areCheckInsPaused(),
             nowMs          = System.currentTimeMillis(),
             snoozedUntilMs = configRepository.getSnoozedUntilMs(),
             hasTasks       = configRepository.getTopIntention() != null,
-            enforced       = configRepository.getActiveResolvedRoutine(),
+            enforced       = enforced,
             waitingAt      = waitingForPlace()
         )
-        binding.viewStatusDot.setBackgroundResource(
-            if (status is TrackingStatus.Active) R.drawable.indicator_dot_active else R.drawable.indicator_dot_inactive
-        )
-        // The setup card already says this; don't repeat it on the status line
-        binding.layoutStatus.visibility =
-            if (status == TrackingStatus.NoUsageAccess) android.view.View.GONE else android.view.View.VISIBLE
-        binding.tvTrackingStatus.text = when (status) {
-            TrackingStatus.NoUsageAccess -> getString(R.string.main_status_no_usage)
-            TrackingStatus.Paused        -> getString(R.string.main_status_paused)
-            is TrackingStatus.NotAtPlace -> getString(R.string.main_status_not_at_place, status.placeLabel, status.routineLabel)
-            TrackingStatus.NoTasks       -> getString(R.string.main_status_no_tasks)
-            TrackingStatus.NoRoutineNow  -> noRoutineStatusText()
-            is TrackingStatus.Snoozed    -> getString(
-                R.string.main_status_snoozed,
-                DateFormat.getTimeFormat(this).format(Date(status.untilMs))
-            )
+        // The setup card already says this; don't repeat it in the status card
+        binding.cardStatus.visibility = if (status == TrackingStatus.NoUsageAccess) View.GONE else View.VISIBLE
+        val time = DateFormat.getTimeFormat(this)
+        val v = when (status) {
+            TrackingStatus.NoUsageAccess -> return
+            TrackingStatus.Paused -> StatusView("⏸️", getString(R.string.main_status_title_paused),
+                getString(R.string.main_status_detail_paused), active = false, snooze = null)
+            is TrackingStatus.Snoozed -> StatusView("🌙", getString(R.string.main_status_title_snoozed),
+                getString(R.string.main_status_detail_snoozed, time.format(Date(status.untilMs))), active = false, snooze = false)
+            is TrackingStatus.NotAtPlace -> StatusView("📍",
+                getString(R.string.main_status_title_not_at_place, status.placeLabel),
+                getString(R.string.main_status_detail_not_at_place, status.routineLabel), active = false, snooze = null)
+            TrackingStatus.NoTasks -> StatusView("📝", getString(R.string.main_status_title_no_tasks),
+                getString(R.string.main_status_detail_no_tasks), active = false, snooze = null)
+            TrackingStatus.NoRoutineNow -> StatusView("🕊️", getString(R.string.main_status_title_no_routine),
+                noRoutineStatusText(), active = false, snooze = null)
             is TrackingStatus.Active -> {
-                val until = DateFormat.getTimeFormat(this).format(
-                    Calendar.getInstance().apply {
-                        set(Calendar.HOUR_OF_DAY, status.endHour); set(Calendar.MINUTE, 0)
-                    }.time
+                val until = time.format(Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, status.endHour); set(Calendar.MINUTE, 0)
+                }.time)
+                val place = enforced?.placeId?.let { id -> configRepository.getPlaces().firstOrNull { it.id == id } }
+                StatusView(
+                    status.emoji,
+                    getString(R.string.main_status_title_active, status.name, status.thresholdMinutes),
+                    if (place != null) getString(R.string.main_status_detail_active_at, place.label, until)
+                    else getString(R.string.main_status_detail_active, until),
+                    active = true, snooze = true
                 )
-                getString(R.string.main_status_active, status.emoji, status.name, until, status.thresholdMinutes)
             }
+        }
+        binding.tvStatusEmoji.text = v.emoji
+        binding.tvStatusTitle.text = v.title
+        binding.tvTrackingStatus.text = v.detail
+        binding.viewStatusDot.setBackgroundResource(
+            if (v.active) R.drawable.indicator_dot_active else R.drawable.indicator_dot_inactive
+        )
+        binding.btnSnooze.visibility = if (v.snooze == null) View.GONE else View.VISIBLE
+        if (v.snooze == true) {
+            binding.btnSnooze.setText(R.string.main_snooze_15)
+            binding.btnSnooze.setOnClickListener { setSnooze(SNOOZE_MINUTES) }
+        } else if (v.snooze == false) {
+            binding.btnSnooze.setText(R.string.main_resume)
+            binding.btnSnooze.setOnClickListener { setSnooze(0) }
+        }
+    }
+
+    private fun setSnooze(minutes: Int) {
+        lifecycleScope.launch {
+            configRepository.setSnoozedUntilMs(
+                if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
+            )
+            if (minutes > 0) Toast.makeText(this@MainActivity, R.string.main_snoozed_toast, Toast.LENGTH_SHORT).show()
+            updateTrackingStatus()
         }
     }
 
@@ -174,14 +255,14 @@ class MainActivity : AppCompatActivity() {
         return TrackingStatus.NotAtPlace(place.label, "${routine.emoji} ${routine.name}")
     }
 
-    /** "No routine right now · 🎮 Critical Count starts at 11:00 PM" (or tomorrow / a weekday). */
+    /** "🎮 Critical Count starts at 11:00 PM" (or tomorrow / a weekday). */
     private suspend fun noRoutineStatusText(): String {
         val now  = Calendar.getInstance()
         val next = com.example.goodintentions.domain.ActiveRoutineSelector.nextStart(
             configRepository.routineListFlow.first(),
             now.get(Calendar.DAY_OF_WEEK),
             now.get(Calendar.HOUR_OF_DAY)
-        ) ?: return getString(R.string.main_status_no_routine_none)
+        ) ?: return getString(R.string.main_status_detail_none)
 
         val startCal = (now.clone() as Calendar).apply {
             set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -193,64 +274,106 @@ class MainActivity : AppCompatActivity() {
         val tomorrow = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }.get(Calendar.DAY_OF_YEAR)
         val name = "${next.routine.emoji} ${next.routine.name}"
         return when (startDay) {
-            today    -> getString(R.string.main_status_next_today, name, time)
-            tomorrow -> getString(R.string.main_status_next_tomorrow, name, time)
-            else     -> getString(R.string.main_status_next_day, name,
+            today    -> getString(R.string.main_status_detail_next_today, name, time)
+            tomorrow -> getString(R.string.main_status_detail_next_tomorrow, name, time)
+            else     -> getString(R.string.main_status_detail_next_day, name,
                 java.text.SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format(startCal.time), time)
         }
     }
 
-    // ─── Tasks ────────────────────────────────────────────────────────────────
-
-    /** The status line depends on whether there are tasks, so refresh it when the list changes. */
+    /** The status depends on whether there are tasks, so refresh it when the list changes. */
     private fun observeTasksForStatus() {
         lifecycleScope.launch {
             configRepository.intentionListFlow.collectLatest { updateTrackingStatus() }
         }
     }
 
-    // ─── Menu ─────────────────────────────────────────────────────────────────
+    // ─── DEV tools (debug builds only) ────────────────────────────────────────
 
-    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_main, menu)
-        menu.setGroupVisible(R.id.menu_group_dev, BuildConfig.DEBUG)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_routines   -> startActivity(Intent(this, RoutineListActivity::class.java))
-            R.id.menu_overview   -> startActivity(Intent(this, StatsActivity::class.java))
-            R.id.menu_settings   -> startActivity(Intent(this, SettingsActivity::class.java))
-            R.id.menu_dev_preview -> devPreviewCheckIn()
-            R.id.menu_dev_tick   -> devTick()
-            R.id.menu_dev_reset  -> devReset()
-            R.id.menu_dev_arrive -> devSimulateVisit(inside = true)
-            R.id.menu_dev_leave  -> devSimulateVisit(inside = false)
-            else -> return super.onOptionsItemSelected(item)
+    private fun setupDevTools() {
+        if (!BuildConfig.DEBUG) return
+        binding.btnTestCheckIn.visibility = View.VISIBLE
+        binding.btnDevMenu.visibility = View.VISIBLE
+        binding.btnTestCheckIn.setOnClickListener { devPreviewCheckIn() }
+        binding.btnDevMenu.setOnClickListener { anchor ->
+            PopupMenu(this, anchor).apply {
+                menu.add(0, 1, 0, R.string.main_dev_preview_checkin)
+                menu.add(0, 2, 1, R.string.main_dev_tick)
+                menu.add(0, 3, 2, R.string.main_dev_arrive)
+                menu.add(0, 4, 3, R.string.main_dev_leave)
+                menu.add(0, 5, 4, R.string.main_dev_reset)
+                setOnMenuItemClickListener { item ->
+                    when (item.itemId) {
+                        1 -> devPreviewCheckIn()
+                        2 -> devTick()
+                        3 -> devSimulateVisit(inside = true)
+                        4 -> devSimulateVisit(inside = false)
+                        5 -> devReset()
+                    }
+                    true
+                }
+            }.show()
         }
-        return true
     }
 
-    // ─── DEV tools (debug builds, in the menu) ────────────────────────────────
+    /**
+     * Debug builds: adb hooks for screenshots without tapping around.
+     *   --es dev_open routines|insights|settings|checkin|pause|edit_routine|notes|form|places|apps|onboarding
+     *   --es dev_demo on|off   adds / removes three "Demo:" tasks at the top of the list
+     */
+    private fun handleDevIntent(intent: Intent?) {
+        if (!BuildConfig.DEBUG || intent == null) return
+        intent.getStringExtra("dev_demo")?.let { mode ->
+            intent.removeExtra("dev_demo")
+            lifecycleScope.launch {
+                val now = System.currentTimeMillis()
+                val kept = configRepository.intentionListFlow.first().filterNot { it.text.startsWith("Demo: ") }
+                val demo = if (mode == "on") listOf(
+                    "Demo: Finish reading chapter 4 of Designing Data-Intensive Applications",
+                    "Demo: Reply to Maya's message about Saturday climbing",
+                    "Demo: Prep 15-minute mobility warm-up"
+                ).map { com.example.goodintentions.config.IntentionItem(text = it, createdAtMs = now) } else emptyList()
+                configRepository.updateIntentionList(demo + kept)
+            }
+        }
+        val target = intent.getStringExtra("dev_open") ?: return
+        intent.removeExtra("dev_open")
+        lifecycleScope.launch {
+            val routine = configRepository.routineListFlow.first().firstOrNull()
+            val place = configRepository.getPlaces().firstOrNull()
+            val open: Intent? = when (target) {
+                "routines" -> Intent(this@MainActivity, RoutineListActivity::class.java)
+                "insights" -> Intent(this@MainActivity, com.example.goodintentions.ui.stats.StatsActivity::class.java)
+                "settings" -> Intent(this@MainActivity, com.example.goodintentions.ui.settings.SettingsActivity::class.java)
+                "pause" -> AlertExplanationActivity.newIntent(this@MainActivity, "com.google.android.youtube")
+                "edit_routine" -> Intent(this@MainActivity, com.example.goodintentions.ui.routines.EditRoutineActivity::class.java)
+                    .putExtra(com.example.goodintentions.ui.routines.EditRoutineActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
+                "notes" -> routine?.let { com.example.goodintentions.ui.notes.NotesActivity.viewIntent(this@MainActivity, it.id) }
+                "places" -> if (place != null) com.example.goodintentions.ui.places.PlaceMapActivity.editIntent(this@MainActivity, place.id)
+                            else com.example.goodintentions.ui.places.PlaceMapActivity.newIntent(this@MainActivity)
+                "form" -> routine?.let { com.example.goodintentions.ui.notes.FormBuilderActivity.intent(this@MainActivity, it.form, it.name, it.placeId != null) }
+                "apps" -> Intent(this@MainActivity, com.example.goodintentions.ui.excluded.ExcludedAppsActivity::class.java)
+                "onboarding" -> Intent(this@MainActivity, OnboardingActivity::class.java).putExtra("dev_preview", true)
+                "checkin" -> { devPreviewCheckIn(); null }
+                else -> null
+            }
+            open?.let { startActivity(it) }
+        }
+    }
 
     /** Shows the real check-in screen with sample data (no tracking involved). */
     private fun devPreviewCheckIn() {
         lifecycleScope.launch {
             val routine = configRepository.getActiveResolvedRoutine()
             startActivity(
-                Intent(this@MainActivity, com.example.goodintentions.ui.alert.AlertActivity::class.java)
-                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_TRIGGER_TYPE,
-                        com.example.goodintentions.ui.alert.AlertActivity.TRIGGER_TYPE_THRESHOLD)
-                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
-                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_APP_PACKAGE, "com.google.android.youtube")
-                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_INTENTION_TEXT,
-                        configRepository.getTopIntention()?.text)
-                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
-                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_THRESHOLD_MINUTES,
-                        routine?.alertThresholdMinutes ?: 5)
-                    .putExtra(com.example.goodintentions.ui.alert.AlertActivity.EXTRA_ROUTINE_LABEL,
-                        routine?.let { "${it.emoji} ${it.name}" })
+                Intent(this@MainActivity, AlertActivity::class.java)
+                    .putExtra(AlertActivity.EXTRA_TRIGGER_TYPE, AlertActivity.TRIGGER_TYPE_THRESHOLD)
+                    .putExtra(AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+                    .putExtra(AlertActivity.EXTRA_APP_PACKAGE, "com.google.android.youtube")
+                    .putExtra(AlertActivity.EXTRA_INTENTION_TEXT, configRepository.getTopIntention()?.text)
+                    .putExtra(AlertActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
+                    .putExtra(AlertActivity.EXTRA_THRESHOLD_MINUTES, routine?.alertThresholdMinutes ?: 5)
+                    .putExtra(AlertActivity.EXTRA_ROUTINE_LABEL, routine?.let { "${it.emoji} ${it.name}" })
             )
         }
     }
@@ -268,7 +391,7 @@ class MainActivity : AppCompatActivity() {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
                 .setTitle(if (inside) R.string.main_dev_arrive else R.string.main_dev_leave)
                 .setItems(places.map { it.label }.toTypedArray()) { _, which ->
-                    (application as com.example.goodintentions.GoodIntentionsApplication).appScope.launch {
+                    (application as GoodIntentionsApplication).appScope.launch {
                         com.example.goodintentions.context.PlaceVisitHandler.onTransition(
                             this@MainActivity, places[which].id, inside, simulated = true
                         )

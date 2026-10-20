@@ -87,7 +87,7 @@
             android:taskAffinity=""
             android:launchMode="singleTask"
             android:showOnLockScreen="true"
-            android:theme="@style/Theme.GoodIntentions.Transparent" />
+            android:theme="@style/Theme.GoodIntentions.Alert" />
 
         <!-- Must match FOREGROUND_SERVICE_TYPE_SPECIAL_USE in UsageTrackingService.startForegroundCompat() -->
         <service

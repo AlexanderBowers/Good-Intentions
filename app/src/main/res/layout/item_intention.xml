@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One intention. The first row is outlined in teal and labelled "Shown on check-ins". -->
+<!-- One "Up next" task: queue number · text (+ check-ins so far) · ↑ promote · ✓ done · ✕ remove.
+     Drag to reorder, swipe left to remove. -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -8,8 +9,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
+    app:cardCornerRadius="18dp"
     app:contentPaddingBottom="10dp"
-    app:contentPaddingLeft="14dp"
+    app:contentPaddingLeft="12dp"
     app:contentPaddingRight="8dp"
     app:contentPaddingTop="10dp">
 
@@ -19,14 +21,16 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <ImageView
-            android:id="@+id/ivDragHandle"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_marginEnd="10dp"
-            android:contentDescription="@string/cd_drag_handle"
-            android:src="@drawable/ic_drag_handle"
-            app:tint="@color/on_surface_variant" />
+        <TextView
+            android:id="@+id/tvQueueNumber"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_queue_number"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.GoodIntentions.Mono"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -35,28 +39,27 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvTopLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="2dp"
-                android:text="@string/intentions_top_label"
-                android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                android:textColor="@color/primary"
-                android:textSize="10sp"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/tvIntentionName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/on_surface"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCheckIns"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.GoodIntentions.Mono"
+                android:textColor="?attr/giTextMuted"
+                android:textSize="10sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPromote"
-            style="@style/Widget.GoodIntentions.Button.RowText"
+            style="@style/Widget.GoodIntentions.Button.RowAction"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
@@ -64,11 +67,21 @@
             android:text="↑" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRemove"
-            style="@style/Widget.GoodIntentions.Button.RowText"
+            android:id="@+id/btnDone"
+            style="@style/Widget.GoodIntentions.Button.RowNeutral"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
             android:contentDescription="@string/intentions_cd_done"
             android:text="✓" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRemove"
+            style="@style/Widget.GoodIntentions.Button.RowNeutral"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:contentDescription="@string/main_cd_remove"
+            android:text="✕" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

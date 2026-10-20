@@ -60,9 +60,8 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(R.string.settings_title)
+        com.example.goodintentions.ui.nav.BottomNav.attach(this, binding.navBar.bottomNav, R.id.nav_settings)
+        AppearancePicker(this, binding.toggleMode, binding.layoutPalettes, binding.layoutFonts).bind()
 
         billingManager = BillingManager(applicationContext, lifecycleScope, configRepository)
 
@@ -75,12 +74,8 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val overlay = permissionManager.hasOverlayPermission()
-        binding.btnOverlayPermission.setText(if (overlay) R.string.settings_overlay_granted else R.string.settings_overlay)
-        binding.btnOverlayPermission.isEnabled = !overlay
-        val usage = permissionManager.hasUsageStatsPermission()
-        binding.btnGrantUsageAccess.setText(if (usage) R.string.settings_usage_granted else R.string.settings_grant)
-        binding.btnGrantUsageAccess.isEnabled = !usage
+        showPermission(binding.btnOverlayPermission, permissionManager.hasOverlayPermission())
+        showPermission(binding.btnGrantUsageAccess, permissionManager.hasUsageStatsPermission())
         lifecycleScope.launch {
             // Only re-register when coming back from system settings could have changed
             // something (background access just granted); otherwise just refresh the status.
@@ -91,6 +86,13 @@ class SettingsActivity : AppCompatActivity() {
             lastKnownBackgroundPermission = background
             refreshPlaces()
         }
+    }
+
+    /** "Granted ✓" as a quiet confirmation, or "Grant" as the action. */
+    private fun showPermission(button: com.google.android.material.button.MaterialButton, granted: Boolean) {
+        button.setText(if (granted) R.string.settings_perm_granted else R.string.settings_perm_grant)
+        button.isClickable = !granted
+        button.alpha = 1f
     }
 
     override fun onDestroy() {
@@ -104,6 +106,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.switchCheckIns.isChecked = !configRepository.areCheckInsPaused()
             binding.btnManageExclusions.isEnabled = isPro
             updateProButton(isPro)
+            refreshAppsDetail(isPro)
         }
 
         binding.switchCheckIns.setOnCheckedChangeListener { button, isChecked ->
@@ -121,6 +124,8 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnManageExclusions.setOnClickListener {
             startActivity(Intent(this, ExcludedAppsActivity::class.java))
         }
+        binding.cardApps.setOnClickListener { if (binding.btnManageExclusions.isEnabled) binding.btnManageExclusions.performClick() }
+        binding.btnBackgroundLocation.setOnClickListener { showBackgroundLocationRationale() }
 
         binding.btnOverlayPermission.setOnClickListener {
             permissionManager.requestOverlayPermission(this)
@@ -193,6 +198,13 @@ class SettingsActivity : AppCompatActivity() {
             else             -> View.GONE
         }
         binding.btnAllowAllTheTime.visibility = if (places.isNotEmpty() && !background) View.VISIBLE else View.GONE
+        // Permission health row: only needed once there are places
+        binding.btnBackgroundLocation.setText(when {
+            background        -> R.string.settings_perm_granted
+            places.isEmpty()  -> R.string.settings_perm_not_needed
+            else              -> R.string.settings_perm_allow_always
+        })
+        binding.btnBackgroundLocation.isClickable = !background && places.isNotEmpty()
     }
 
     private fun showPlaceMenu(anchor: View, place: com.example.goodintentions.config.Place) {
@@ -272,6 +284,7 @@ class SettingsActivity : AppCompatActivity() {
             billingManager.proStatus.collectLatest { isPro ->
                 updateProButton(isPro)
                 binding.btnManageExclusions.isEnabled = isPro
+                refreshAppsDetail(isPro)
             }
         }
     }
@@ -293,7 +306,18 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    /** "5 allowed everywhere · Pro" style summary under Allowed & on-open apps. */
+    private fun refreshAppsDetail(isPro: Boolean) {
+        lifecycleScope.launch {
+            binding.tvAppsDetail.text = if (!isPro) getString(R.string.settings_apps_pro)
+            else resources.getQuantityString(R.plurals.settings_apps_allowed, configRepository.getExcludedApps().size,
+                configRepository.getExcludedApps().size)
+        }
+    }
+
     private fun updateProButton(isPro: Boolean) {
+        binding.tvProBadge.text = if (isPro) getString(R.string.settings_pro_unlocked_badge) else "$0.99"
+
         if (isPro) {
             binding.btnUpgradePro.text = getString(R.string.settings_pro_active)
             // Shown as a confirmation rather than a greyed-out button.
@@ -313,8 +337,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.root.setPadding(0, bars.top, 0, 0)
-            binding.scrollViewSettings.setPadding(0, 0, 0, bars.bottom)
+            binding.root.setPadding(bars.left, bars.top, bars.right, 0)
             insets
         }
     }

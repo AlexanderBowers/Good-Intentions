@@ -1,5 +1,6 @@
 package com.example.goodintentions.ui.excluded
 
+import com.example.goodintentions.ui.theme.themeColor
 import android.content.Intent
 import android.content.pm.ResolveInfo
 import android.os.Bundle
@@ -221,8 +222,12 @@ class ExcludedAppsActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val app = getItem(position)
             holder.tvName.text = app.name
-            holder.tvPackage.text = app.packageName
             val pm = holder.itemView.context.packageManager
+            // "Social & video", "Productivity"… (Android's own app category), else the package
+            holder.tvPackage.text = runCatching {
+                val info = pm.getApplicationInfo(app.packageName, 0)
+                android.content.pm.ApplicationInfo.getCategoryTitle(holder.itemView.context, info.category)?.toString()
+            }.getOrNull() ?: app.packageName
             holder.ivIcon.setImageDrawable(
                 runCatching { pm.getApplicationIcon(app.packageName) }.getOrNull()
             )
@@ -248,8 +253,9 @@ class ExcludedAppsActivity : AppCompatActivity() {
         private fun styleSelected(holder: ViewHolder, selected: Boolean) {
             val ctx = holder.itemView.context
             val density = ctx.resources.displayMetrics.density
-            holder.card.strokeColor = androidx.core.content.ContextCompat.getColor(
-                ctx, if (selected) R.color.primary else R.color.outline_variant
+            holder.card.strokeColor = ctx.themeColor(
+                if (selected) androidx.appcompat.R.attr.colorPrimary
+                else com.google.android.material.R.attr.colorOutlineVariant
             )
             holder.card.strokeWidth = ((if (selected) 1.5f else 1f) * density).toInt()
         }

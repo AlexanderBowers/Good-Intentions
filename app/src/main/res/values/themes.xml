@@ -1,41 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  App theme. Colors come from a palette overlay (values/palettes.xml, generated)
+  and type from a font overlay (values/fonts_appearance.xml); Appearance.kt applies
+  the ones chosen in Settings to every screen. Styles here only reference theme
+  attributes, so palettes, fonts and light/dark all follow automatically.
+-->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.GoodIntentions" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryInverse">@color/inverse_primary</item>
-        <!-- Menus, dialogs and sheets use the app's neutral surfaces, not Material's tinted defaults -->
-        <item name="colorSurfaceContainer">@color/surface_container</item>
-        <item name="colorSurfaceContainerLow">@color/surface_container</item>
-        <item name="colorSurfaceContainerHigh">@color/surface_container</item>
-        <item name="colorSurfaceContainerHighest">@color/surface_variant</item>
-        <item name="colorOnPrimary">@color/on_primary</item>
-        <item name="colorPrimaryContainer">@color/primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorOnSecondary">@color/on_secondary</item>
-        <item name="colorSecondaryContainer">@color/secondary_container</item>
-        <item name="colorTertiary">@color/tertiary</item>
-        <item name="colorTertiaryContainer">@color/tertiary_container</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceVariant">@color/surface_variant</item>
-        <item name="colorOnSurface">@color/on_surface</item>
-        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
-        <item name="colorOutline">@color/outline</item>
-        <item name="colorError">@color/error</item>
-        <item name="colorOnError">@color/on_error</item>
-        <item name="android:colorBackground">@color/background</item>
+    <style name="Theme.GoodIntentions" parent="Base.Theme.GoodIntentions.Colors">
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/light_system_bars</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
 
         <item name="shapeAppearanceSmallComponent">@style/ShapeSmall</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeMedium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeLarge</item>
 
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="fontFamily">@font/nunito</item>
-        <!-- Material 3 type scale -->
+        <!-- Default fonts (Editorial); the font overlay replaces these -->
+        <item name="giFontDisplay">@font/display_fraunces</item>
+        <item name="giFontBody">@font/dm_sans</item>
+        <item name="giFontMono">@font/mono</item>
+        <item name="giDisplayTracking">-0.02</item>
+        <!-- Body face as the default text appearance, so a view's own textAppearance
+             (headings in the display face) still wins. A theme-wide fontFamily would
+             override every textAppearance. -->
+        <item name="android:textViewStyle">@style/Widget.GoodIntentions.TextView</item>
+        <item name="editTextStyle">@style/Widget.GoodIntentions.EditText</item>
+        <item name="android:textAppearance">@style/TextAppearance.GoodIntentions.Body</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.GoodIntentions.Body</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.GoodIntentions.Body.Medium</item>
+        <item name="android:textAppearanceLarge">@style/TextAppearance.GoodIntentions.Body.Large</item>
+
+        <!-- Material 3 type scale: display face for display/headline, body face for the rest -->
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.GoodIntentions.M3.DisplaySmall</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.GoodIntentions.M3.HeadlineLarge</item>
         <item name="textAppearanceHeadlineMedium">@style/TextAppearance.GoodIntentions.M3.HeadlineMedium</item>
@@ -49,61 +45,87 @@
         <item name="textAppearanceLabelLarge">@style/TextAppearance.GoodIntentions.M3.LabelLarge</item>
         <item name="textAppearanceLabelMedium">@style/TextAppearance.GoodIntentions.M3.LabelMedium</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.GoodIntentions.M3.LabelSmall</item>
+
+        <item name="materialButtonStyle">@style/Widget.GoodIntentions.Button</item>
+        <item name="chipStyle">@style/Widget.GoodIntentions.Chip</item>
+        <item name="bottomNavigationStyle">@style/Widget.GoodIntentions.BottomNav</item>
     </style>
 
-    <!-- Material 3 type scale in Nunito, so components that set their own text
-         appearance (chips, snackbars, dialogs, toolbars) match the rest of the app. -->
     <style name="TextAppearance.GoodIntentions.M3.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontDisplay</item>
+        <item name="android:fontFamily">?attr/giFontDisplay</item>
+        <item name="android:letterSpacing">?attr/giDisplayTracking</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontDisplay</item>
+        <item name="android:fontFamily">?attr/giFontDisplay</item>
+        <item name="android:letterSpacing">?attr/giDisplayTracking</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontDisplay</item>
+        <item name="android:fontFamily">?attr/giFontDisplay</item>
+        <item name="android:letterSpacing">?attr/giDisplayTracking</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontDisplay</item>
+        <item name="android:fontFamily">?attr/giFontDisplay</item>
+        <item name="android:letterSpacing">?attr/giDisplayTracking</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.BodySmall" parent="TextAppearance.Material3.BodySmall">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
     <style name="TextAppearance.GoodIntentions.M3.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+    </style>
+
+    <style name="TextAppearance.GoodIntentions.Body" parent="TextAppearance.AppCompat.Small">
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+    </style>
+    <style name="TextAppearance.GoodIntentions.Body.Medium" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+    </style>
+    <style name="TextAppearance.GoodIntentions.Body.Large" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="fontFamily">?attr/giFontBody</item>
+    </style>
+    <style name="Widget.GoodIntentions.TextView" parent="Widget.AppCompat.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.GoodIntentions.Body</item>
+    </style>
+    <style name="Widget.GoodIntentions.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="fontFamily">?attr/giFontBody</item>
     </style>
 
     <style name="ShapeSmall" parent="ShapeAppearance.Material3.SmallComponent">
@@ -117,52 +139,103 @@
     </style>
 
     <style name="Theme.GoodIntentions.Alert" parent="Theme.GoodIntentions">
-        <item name="android:windowBackground">@color/alert_gradient_top</item>
+        <item name="android:windowBackground">?attr/giAlertTop</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.GoodIntentions.Onboarding" parent="Theme.GoodIntentions">
-        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+    </style>
+
+    <!-- Bottom navigation: Focus · Routines · Insights · Settings -->
+    <style name="Widget.GoodIntentions.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.GoodIntentions.BottomNav.Indicator</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.GoodIntentions.NavLabel.Active</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.GoodIntentions.NavLabel</item>
+        <item name="itemIconTint">@color/nav_item_tint</item>
+        <item name="itemTextColor">@color/nav_item_tint</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="Widget.GoodIntentions.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorPrimaryContainer</item>
+    </style>
+    <style name="TextAppearance.GoodIntentions.NavLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">?attr/giFontBody</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+    </style>
+    <style name="TextAppearance.GoodIntentions.NavLabel.Active">
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.GoodIntentions.Button" parent="Widget.Material3.Button">
-        <item name="cornerRadius">999dp</item>
-        <item name="android:paddingTop">14dp</item>
-        <item name="android:paddingBottom">14dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="cornerRadius">16dp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
 
     <style name="Widget.GoodIntentions.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">999dp</item>
+        <item name="cornerRadius">16dp</item>
         <item name="android:paddingTop">14dp</item>
         <item name="android:paddingBottom">14dp</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="strokeColor">@color/outline</item>
-        <item name="strokeWidth">1.5dp</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="strokeColor">?attr/colorOutline</item>
+        <item name="strokeWidth">1dp</item>
     </style>
 
     <style name="Widget.GoodIntentions.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="cornerRadius">999dp</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
     </style>
 
-    <!-- Filled tonal button (sage container) used for primary navigation rows -->
+    <!-- Filled tonal button (primary container) used for navigation rows -->
     <style name="Widget.GoodIntentions.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
         <item name="cornerRadius">16dp</item>
         <item name="android:minHeight">54dp</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="backgroundTint">@color/primary_container</item>
-        <item name="android:textColor">@color/on_primary_container</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:paddingStart">18dp</item>
         <item name="android:paddingEnd">18dp</item>
+    </style>
+
+    <!-- Small pill-shaped tonal action ("Done", "Snooze 15m", "Notes") -->
+    <style name="Widget.GoodIntentions.Button.TonalSmall" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">999dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+    </style>
+    <style name="Widget.GoodIntentions.Button.FilledSmall" parent="Widget.Material3.Button">
+        <item name="cornerRadius">999dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+    </style>
+    <style name="Widget.GoodIntentions.Button.NeutralSmall" parent="Widget.GoodIntentions.Button.TonalSmall">
+        <item name="backgroundTint">?attr/colorSurfaceVariant</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
     <!-- Outlined navigation row -->
@@ -171,62 +244,123 @@
         <item name="android:minHeight">52dp</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textColor">@color/on_surface</item>
-        <item name="strokeColor">@color/outline</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="strokeColor">?attr/colorOutline</item>
         <item name="strokeWidth">1dp</item>
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:paddingStart">18dp</item>
         <item name="android:paddingEnd">18dp</item>
     </style>
 
-    <!-- Small uppercase section label ("ASSISTANT STATUS", "SYSTEM PERMISSIONS") -->
+    <!-- Small uppercase section label ("UP NEXT", "SYSTEM PERMISSIONS") -->
     <style name="TextAppearance.GoodIntentions.Eyebrow" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="fontFamily">?attr/giFontBody</item>
     </style>
 
-    <!-- Screen title (in-content header, 22sp extra-bold) -->
+    <!-- Screen title in the display face ("Your Focus Queue", "Routines") -->
     <style name="TextAppearance.GoodIntentions.ScreenTitle" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:textSize">22sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:fontFamily">?attr/giFontDisplay</item>
+        <item name="fontFamily">?attr/giFontDisplay</item>
+        <item name="android:letterSpacing">?attr/giDisplayTracking</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Large display heading (check-in title, onboarding) -->
+    <style name="TextAppearance.GoodIntentions.Display" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">30sp</item>
+        <item name="android:fontFamily">?attr/giFontDisplay</item>
+        <item name="fontFamily">?attr/giFontDisplay</item>
+        <item name="android:letterSpacing">?attr/giDisplayTracking</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Card title in the display face ("Finish chapter 4…" spotlight, card headings) -->
+    <style name="TextAppearance.GoodIntentions.CardTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">?attr/giFontDisplay</item>
+        <item name="fontFamily">?attr/giFontDisplay</item>
+        <item name="android:letterSpacing">?attr/giDisplayTracking</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Monospace for counts and timers ("2 check-ins so far", "00:30") -->
+    <style name="TextAppearance.GoodIntentions.Mono" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">?attr/giFontMono</item>
+        <item name="fontFamily">?attr/giFontMono</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="Widget.GoodIntentions.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/outline_variant</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="strokeWidth">1dp</item>
-        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
         <item name="contentPadding">16dp</item>
     </style>
 
-    <!-- Tinted cards: sage (primary container) and slate (secondary container) -->
+    <!-- Tinted cards: primary container and secondary container -->
     <style name="Widget.GoodIntentions.Card.Primary">
-        <item name="cardBackgroundColor">@color/primary_container</item>
+        <item name="cardBackgroundColor">?attr/colorPrimaryContainer</item>
         <item name="strokeWidth">0dp</item>
     </style>
     <style name="Widget.GoodIntentions.Card.Info">
-        <item name="cardBackgroundColor">@color/secondary_container</item>
-        <item name="strokeColor">@color/outline</item>
+        <item name="cardBackgroundColor">?attr/colorSecondaryContainer</item>
+        <item name="strokeWidth">0dp</item>
     </style>
-    <!-- Highlighted card with a teal outline ("On your list right now") -->
+    <!-- Accent card (Rhythm insight, Pro) -->
+    <style name="Widget.GoodIntentions.Card.Accent">
+        <item name="cardBackgroundColor">?attr/giAccentContainer</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+    <!-- Highlighted card with a primary outline (spotlight task, "On your list right now") -->
     <style name="Widget.GoodIntentions.Card.Highlight">
-        <item name="strokeColor">@color/primary</item>
-        <item name="strokeWidth">1.5dp</item>
+        <item name="strokeColor">?attr/colorPrimary</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="contentPadding">18dp</item>
     </style>
     <style name="Widget.GoodIntentions.Card.Container">
-        <item name="cardBackgroundColor">@color/surface_container</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- Default chip: pill, tonal when selected, no check mark -->
+    <style name="Widget.GoodIntentions.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg_selector</item>
+        <item name="android:textColor">@color/chip_text_selector</item>
+        <item name="chipStrokeColor">@color/chip_stroke_selector</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">999dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.GoodIntentions.Chip</item>
+    </style>
+    <!-- Round day pill (routine editor) -->
+    <style name="Widget.GoodIntentions.Chip.Day">
+        <item name="chipBackgroundColor">@color/day_chip_bg</item>
+        <item name="android:textColor">@color/day_chip_text</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="android:minWidth">40dp</item>
+        <item name="textStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAlignment">center</item>
     </style>
 
     <style name="TextAppearance.GoodIntentions.Chip" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="fontFamily">?attr/giFontBody</item>
         <item name="android:textSize">14sp</item>
     </style>
 

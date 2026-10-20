@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Small filled circle behind the pencil on the routine icon -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/primary" />
-    <stroke android:width="2dp" android:color="@color/surface" />
+    <solid android:color="?attr/colorPrimary" />
+    <stroke android:width="2dp" android:color="?attr/colorSurface" />
 </shape>

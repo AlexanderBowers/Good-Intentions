@@ -1,6 +1,13 @@
 package com.example.goodintentions.ui.alert
 
+import com.example.goodintentions.ui.theme.themeColor
+
+import android.animation.Animator
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Intent
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -92,9 +99,9 @@ class AlertActivity : AppCompatActivity() {
         window.decorView.background = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(
-                ContextCompat.getColor(this, R.color.alert_gradient_top),
-                ContextCompat.getColor(this, R.color.alert_gradient_mid),
-                ContextCompat.getColor(this, R.color.alert_gradient_bot)
+                this.themeColor(R.attr.giAlertTop),
+                this.themeColor(R.attr.giAlertMid),
+                this.themeColor(R.attr.giAlertBot)
             )
         )
 
@@ -113,8 +120,9 @@ class AlertActivity : AppCompatActivity() {
         triggerType = intent.getStringExtra(EXTRA_TRIGGER_TYPE) ?: TRIGGER_TYPE_THRESHOLD
         routineId   = intent.getLongExtra(EXTRA_ROUTINE_ID, -1L).takeIf { it != -1L }
 
+        val minutes = intent.getIntExtra(EXTRA_THRESHOLD_MINUTES, 5).coerceAtLeast(1)
         intent.getStringExtra(EXTRA_ROUTINE_LABEL)?.takeIf { it.isNotBlank() }?.let {
-            binding.tvRoutineLabel.text       = it
+            binding.tvRoutineLabel.text       = getString(R.string.alert_routine_pill, it, minutes)
             binding.tvRoutineLabel.visibility = View.VISIBLE
         }
 
@@ -122,9 +130,46 @@ class AlertActivity : AppCompatActivity() {
         setupGreeting()
         setupTaskCard(intent.getStringExtra(EXTRA_INTENTION_TEXT))
 
-        val minutes = intent.getIntExtra(EXTRA_THRESHOLD_MINUTES, 5).coerceAtLeast(1)
         binding.tvAcknowledgeHint.text = getString(R.string.alert_acknowledge_hint, minutes)
         binding.btnAcknowledge.setOnClickListener { acknowledge() }
+        binding.btnStretch.setOnClickListener { stretchAndReset() }
+        startBreathing()
+    }
+
+    override fun onDestroy() {
+        breathing.forEach { it.cancel() }
+        super.onDestroy()
+    }
+
+    // ─── Breathing halo ───────────────────────────────────────────────────────
+
+    private val breathing = mutableListOf<Animator>()
+
+    /** A slow 5-second in/out: the ring swells and fades, the core breathes with it. */
+    private fun startBreathing() {
+        fun breathe(target: View, vararg holders: PropertyValuesHolder) {
+            breathing += ObjectAnimator.ofPropertyValuesHolder(target, *holders).apply {
+                duration = 2500L
+                repeatMode = ValueAnimator.REVERSE
+                repeatCount = ValueAnimator.INFINITE
+                interpolator = AccelerateDecelerateInterpolator()
+                start()
+            }
+        }
+        breathe(binding.viewHaloRing,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.18f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.18f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.38f, 0.14f))
+        breathe(binding.layoutHaloCore,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.04f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.04f))
+    }
+
+    /** Counts as "Got it", then opens the 30-second Pause & Reset. */
+    private fun stretchAndReset() {
+        recordAcknowledgement()
+        startActivity(AlertExplanationActivity.newIntent(this, appPackage))
+        finish()
     }
 
     /** Home or the app switcher: same as "Got it". (Not called for screen-off or calls.) */
@@ -141,6 +186,11 @@ class AlertActivity : AppCompatActivity() {
 
     /** Records the acknowledgement and closes. Safe to call more than once. */
     private fun acknowledge() {
+        recordAcknowledgement()
+        if (!isFinishing) finish()
+    }
+
+    private fun recordAcknowledgement() {
         if (!acknowledged) {
             acknowledged = true
             startService(UsageTrackingService.acknowledgedIntent(this))
@@ -150,7 +200,6 @@ class AlertActivity : AppCompatActivity() {
                 database.activityEventDao().resolveLastEvent(routine, UsageTrackingService.ACK)
             }
         }
-        if (!isFinishing) finish()
     }
 
     private fun applyWindowInsets() {

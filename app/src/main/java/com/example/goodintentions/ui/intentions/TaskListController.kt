@@ -2,13 +2,14 @@ package com.example.goodintentions.ui.intentions
 
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -20,84 +21,140 @@ import com.example.goodintentions.config.IntentionItem
 import com.example.goodintentions.data.AppDatabase
 import com.example.goodintentions.data.IntentionCompleter
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.Collections
+import java.util.Date
 
 /**
  * File: app/src/main/java/com/example/goodintentions/ui/intentions/TaskListController.kt
  *
- * The task list on the home screen. The top task is what check-ins show, so it is
- * outlined and labelled. ↑ moves a task to the top, drag reorders, ✓ marks it
- * done (recording how many check-ins it took), a left swipe deletes it without
- * counting it as done. Everything saves immediately and can be undone.
+ * The Focus queue on the home screen. The top task is the spotlight card: it's
+ * what check-ins show. The rest are "Up next": ↑ promotes one to the spotlight,
+ * drag reorders, ✓ marks done (recording how many check-ins it took), ✕ or a left
+ * swipe removes without counting it as done. Each task shows how many check-ins
+ * it has had so far. Everything saves immediately and can be undone.
  */
 class TaskListController(
     private val activity: AppCompatActivity,
-    private val recycler: RecyclerView,
-    private val input: EditText,
-    private val addButton: MaterialButton,
-    private val emptyView: View,
+    private val views: Views,
     private val snackbarAnchor: View
 ) {
+    /** The views this controller fills (from activity_main.xml). */
+    class Views(
+        val emptyView: View,
+        val spotlightCard: View,
+        val spotlightText: TextView,
+        val spotlightCount: TextView,
+        val spotlightAdded: TextView,
+        val spotlightDone: MaterialButton,
+        val spotlightRemove: MaterialButton,
+        val upNextHeader: View,
+        val upNextLabel: TextView,
+        val recycler: RecyclerView,
+        val input: EditText,
+        val addButton: MaterialButton
+    )
+
     private val configRepository = (activity.application as GoodIntentionsApplication).configRepository
-    private val completer by lazy {
-        IntentionCompleter(configRepository, AppDatabase.getDatabase(activity.applicationContext))
-    }
+    private val database by lazy { AppDatabase.getDatabase(activity.applicationContext) }
+    private val completer by lazy { IntentionCompleter(configRepository, database) }
+
+    /** The whole list; index 0 is the spotlight, the adapter shows 1..n. */
     private val intentions = mutableListOf<IntentionItem>()
-    private val adapter = IntentionAdapter(intentions, ::promote, ::markDone)
+    private var checkInCounts: Map<String, Int> = emptyMap()
+    private val adapter = UpNextAdapter()
 
     fun attach() {
-        recycler.layoutManager = LinearLayoutManager(activity)
-        recycler.adapter = adapter
+        views.recycler.layoutManager = LinearLayoutManager(activity)
+        views.recycler.adapter = adapter
         attachDragAndSwipe()
         setupInput()
+        views.spotlightDone.setOnClickListener { markDone(0) }
+        views.spotlightRemove.setOnClickListener { removeAt(0) }
         activity.lifecycleScope.launch {
-            configRepository.intentionListFlow.flowWithLifecycle(activity.lifecycle).collectLatest { stored ->
-                intentions.clear()
-                intentions.addAll(stored)
-                adapter.notifyDataSetChanged()
-                updateEmptyState()
-            }
+            configRepository.intentionListFlow
+                .combine(database.activityEventDao().checkInCountsByIntention()) { list, counts ->
+                    list to counts.associate { it.intentionId to it.count }
+                }
+                .flowWithLifecycle(activity.lifecycle)
+                .collectLatest { (stored, counts) ->
+                    intentions.clear()
+                    intentions.addAll(stored)
+                    checkInCounts = counts
+                    render()
+                }
         }
     }
 
     private fun setupInput() {
-        addButton.isEnabled = false
-        input.addTextChangedListener(object : TextWatcher {
+        views.addButton.isEnabled = false
+        views.input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
-                addButton.isEnabled = s?.toString()?.trim()?.isNotEmpty() == true
+                views.addButton.isEnabled = s?.toString()?.trim()?.isNotEmpty() == true
             }
         })
-        addButton.setOnClickListener { addFromInput() }
-        input.setOnEditorActionListener { _, _, _ -> addFromInput(); true }
+        views.addButton.setOnClickListener { addFromInput() }
+        views.input.setOnEditorActionListener { _, _, _ -> addFromInput(); true }
     }
 
     private fun addFromInput() {
-        val text = input.text?.toString()?.trim() ?: return
+        val text = views.input.text?.toString()?.trim() ?: return
         if (text.isEmpty()) return
         intentions.add(IntentionItem(text = text, createdAtMs = System.currentTimeMillis()))
-        adapter.notifyItemInserted(intentions.size - 1)
-        input.text?.clear()
-        updateEmptyState()
+        views.input.text?.clear()
+        render()
         save()
     }
 
+    // ─── Rendering ───────────────────────────────────────────────────────────
+
+    private fun render() {
+        val top = intentions.firstOrNull()
+        views.emptyView.visibility = if (top == null) View.VISIBLE else View.GONE
+        views.spotlightCard.visibility = if (top == null) View.GONE else View.VISIBLE
+        if (top != null) {
+            views.spotlightText.text = top.text
+            val count = checkInCounts[top.id] ?: 0
+            views.spotlightCount.text = activity.resources.getQuantityString(R.plurals.main_checkins_so_far, count, count)
+            views.spotlightCount.visibility = if (count > 0) View.VISIBLE else View.GONE
+            views.spotlightAdded.text = addedLabel(top.createdAtMs)
+        }
+        val rest = intentions.size - 1
+        views.upNextHeader.visibility = if (rest > 0) View.VISIBLE else View.GONE
+        views.upNextLabel.text = activity.getString(R.string.main_up_next, rest.coerceAtLeast(0))
+        adapter.notifyDataSetChanged()
+    }
+
+    /** "Added today, 9:15 AM" / "Added yesterday, …" / "Added Oct 3"; blank for old items. */
+    private fun addedLabel(createdAtMs: Long): String {
+        if (createdAtMs <= 0L) return ""
+        val time = DateFormat.getTimeFormat(activity).format(Date(createdAtMs))
+        return when {
+            DateUtils.isToday(createdAtMs) -> activity.getString(R.string.main_added_today, time)
+            DateUtils.isToday(createdAtMs + DateUtils.DAY_IN_MILLIS) -> activity.getString(R.string.main_added_yesterday, time)
+            else -> activity.getString(R.string.main_added_on,
+                DateUtils.formatDateTime(activity, createdAtMs, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH))
+        }
+    }
+
+    // ─── Actions ─────────────────────────────────────────────────────────────
+
     /** ↑: make this the task check-ins show. */
-    private fun promote(position: Int) {
-        if (position <= 0 || position >= intentions.size) return
-        intentions.add(0, intentions.removeAt(position))
-        adapter.notifyDataSetChanged() // the "Shown on check-ins" highlight moves too
+    private fun promote(index: Int) {
+        if (index <= 0 || index >= intentions.size) return
+        intentions.add(0, intentions.removeAt(index))
+        render()
         save()
     }
 
     /** ✓: finished. Records how many check-ins it took, then removes it (undoable). */
-    private fun markDone(position: Int) {
-        val item = intentions.getOrNull(position) ?: return
+    private fun markDone(index: Int) {
+        val item = intentions.getOrNull(index) ?: return
         activity.lifecycleScope.launch {
             configRepository.updateIntentionList(intentions.toList()) // persist any pending reorder first
             val undo = completer.complete(item)
@@ -107,18 +164,16 @@ class TaskListController(
         }
     }
 
-    /** Swipe: delete without counting it as done (e.g. added by mistake), undoable. */
-    private fun removeAt(position: Int) {
-        if (position !in intentions.indices) return
-        val removed = intentions.removeAt(position)
-        adapter.notifyDataSetChanged()
-        updateEmptyState()
+    /** ✕ / swipe: delete without counting it as done (e.g. added by mistake), undoable. */
+    private fun removeAt(index: Int) {
+        if (index !in intentions.indices) return
+        val removed = intentions.removeAt(index)
+        render()
         save()
         Snackbar.make(snackbarAnchor, activity.getString(R.string.intentions_removed, removed.text), Snackbar.LENGTH_LONG)
             .setAction(R.string.intentions_undo_remove) {
-                intentions.add(position.coerceAtMost(intentions.size), removed)
-                adapter.notifyDataSetChanged()
-                updateEmptyState()
+                intentions.add(index.coerceAtMost(intentions.size), removed)
+                render()
                 save()
             }.show()
     }
@@ -136,12 +191,12 @@ class TaskListController(
                 val fromPos = from.bindingAdapterPosition
                 val toPos   = to.bindingAdapterPosition
                 if (fromPos == RecyclerView.NO_POSITION || toPos == RecyclerView.NO_POSITION) return false
-                Collections.swap(intentions, fromPos, toPos)
+                Collections.swap(intentions, fromPos + 1, toPos + 1)
                 adapter.notifyItemMoved(fromPos, toPos)
                 return true
             }
 
-            // Persist the order and refresh the "shown on check-ins" highlight on release
+            // Persist the order and renumber on release
             override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(recyclerView, viewHolder)
                 recyclerView.post { adapter.notifyDataSetChanged() }
@@ -150,26 +205,21 @@ class TaskListController(
 
             override fun onSwiped(holder: RecyclerView.ViewHolder, direction: Int) {
                 val pos = holder.bindingAdapterPosition
-                if (pos != RecyclerView.NO_POSITION) removeAt(pos)
+                if (pos != RecyclerView.NO_POSITION) removeAt(pos + 1)
             }
-        }).attachToRecyclerView(recycler)
+        }).attachToRecyclerView(views.recycler)
     }
 
-    private fun updateEmptyState() {
-        emptyView.visibility = if (intentions.isEmpty()) View.VISIBLE else View.GONE
-    }
+    // ─── Up next ─────────────────────────────────────────────────────────────
 
-    class IntentionAdapter(
-        private val items: MutableList<IntentionItem>,
-        private val onPromote: (Int) -> Unit,
-        private val onDone: (Int) -> Unit
-    ) : RecyclerView.Adapter<IntentionAdapter.ViewHolder>() {
+    private inner class UpNextAdapter : RecyclerView.Adapter<UpNextAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-            val card: MaterialCardView    = view.findViewById(R.id.cardRow)
-            val tvName: TextView          = view.findViewById(R.id.tvIntentionName)
-            val tvTopLabel: TextView      = view.findViewById(R.id.tvTopLabel)
+            val number: TextView          = view.findViewById(R.id.tvQueueNumber)
+            val name: TextView            = view.findViewById(R.id.tvIntentionName)
+            val checkIns: TextView        = view.findViewById(R.id.tvCheckIns)
             val btnPromote: MaterialButton = view.findViewById(R.id.btnPromote)
+            val btnDone: MaterialButton    = view.findViewById(R.id.btnDone)
             val btnRemove: MaterialButton  = view.findViewById(R.id.btnRemove)
         }
 
@@ -178,24 +228,19 @@ class TaskListController(
         )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            val context = holder.itemView.context
-            val isTop   = position == 0
-            holder.tvName.text           = items[position].text
-            holder.tvTopLabel.visibility = if (isTop) View.VISIBLE else View.GONE
-            holder.btnPromote.visibility = if (isTop) View.GONE else View.VISIBLE
+            val item = intentions[position + 1]
+            holder.number.text = (position + 2).toString()
+            holder.name.text = item.text
+            val count = checkInCounts[item.id] ?: 0
+            holder.checkIns.visibility = if (count > 0) View.VISIBLE else View.GONE
+            holder.checkIns.text = activity.resources.getQuantityString(R.plurals.main_checkins_so_far, count, count)
 
-            val density = context.resources.displayMetrics.density
-            holder.card.strokeColor = ContextCompat.getColor(context, if (isTop) R.color.primary else R.color.outline_variant)
-            holder.card.strokeWidth = ((if (isTop) 1.5f else 1f) * density).toInt()
-
-            holder.btnPromote.setOnClickListener {
-                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(onPromote)
-            }
-            holder.btnRemove.setOnClickListener {
-                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(onDone)
-            }
+            fun index() = holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.plus(1)
+            holder.btnPromote.setOnClickListener { index()?.let(::promote) }
+            holder.btnDone.setOnClickListener { index()?.let(::markDone) }
+            holder.btnRemove.setOnClickListener { index()?.let(::removeAt) }
         }
 
-        override fun getItemCount() = items.size
+        override fun getItemCount() = (intentions.size - 1).coerceAtLeast(0)
     }
 }

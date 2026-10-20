@@ -1,5 +1,7 @@
 package com.example.goodintentions.ui.notes
 
+import com.example.goodintentions.ui.theme.themeColor
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -241,7 +243,7 @@ class FormBuilderActivity : AppCompatActivity() {
                     text = getString(R.string.form_remove_symbol)
                     contentDescription = getString(R.string.form_cd_remove_item)
                     minWidth = 0; minimumWidth = 0
-                    setTextColor(getColor(R.color.on_surface_variant))
+                    setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
                     setOnClickListener {
                         update(id) { f -> set(f, get(f).toMutableList().also { l -> if (i < l.size) l.removeAt(i) }) }
                         rebuild()

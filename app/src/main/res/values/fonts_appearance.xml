@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Font pairings for Settings > Appearance: a display face for headings, a body
+     face for everything else, and a mono face for timers and counts. -->
+<resources>
+    <style name="ThemeOverlay.GoodIntentions.Font.Editorial" parent="">
+        <item name="giFontDisplay">@font/display_fraunces</item>
+        <item name="giFontBody">@font/dm_sans</item>
+        <item name="giFontMono">@font/mono</item>
+        <item name="giDisplayTracking">-0.02</item>
+    </style>
+    <style name="ThemeOverlay.GoodIntentions.Font.Modern" parent="">
+        <item name="giFontDisplay">@font/display_jakarta</item>
+        <item name="giFontBody">@font/inter</item>
+        <item name="giFontMono">@font/mono</item>
+        <item name="giDisplayTracking">-0.025</item>
+    </style>
+    <style name="ThemeOverlay.GoodIntentions.Font.Warm" parent="">
+        <item name="giFontDisplay">@font/display_outfit</item>
+        <item name="giFontBody">@font/plus_jakarta</item>
+        <item name="giFontMono">@font/mono</item>
+        <item name="giDisplayTracking">-0.015</item>
+    </style>
+    <style name="ThemeOverlay.GoodIntentions.Font.Tactile" parent="">
+        <item name="giFontDisplay">@font/display_space_grotesk</item>
+        <item name="giFontBody">@font/inter</item>
+        <item name="giFontMono">@font/mono</item>
+        <item name="giDisplayTracking">-0.03</item>
+    </style>
+    <style name="ThemeOverlay.GoodIntentions.Font.Classic" parent="">
+        <item name="giFontDisplay">@font/display_nunito</item>
+        <item name="giFontBody">@font/nunito</item>
+        <item name="giFontMono">@font/mono</item>
+        <item name="giDisplayTracking">0</item>
+    </style>
+</resources>

@@ -1,5 +1,6 @@
 package com.example.goodintentions.ui.stats
 
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
@@ -15,11 +16,23 @@ import com.example.goodintentions.R
 import com.example.goodintentions.data.ActivityEvent
 import com.example.goodintentions.data.AppDatabase
 import com.example.goodintentions.databinding.ActivityStatsBinding
+import com.example.goodintentions.databinding.ViewStatTileBinding
+import com.example.goodintentions.domain.RhythmInsight
+import com.example.goodintentions.domain.RoutineResolver
 import com.example.goodintentions.domain.TaskStats
+import com.example.goodintentions.ui.nav.BottomNav
+import com.example.goodintentions.ui.theme.themeColor
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
+/**
+ * Insights tab, over the past 7 days (today included): check-ins, tasks done and
+ * check-ins per finished task; a rhythm insight ([RhythmInsight]); check-ins by
+ * day; finished and open tasks with their check-in counts. What's tracked is how
+ * many check-ins a task needs, never how a check-in was answered.
+ */
 class StatsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityStatsBinding
@@ -30,177 +43,217 @@ class StatsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityStatsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-
+        BottomNav.attach(this, binding.navBar.bottomNav, R.id.nav_insights)
         database = AppDatabase.getDatabase(applicationContext)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.root.setPadding(0, bars.top, 0, bars.bottom)
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            binding.root.setPadding(bars.left, bars.top, bars.right, 0)
             insets
         }
+        tile(binding.statCheckins, R.string.stats_tile_checkins, R.string.stats_tile_checkins_detail)
+        tile(binding.statDone, R.string.stats_tile_done, R.string.stats_tile_done_detail)
+        tile(binding.statAverage, R.string.stats_tile_average, R.string.stats_tile_average_detail)
+    }
 
+    override fun onResume() {
+        super.onResume()
         loadStats()
+    }
+
+    private fun tile(t: ViewStatTileBinding, label: Int, detail: Int) {
+        t.tvStatLabel.setText(label)
+        t.tvStatDetail.setText(detail)
+        t.tvStatValue.text = "0"
     }
 
     private fun loadStats() {
         lifecycleScope.launch {
-            val weekStart   = weekStartMs()
-            // Every check-in counts now: there is no "answer" to filter on
-            val events      = database.activityEventDao().getAllEventsForWeek(weekStart).first()
-            val completions = database.intentionCompletionDao().completedSince(weekStart).first()
+            val since       = periodStartMs()
+            val events      = database.activityEventDao().getAllEventsForWeek(since).first()
+            val completions = database.intentionCompletionDao().completedSince(since).first()
             val openTasks   = configRepository.intentionListFlow.first()
             val countsById  = database.activityEventDao().checkInCountsByIntention().first()
                 .associate { it.intentionId to it.count }
 
+            showOpenTasks(openTasks.map { it.text to (countsById[it.id] ?: 0) })
+
             if (events.isEmpty() && completions.isEmpty()) {
                 binding.tvNoData.visibility = View.VISIBLE
-                listOf(binding.layoutSummary, binding.cardAverage, binding.cardFinished,
-                    binding.cardTopApp, binding.cardDailyBreakdown).forEach { it.visibility = View.GONE }
-                showOpenTasks(openTasks.map { it.text to (countsById[it.id] ?: 0) })
+                listOf(binding.layoutSummary, binding.cardFinished, binding.cardDailyBreakdown, binding.cardInsight)
+                    .forEach { it.visibility = View.GONE }
                 return@launch
             }
             binding.tvNoData.visibility = View.GONE
+            binding.layoutSummary.visibility = View.VISIBLE
 
-            binding.tvCheckinCount.text   = events.size.toString()
-            binding.tvTasksDoneCount.text = completions.size.toString()
+            binding.statCheckins.tvStatValue.text = events.size.toString()
+            binding.statDone.tvStatValue.text = completions.size.toString()
+            binding.statAverage.tvStatValue.text =
+                TaskStats.averageCheckIns(completions.map { it.checkInCount })?.let { TaskStats.format(it) } ?: "—"
 
-            // Headline: check-ins per finished task
-            val average = TaskStats.averageCheckIns(completions.map { it.checkInCount })
-            binding.tvAverage.text = average?.let { TaskStats.format(it) } ?: "—"
-            binding.tvAverageDetail.text = if (average != null)
-                resources.getQuantityString(R.plurals.stats_average_detail, completions.size, completions.size)
-            else getString(R.string.stats_average_none)
-
-            // Finished this week, most recent first
             binding.cardFinished.visibility = if (completions.isEmpty()) View.GONE else View.VISIBLE
-            fillTaskRows(binding.layoutFinished, completions.take(10).map { it.text to it.checkInCount })
+            fillTaskRows(binding.layoutFinished, completions.take(10).map { it.text to it.checkInCount }, finished = true)
 
-            showOpenTasks(openTasks.map { it.text to (countsById[it.id] ?: 0) })
+            if (events.isNotEmpty()) {
+                buildDayBars(events)
+                showTopApp(events)
+            } else binding.cardDailyBreakdown.visibility = View.GONE
 
-            // Top check-in app
-            val topApp = events.groupingBy { it.appPackage }.eachCount().maxByOrNull { it.value }
-            if (topApp != null && topApp.key.isNotBlank()) {
-                binding.cardTopApp.visibility = View.VISIBLE
-                binding.tvTopApp.text = runCatching {
-                    packageManager.getApplicationLabel(packageManager.getApplicationInfo(topApp.key, 0)).toString()
-                }.getOrElse { topApp.key.substringAfterLast(".").replaceFirstChar { it.uppercaseChar() } }
-                binding.tvTopAppDetail.text =
-                    resources.getQuantityString(R.plurals.stats_top_app_detail, topApp.value, topApp.value)
-            } else binding.cardTopApp.visibility = View.GONE
-
-            if (events.isNotEmpty()) buildDayBars(events) else binding.cardDailyBreakdown.visibility = View.GONE
+            showInsight(events)
         }
     }
 
-    private fun showOpenTasks(rows: List<Pair<String, Int>>) {
-        binding.cardOpenTasks.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
-        fillTaskRows(binding.layoutOpenTasks, rows)
+    // ─── Rhythm insight ──────────────────────────────────────────────────────
+
+    private suspend fun showInsight(events: List<ActivityEvent>) {
+        val routines = configRepository.routineListFlow.first()
+        val intervals = routines.mapNotNull { r ->
+            RoutineResolver.resolve(r, routines)?.let { r.id to it.alertThresholdMinutes }
+        }.toMap()
+        val suggestion = RhythmInsight.suggest(
+            events.map { RhythmInsight.CheckIn(it.triggeringRoutineId, it.timestamp, it.durationMs) },
+            intervals
+        )
+        val routine = suggestion?.let { s -> routines.firstOrNull { it.id == s.routineId } }
+        if (suggestion == null || routine == null) {
+            binding.cardInsight.visibility = View.GONE
+            return
+        }
+        val name = "${routine.emoji} ${routine.name}"
+        binding.cardInsight.visibility = View.VISIBLE
+        binding.tvInsightTitle.text = getString(R.string.stats_insight_title, name, suggestion.typicalMinutes)
+        binding.tvInsightBody.text = getString(
+            R.string.stats_insight_body,
+            TaskStats.format(kotlin.math.round(suggestion.checkInsPerSitting * 10) / 10.0),
+            suggestion.currentMinutes,
+            suggestion.suggestedMinutes
+        )
+        binding.btnTryInsight.text = getString(R.string.stats_insight_try, suggestion.suggestedMinutes)
+        binding.btnTryInsight.setOnClickListener {
+            lifecycleScope.launch {
+                configRepository.saveRoutine(routine.copy(alertThresholdMinutes = suggestion.suggestedMinutes))
+                binding.cardInsight.visibility = View.GONE
+                Snackbar.make(binding.root,
+                    getString(R.string.stats_insight_applied, name, suggestion.suggestedMinutes), Snackbar.LENGTH_LONG)
+                    .setAnchorView(binding.navBar.root)
+                    .setAction(R.string.intentions_undo_remove) {
+                        lifecycleScope.launch { configRepository.saveRoutine(routine); loadStats() }
+                    }.show()
+            }
+        }
     }
 
-    /** One row per task: its text and a "N check-ins" pill. */
-    private fun fillTaskRows(container: LinearLayout, rows: List<Pair<String, Int>>) {
+    // ─── Tasks ───────────────────────────────────────────────────────────────
+
+    private fun showOpenTasks(rows: List<Pair<String, Int>>) {
+        binding.cardOpenTasks.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
+        fillTaskRows(binding.layoutOpenTasks, rows, finished = false)
+    }
+
+    /** One row per task: ✓ (finished only), its text and an "N check-ins" pill. */
+    private fun fillTaskRows(container: LinearLayout, rows: List<Pair<String, Int>>, finished: Boolean) {
         container.removeAllViews()
-        rows.forEach { (text, count) ->
+        rows.forEachIndexed { i, (text, count) ->
             val row = layoutInflater.inflate(R.layout.item_task_stat, container, false)
+            row.findViewById<TextView>(R.id.tvTaskMark).visibility = if (finished) View.VISIBLE else View.GONE
             row.findViewById<TextView>(R.id.tvTaskText).text = text
             row.findViewById<TextView>(R.id.tvTaskCount).text =
                 resources.getQuantityString(R.plurals.stats_task_checkins, count, count)
+            if (i > 0) container.addView(View(this).apply {
+                setBackgroundColor(themeColor(com.google.android.material.R.attr.colorOutlineVariant))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1)
+            })
             container.addView(row)
         }
     }
 
-    /**
-     * Builds a simple 7-column bar chart — one column per day of the week
-     * (Sun–Sat), scaled to the tallest day. Today's column is highlighted.
-     */
+    private fun showTopApp(events: List<ActivityEvent>) {
+        val top = events.filter { it.appPackage.isNotBlank() }.groupingBy { it.appPackage }.eachCount().maxByOrNull { it.value }
+        if (top == null) { binding.tvTopApp.visibility = View.GONE; return }
+        val label = runCatching {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(top.key, 0)).toString()
+        }.getOrElse { top.key.substringAfterLast(".").replaceFirstChar { it.uppercaseChar() } }
+        binding.tvTopApp.text = getString(R.string.stats_top_app_line, label, top.value)
+        binding.tvTopApp.visibility = View.VISIBLE
+    }
+
+    // ─── Check-ins by day ────────────────────────────────────────────────────
+
+    /** Seven columns, oldest to today, scaled to the busiest day. Tap a column to read it. */
     private fun buildDayBars(events: List<ActivityEvent>) {
-        val labels = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+        val days = (0..6).map { i -> midnight(periodStartMs(), plusDays = i) }
         val counts = IntArray(7)
-        events.forEach { event ->
-            val dow = Calendar.getInstance()
-                .apply { timeInMillis = event.timestamp }
-                .get(Calendar.DAY_OF_WEEK) - 1   // 0=Sun … 6=Sat
-            counts[dow]++
+        events.forEach { e ->
+            val idx = days.indexOfLast { e.timestamp >= it }
+            if (idx >= 0) counts[idx]++
         }
-
-        val maxCount    = counts.max().coerceAtLeast(1)
-        val maxBarPx    = resources.getDimensionPixelSize(R.dimen.fab_bottom_clearance)  // 88dp
-        val minBarPx    = 8
-        val today       = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1
-
+        val dayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
+        val labels = days.map { dayFormat.format(java.util.Date(it)) }
+        val maxCount = counts.max().coerceAtLeast(1)
+        val density = resources.displayMetrics.density
+        val maxBarPx = (96 * density).toInt()
+        val minBarPx = (10 * density).toInt()
         val container = binding.layoutDayBars
         container.removeAllViews()
+        val bars = mutableListOf<View>()
+
+        fun select(i: Int) {
+            binding.tvSelectedDay.text = resources.getQuantityString(R.plurals.stats_day_checkins, counts[i], labels[i], counts[i])
+            bars.forEachIndexed { j, bar ->
+                (bar.background as GradientDrawable).setColor(themeColor(
+                    if (j == i) androidx.appcompat.R.attr.colorPrimary
+                    else com.google.android.material.R.attr.colorPrimaryContainer))
+            }
+        }
 
         for (i in 0..6) {
             val col = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity     = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
-                )
-                setPadding(4, 0, 4, 0)
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                val pad = (3 * density).toInt()
+                setPadding(pad, 0, pad, 0)
+                isClickable = true
+                setOnClickListener { select(i) }
             }
-
-            // Count above bar
-            val countTv = TextView(this).apply {
-                text      = if (counts[i] > 0) counts[i].toString() else ""
-                textSize  = 10f
-                gravity   = Gravity.CENTER
-                setTextColor(getColor(R.color.on_surface_variant))
-            }
-
-            // Bar
-            val barH = if (counts[i] == 0) minBarPx
-                       else (maxBarPx * counts[i] / maxCount).coerceAtLeast(minBarPx)
-            val colorRes = if (i == today) R.color.primary else R.color.primary_container
+            col.addView(TextView(this).apply {
+                text = if (counts[i] > 0) counts[i].toString() else ""
+                textSize = 10f
+                gravity = Gravity.CENTER
+                setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
+            })
+            val barH = if (counts[i] == 0) minBarPx else (maxBarPx * counts[i] / maxCount).coerceAtLeast(minBarPx)
             val bar = View(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, barH
-                ).apply { topMargin = 4 }
-                background = GradientDrawable().apply {
-                    setColor(getColor(colorRes))
-                    cornerRadius = 8f
-                }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, barH)
+                    .apply { topMargin = (4 * density).toInt() }
+                background = GradientDrawable().apply { cornerRadius = 12 * density }
             }
-
-            // Day label below bar
-            val dayTv = TextView(this).apply {
-                text      = labels[i]
-                textSize  = 10f
-                gravity   = Gravity.CENTER
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = 4 }
-                setTextColor(
-                    if (i == today) getColor(R.color.primary)
-                    else getColor(R.color.on_surface_variant)
-                )
-            }
-
-            col.addView(countTv)
+            bars += bar
             col.addView(bar)
-            col.addView(dayTv)
+            col.addView(TextView(this).apply {
+                text = labels[i]
+                textSize = 10f
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (6 * density).toInt() }
+                setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                if (i == 6) setTypeface(typeface, Typeface.BOLD)
+            })
             container.addView(col)
         }
-
+        select(6)
         binding.cardDailyBreakdown.visibility = View.VISIBLE
     }
 
-    /** Returns the timestamp for the start of the current Sunday (00:00:00). */
-    private fun weekStartMs(): Long = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-        set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY)
+    /** Midnight [plusDays] after the day containing [ms] (calendar days, so DST-safe). */
+    private fun midnight(ms: Long, plusDays: Int): Long = Calendar.getInstance().apply {
+        timeInMillis = ms
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        add(Calendar.DAY_OF_YEAR, plusDays)
     }.timeInMillis
 
-    override fun onSupportNavigateUp(): Boolean {
-        onBackPressedDispatcher.onBackPressed()
-        return true
-    }
+    /** Midnight six days ago: the past 7 days including today. */
+    private fun periodStartMs(): Long = midnight(System.currentTimeMillis(), plusDays = -6)
 }

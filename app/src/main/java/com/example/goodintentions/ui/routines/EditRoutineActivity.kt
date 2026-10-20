@@ -1,5 +1,7 @@
 package com.example.goodintentions.ui.routines
 
+import com.example.goodintentions.ui.theme.themeColor
+
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -171,6 +173,7 @@ class EditRoutineActivity : AppCompatActivity() {
         setupApps()
         setupNotes()
         setupSaveButton()
+        setupSections()
 
         // Defaults for a new routine; replaced below when editing
         setupDayChips(selectedDays)
@@ -281,6 +284,36 @@ class EditRoutineActivity : AppCompatActivity() {
         )
     }
 
+    /** When & where · Check-ins · Tasks & notes: one section shown at a time. */
+    private fun setupSections() {
+        val sections = mapOf(
+            R.id.btnSectionWhen to binding.sectionWhen,
+            R.id.btnSectionCheckins to binding.sectionCheckins,
+            R.id.btnSectionTasks to binding.sectionTasks
+        )
+        binding.toggleSection.addOnButtonCheckedListener { _, id, checked ->
+            if (checked) sections.forEach { (btn, view) -> view.visibility = if (btn == id) View.VISIBLE else View.GONE }
+        }
+        binding.btnSaveTop.setOnClickListener { binding.btnSave.performClick() }
+    }
+
+    /** Round day pill: filled when the routine runs that day. */
+    private fun Chip.setChipStyle() {
+        setChipBackgroundColorResource(R.color.day_chip_bg)
+        setTextColor(androidx.core.content.ContextCompat.getColorStateList(context, R.color.day_chip_text))
+        chipStrokeWidth = 0f
+        isCheckedIconVisible = false
+        val d = resources.displayMetrics.density
+        setEnsureMinTouchTargetSize(false)
+        chipMinHeight = 40 * d
+        textStartPadding = 0f; textEndPadding = 0f
+        chipStartPadding = 0f; chipEndPadding = 0f
+        textAlignment = View.TEXT_ALIGNMENT_CENTER
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+        shapeAppearanceModel = shapeAppearanceModel.withCornerSize(20 * d)
+        layoutParams = android.view.ViewGroup.LayoutParams((40 * d).toInt(), (40 * d).toInt())
+    }
+
     // ─── When ─────────────────────────────────────────────────────────────────
 
     private fun setupDayChips(activeDays: Set<Int>) {
@@ -288,6 +321,7 @@ class EditRoutineActivity : AppCompatActivity() {
         binding.chipGroupSchedule.removeAllViews()
         labels.forEach { (day, label) ->
             val chip = Chip(this).apply {
+                setChipStyle()
                 text        = label
                 isCheckable = true
                 isChecked   = day in activeDays
@@ -387,7 +421,7 @@ class EditRoutineActivity : AppCompatActivity() {
         group.addView(Chip(this).apply {
             text = getString(R.string.edit_routine_defaults_add)
             setChipIconResource(R.drawable.ic_add)
-            chipIconTint = androidx.core.content.ContextCompat.getColorStateList(context, R.color.primary)
+            chipIconTint = android.content.res.ColorStateList.valueOf(context.themeColor(androidx.appcompat.R.attr.colorPrimary))
             isChipIconVisible = true
             setOnClickListener { promptDefault(null) }
         })

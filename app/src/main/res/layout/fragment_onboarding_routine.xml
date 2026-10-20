@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
+        android:gravity="start"
         android:orientation="vertical"
         android:paddingHorizontal="28dp"
         android:paddingTop="48dp"
@@ -19,34 +19,40 @@
             android:layout_width="72dp"
             android:layout_height="72dp"
             android:layout_marginBottom="20dp"
-            android:background="@drawable/bg_icon_badge"
+            android:background="@drawable/bg_rounded_badge_tonal"
             android:gravity="center"
             android:importantForAccessibility="no"
             android:text="🗓️"
             android:textSize="34sp" />
 
         <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/onboarding_step_4"
+            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+            android:textColor="?attr/colorPrimary" />
+
+        <TextView
             android:id="@+id/tvRoutineTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:fontFamily="@font/nunito"
-            android:gravity="center"
+            android:gravity="start"
             android:lineSpacingMultiplier="1.1"
             android:text="@string/onboarding_routine_title"
-            android:textColor="@color/on_surface"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textColor="?attr/colorOnSurface"
+            android:textAppearance="@style/TextAppearance.GoodIntentions.Display" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
-            android:fontFamily="@font/nunito"
-            android:gravity="center"
+            android:fontFamily="?attr/giFontBody"
+            android:gravity="start"
             android:lineSpacingMultiplier="1.4"
             android:text="@string/onboarding_routine_body"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp" />
 
         <com.google.android.material.chip.ChipGroup
@@ -65,12 +71,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:hint="@string/onboarding_first_task_hint"
-            app:boxBackgroundColor="@color/surface"
+            app:boxBackgroundColor="?attr/colorSurface"
             app:boxCornerRadiusBottomEnd="14dp"
             app:boxCornerRadiusBottomStart="14dp"
             app:boxCornerRadiusTopEnd="14dp"
             app:boxCornerRadiusTopStart="14dp"
-            app:boxStrokeColor="@color/primary"
+            app:boxStrokeColor="?attr/colorPrimary"
             app:helperText="@string/onboarding_first_task_helper">
 
             <com.google.android.material.textfield.TextInputEditText
