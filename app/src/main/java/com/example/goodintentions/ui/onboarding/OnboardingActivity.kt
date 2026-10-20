@@ -42,7 +42,9 @@ class OnboardingActivity : AppCompatActivity() {
         permissionManager = PermissionManager(this)
 
         lifecycleScope.launch {
-            if (configRepository.isOnboardingComplete()) {
+            // Debug builds: "dev_preview" shows the pages even after setup (screenshots)
+            val preview = com.example.goodintentions.BuildConfig.DEBUG && intent.getBooleanExtra("dev_preview", false)
+            if (configRepository.isOnboardingComplete() && !preview) {
                 goToMain()
                 return@launch
             }

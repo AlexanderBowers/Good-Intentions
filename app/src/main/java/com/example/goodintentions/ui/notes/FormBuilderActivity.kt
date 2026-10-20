@@ -56,6 +56,10 @@ class FormBuilderActivity : AppCompatActivity() {
         }
     }
 
+    private val notificationPermission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { }
+
     private lateinit var binding: ActivityFormBuilderBinding
     private val fields = mutableListOf<FormField>()
     private var original: RoutineForm? = null
@@ -75,6 +79,15 @@ class FormBuilderActivity : AppCompatActivity() {
         fields += start.fields
         binding.switchShowOnArrive.isChecked = start.showLastOnArrive
         binding.switchAskOnLeave.isChecked = start.askOnLeave
+        // These reminders are notifications: ask for permission the moment one is turned on
+        listOf(binding.switchShowOnArrive, binding.switchAskOnLeave).forEach { sw ->
+            sw.setOnCheckedChangeListener { button, on ->
+                if (on && button.isPressed && android.os.Build.VERSION.SDK_INT >= 33 &&
+                    androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
         binding.tvWhenHint.setText(
             if (intent.getBooleanExtra(EXTRA_HAS_PLACE, false)) R.string.form_builder_when_place else R.string.form_builder_when_time
         )

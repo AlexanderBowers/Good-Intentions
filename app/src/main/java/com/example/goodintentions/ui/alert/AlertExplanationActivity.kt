@@ -24,11 +24,14 @@ class AlertExplanationActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_APP_PACKAGE = "app_package"
+        private const val EXTRA_ON_OPEN = "on_open"
         private const val RESET_MS = 30_000L
 
-        fun newIntent(context: Context, appPackage: String?): Intent =
+        /** [onOpen]: the check-in came from opening the app, not from time spent in it. */
+        fun newIntent(context: Context, appPackage: String?, onOpen: Boolean = false): Intent =
             Intent(context, AlertExplanationActivity::class.java)
                 .putExtra(EXTRA_APP_PACKAGE, appPackage)
+                .putExtra(EXTRA_ON_OPEN, onOpen)
     }
 
     private lateinit var binding: ActivityAlertExplanationBinding
@@ -60,8 +63,10 @@ class AlertExplanationActivity : AppCompatActivity() {
                 packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
             }.getOrNull()
         }
+        val onOpen = intent.getBooleanExtra(EXTRA_ON_OPEN, false)
         binding.tvMessage.text = if (appLabel != null)
-            Html.fromHtml(getString(R.string.pause_message_app, appLabel), Html.FROM_HTML_MODE_COMPACT)
+            Html.fromHtml(getString(if (onOpen) R.string.pause_message_open else R.string.pause_message_app, appLabel),
+                Html.FROM_HTML_MODE_COMPACT)
         else getString(R.string.pause_message)
 
         val tips = resources.getStringArray(R.array.pause_tips)

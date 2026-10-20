@@ -76,6 +76,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onResume()
         showPermission(binding.btnOverlayPermission, permissionManager.hasOverlayPermission())
         showPermission(binding.btnGrantUsageAccess, permissionManager.hasUsageStatsPermission())
+        showPermission(binding.btnNotifications, permissionManager.hasNotificationPermission())
         lifecycleScope.launch {
             // Only re-register when coming back from system settings could have changed
             // something (background access just granted); otherwise just refresh the status.
@@ -86,6 +87,25 @@ class SettingsActivity : AppCompatActivity() {
             lastKnownBackgroundPermission = background
             refreshPlaces()
         }
+    }
+
+    /**
+     * Android 13+: ask; if Android won't show the prompt any more (denied before),
+     * open the app's notification settings instead.
+     */
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT < 33) return
+        notificationRequestStartedAt = SystemClock.elapsedRealtime()
+        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    private var notificationRequestStartedAt = 0L
+    private val notificationLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val answeredInstantly = SystemClock.elapsedRealtime() - notificationRequestStartedAt < 500
+        if (!granted && answeredInstantly) {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        }
+        showPermission(binding.btnNotifications, permissionManager.hasNotificationPermission())
     }
 
     /** "Granted ✓" as a quiet confirmation, or "Grant" as the action. */
@@ -126,6 +146,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         binding.cardApps.setOnClickListener { if (binding.btnManageExclusions.isEnabled) binding.btnManageExclusions.performClick() }
         binding.btnBackgroundLocation.setOnClickListener { showBackgroundLocationRationale() }
+        binding.btnNotifications.setOnClickListener { askForNotifications() }
 
         binding.btnOverlayPermission.setOnClickListener {
             permissionManager.requestOverlayPermission(this)

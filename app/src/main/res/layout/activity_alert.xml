@@ -44,14 +44,18 @@
             android:minHeight="16dp" />
 
         <!-- Breathing halo: outer ring pulses slowly, the core breathes with it -->
+        <!-- Room around the ring so it can swell without being clipped -->
         <FrameLayout
-            android:layout_width="168dp"
-            android:layout_height="168dp">
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
             <com.example.goodintentions.ui.alert.HaloRingView
                 android:id="@+id/viewHaloRing"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_width="164dp"
+                android:layout_height="164dp"
+                android:layout_gravity="center"
                 android:alpha="0.38" />
 
             <FrameLayout
@@ -114,19 +118,25 @@
 
                     <TextView
                         android:id="@+id/tvIntentionLabel"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:maxLines="1"
                         android:text="@string/intentions_on_alert"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
                         android:textColor="?attr/colorPrimary"
                         android:textSize="10sp" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
 
                     <TextView
                         android:id="@+id/tvIntentionCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
+                        android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Mono"
                         android:visibility="gone" />
                 </LinearLayout>

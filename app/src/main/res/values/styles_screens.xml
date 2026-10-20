@@ -54,7 +54,10 @@
     <style name="Widget.GoodIntentions.Button.TimeBox" parent="Widget.Material3.Button.TonalButton">
         <item name="cornerRadius">16dp</item>
         <item name="android:minHeight">56dp</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
         <item name="android:fontFamily">?attr/giFontMono</item>
         <item name="backgroundTint">?attr/colorSurfaceVariant</item>
         <item name="android:textColor">?attr/colorOnSurface</item>

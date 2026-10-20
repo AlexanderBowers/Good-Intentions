@@ -143,6 +143,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/edit_routine_tab_when"
+                    android:paddingHorizontal="4dp"
                     android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -152,6 +153,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/edit_routine_tab_checkins"
+                    android:paddingHorizontal="4dp"
                     android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -161,6 +163,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/edit_routine_tab_tasks"
+                    android:paddingHorizontal="4dp"
                     android:textSize="12sp" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -200,7 +203,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginBottom="4dp"
-                        app:chipSpacingHorizontal="5dp" />
+                        app:chipSpacingHorizontal="4dp" />
 
                     <include
                         android:id="@+id/headerWindow"

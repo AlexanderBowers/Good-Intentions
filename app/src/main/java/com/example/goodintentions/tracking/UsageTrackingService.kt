@@ -322,7 +322,9 @@ class UsageTrackingService : Service() {
 
         trackingJob = serviceScope.launch {
             while (isActive) {
-                try { tick() } catch (e: Exception) { Log.e(TAG, "Tick failed", e) }
+                try { tick() }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e } // tracking restarted: not an error
+                catch (e: Exception) { Log.e(TAG, "Tick failed", e) }
                 val interactive = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
                 delay(if (watchingOnOpen && interactive) ON_OPEN_INTERVAL_MS else CHECK_INTERVAL_MS)
             }

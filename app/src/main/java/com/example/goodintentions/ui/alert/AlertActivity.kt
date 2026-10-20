@@ -168,7 +168,7 @@ class AlertActivity : AppCompatActivity() {
     /** Counts as "Got it", then opens the 30-second Pause & Reset. */
     private fun stretchAndReset() {
         recordAcknowledgement()
-        startActivity(AlertExplanationActivity.newIntent(this, appPackage))
+        startActivity(AlertExplanationActivity.newIntent(this, appPackage, onOpen = triggerType == TRIGGER_TYPE_ON_OPEN))
         finish()
     }
 
@@ -289,7 +289,7 @@ class AlertActivity : AppCompatActivity() {
                 binding.tvIntentionLabel.setText(R.string.intentions_on_alert)
                 binding.tvIntentionText.text = item.text
                 binding.tvIntentionCount.visibility = if (count > 0) View.VISIBLE else View.GONE
-                binding.tvIntentionCount.text = resources.getQuantityString(R.plurals.alert_task_checkins, count, count)
+                binding.tvIntentionCount.text = resources.getQuantityString(R.plurals.main_checkins_so_far, count, count)
                 binding.btnIntentionDone.visibility = View.VISIBLE
                 binding.btnIntentionDone.isEnabled = true
             } else {

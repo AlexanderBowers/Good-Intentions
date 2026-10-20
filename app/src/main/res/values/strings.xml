@@ -422,7 +422,7 @@
     <string name="notes_title">%1$s %2$s notes</string>
     <string name="notes_log_new">Fill in notes</string>
     <string name="notes_empty">Nothing saved yet. Fill in your notes after this routine and they\'ll be here next time.</string>
-    <string name="notes_no_form">This routine has no notes form. Set one up in the routine\'s settings.</string>
+    <string name="notes_no_form">No notes form yet. Tap Customize to choose what to keep track of.</string>
     <string name="notes_last_time">Last time · %1$s</string>
     <string name="notes_edit">Edit</string>
     <string name="notes_delete">Delete</string>

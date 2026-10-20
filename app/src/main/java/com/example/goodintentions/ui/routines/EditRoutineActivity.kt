@@ -305,13 +305,13 @@ class EditRoutineActivity : AppCompatActivity() {
         isCheckedIconVisible = false
         val d = resources.displayMetrics.density
         setEnsureMinTouchTargetSize(false)
-        chipMinHeight = 40 * d
+        chipMinHeight = 36 * d
         textStartPadding = 0f; textEndPadding = 0f
         chipStartPadding = 0f; chipEndPadding = 0f
         textAlignment = View.TEXT_ALIGNMENT_CENTER
         setTypeface(typeface, android.graphics.Typeface.BOLD)
-        shapeAppearanceModel = shapeAppearanceModel.withCornerSize(20 * d)
-        layoutParams = android.view.ViewGroup.LayoutParams((40 * d).toInt(), (40 * d).toInt())
+        shapeAppearanceModel = shapeAppearanceModel.withCornerSize(18 * d)
+        layoutParams = android.view.ViewGroup.LayoutParams((36 * d).toInt(), (36 * d).toInt())
     }
 
     // ─── When ─────────────────────────────────────────────────────────────────

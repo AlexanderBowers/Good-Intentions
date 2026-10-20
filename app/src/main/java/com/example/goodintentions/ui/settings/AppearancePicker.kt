@@ -79,7 +79,8 @@ class AppearancePicker(
             })
             column.addView(TextView(activity).apply {
                 text = palette.short
-                textSize = 11f
+                textSize = 10f
+                maxLines = 1
                 gravity = Gravity.CENTER
                 setTextColor(activity.themeColor(
                     if (palette == current) com.google.android.material.R.attr.colorOnSurface

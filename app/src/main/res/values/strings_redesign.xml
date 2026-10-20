@@ -51,6 +51,7 @@
     <!-- Pause & Reset -->
     <string name="pause_title">Pause &amp; Reset</string>
     <string name="pause_message_app">You\'ve been on &lt;b>%1$s&lt;/b> for a while. Thirty seconds of moving resets attention faster than willpower does.</string>
+    <string name="pause_message_open">Before you dive into &lt;b>%1$s&lt;/b>: thirty seconds of moving resets attention faster than willpower does.</string>
     <string name="pause_message">Thirty seconds of moving resets attention faster than willpower does.</string>
     <string name="pause_tip_label">Physical reset</string>
     <string name="pause_tip_why">A small physical change breaks the scroll loop. No need to decide anything yet.</string>
@@ -73,19 +74,20 @@
     <string name="settings_eyebrow">Preferences &amp; privacy</string>
     <string name="settings_privacy_title">100% on-device privacy</string>
     <string name="settings_privacy_body">Your app usage, tasks and places never leave this phone. No accounts, no analytics, no servers.</string>
-    <string name="settings_apps_title">Allowed &amp; on-open apps</string>
+    <string name="settings_apps_title">Allowed apps</string>
     <plurals name="settings_apps_allowed">
         <item quantity="one">%d app allowed everywhere</item>
         <item quantity="other">%d apps allowed everywhere</item>
     </plurals>
     <string name="settings_apps_pro">Pro · choose apps that never trigger check-ins</string>
-    <string name="settings_configure">Configure →</string>
+    <string name="settings_configure">Edit →</string>
     <string name="settings_places_eyebrow">Saved places &amp; geofences</string>
-    <string name="settings_place_here_short">📍 Save where I am</string>
-    <string name="settings_place_map_short">🗺️ Draw on map</string>
+    <string name="settings_place_here_short">📍 Add here</string>
+    <string name="settings_place_map_short">🗺️ Add on map</string>
     <string name="settings_permissions_eyebrow">System permissions health</string>
     <string name="settings_perm_usage">📊  Usage Access</string>
     <string name="settings_perm_overlay">🪟  Display over other apps</string>
+    <string name="settings_perm_notifications">🔔  Notifications (notes reminders)</string>
     <string name="settings_perm_location">🧭  Background location</string>
     <string name="settings_perm_granted">Granted ✓</string>
     <string name="settings_perm_grant">Grant</string>

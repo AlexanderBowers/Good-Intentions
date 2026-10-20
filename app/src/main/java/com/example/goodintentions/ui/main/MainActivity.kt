@@ -292,7 +292,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupDevTools() {
         if (!BuildConfig.DEBUG) return
-        binding.btnTestCheckIn.visibility = View.VISIBLE
+        // "Test check-in" lives in the ⋮ menu (first item) so the title has room
         binding.btnDevMenu.visibility = View.VISIBLE
         binding.btnTestCheckIn.setOnClickListener { devPreviewCheckIn() }
         binding.btnDevMenu.setOnClickListener { anchor ->
