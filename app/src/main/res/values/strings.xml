@@ -479,4 +479,18 @@
     <string name="icon_picture_failed">Couldn\'t use that picture</string>
 
     <string name="cd_help">More about %1$s</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="place_map_title_new">New place</string>
+    <string name="place_map_title_edit">Edit place</string>
+    <string name="place_map_size">Size</string>
+    <string name="place_map_hint">Drag the map to move the circle.</string>
+    <string name="place_map_radius">%1$d m radius</string>
+    <string name="place_map_my_location">Go to my location</string>
+    <string name="place_map_tiles_note">Map © OpenFreeMap, OpenStreetMap. Your places stay on this phone.</string>
+    <string name="place_map_locating">Finding you…</string>
+    <string name="edit_routine_where_pick_map">+ Draw on a map…</string>
+    <string name="places_add_map">Draw a place on a map</string>
+    <string name="places_edit_map">Edit on map</string>
+    <string name="places_radius">%1$d m</string>
 </resources>

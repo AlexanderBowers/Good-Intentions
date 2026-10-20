@@ -28,6 +28,7 @@ import com.example.goodintentions.ui.excluded.ExcludedAppsActivity
 import com.example.goodintentions.ui.notes.FormBuilderActivity
 import com.example.goodintentions.ui.notes.NotesActivity
 import com.example.goodintentions.ui.places.PlaceDialogs
+import com.example.goodintentions.ui.places.PlaceMapActivity
 import com.example.goodintentions.utils.applySystemBarPadding
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -119,6 +120,18 @@ class EditRoutineActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) {
             allowedPackages = selectedPackages(result.data)
             updateAppSummaries()
+        }
+    }
+
+    private val drawPlace = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val id = PlaceMapActivity.placeIdFrom(result.resultCode, result.data) ?: return@registerForActivityResult
+        lifecycleScope.launch {
+            places  = configRepository.getPlaces()
+            placeId = id
+            updatePlaceLabel()
+            if (PlaceMapActivity.needsBackground(result.data)) PlaceDialogs.explainBackgroundLocation(this@EditRoutineActivity)
         }
     }
 
@@ -320,10 +333,11 @@ class EditRoutineActivity : AppCompatActivity() {
 
     private val isChildRoutine get() = existingRoutine?.parentId != null
 
-    /** Anywhere (or "same as parent"), each saved place, or save where you are now. */
+    /** Anywhere (or "same as parent"), each saved place, draw one on a map, or save where you are now. */
     private fun showPlaceChoices() {
         val anywhere = getString(if (isChildRoutine) R.string.edit_routine_where_parent else R.string.edit_routine_where_anywhere)
-        val labels = listOf(anywhere) + places.map { it.label } + getString(R.string.edit_routine_where_add)
+        val labels = listOf(anywhere) + places.map { it.label } +
+            getString(R.string.edit_routine_where_pick_map) + getString(R.string.edit_routine_where_add)
         val checked = places.indexOfFirst { it.id == placeId }.let { if (it < 0) 0 else it + 1 }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.edit_routine_where_label)
@@ -331,6 +345,7 @@ class EditRoutineActivity : AppCompatActivity() {
                 dialog.dismiss()
                 when (which) {
                     0 -> { placeId = null; updatePlaceLabel() }
+                    labels.lastIndex - 1 -> drawPlace.launch(PlaceMapActivity.newIntent(this))
                     labels.lastIndex -> PlaceDialogs.addPlaceHere(this) { place ->
                         places = places + place; placeId = place.id; updatePlaceLabel()
                     }

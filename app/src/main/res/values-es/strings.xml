@@ -484,4 +484,18 @@
     <string name="icon_picture_failed">No se pudo usar esa foto</string>
 
     <string name="cd_help">Más sobre %1$s</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="place_map_title_new">Nuevo lugar</string>
+    <string name="place_map_title_edit">Editar lugar</string>
+    <string name="place_map_size">Tamaño</string>
+    <string name="place_map_hint">Arrastra el mapa para mover el círculo.</string>
+    <string name="place_map_radius">radio de %1$d m</string>
+    <string name="place_map_my_location">Ir a mi ubicación</string>
+    <string name="place_map_tiles_note">Mapa © OpenFreeMap, OpenStreetMap. Tus lugares se quedan en este teléfono.</string>
+    <string name="place_map_locating">Buscándote…</string>
+    <string name="edit_routine_where_pick_map">+ Dibujar en un mapa…</string>
+    <string name="places_add_map">Dibujar un lugar en un mapa</string>
+    <string name="places_edit_map">Editar en el mapa</string>
+    <string name="places_radius">%1$d m</string>
 </resources>

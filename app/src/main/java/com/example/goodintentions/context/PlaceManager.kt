@@ -76,6 +76,17 @@ class PlaceManager(context: Context) {
     suspend fun moveToHere(place: Place): SaveResult =
         saveHere { lat, lng -> place.copy(latitude = lat, longitude = lng) }
 
+    /**
+     * Saves a place drawn on the map (new or edited) and re-registers geofences.
+     * Whether the user is inside comes from the geofence's initial trigger.
+     * Returns true if geofences are active.
+     */
+    suspend fun savePlace(place: Place): Boolean {
+        config.savePlace(place)
+        HomeEventLog.add(appContext, "Place drawn on map: ${place.name} (${place.radiusMeters.toInt()} m)")
+        return registerGeofences()
+    }
+
     suspend fun deletePlace(place: Place) {
         runCatching { geofenceClient.removeGeofences(listOf(geofenceId(place.id))).awaitTask() }
         config.deletePlace(place.id)

@@ -100,6 +100,9 @@ dependencies {
 
     // Background & Location (RESTORED)
     implementation(libs.play.services.location)
+    // Map for drawing a place's perimeter (OpenFreeMap tiles, no API key). The OpenGL
+    // build: the default Vulkan one crashes on emulators and some older phones.
+    implementation(libs.maplibre)
     implementation(libs.work.runtime.ktx)
 
     // Unit tests

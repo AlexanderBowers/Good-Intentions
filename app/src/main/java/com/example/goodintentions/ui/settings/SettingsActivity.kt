@@ -149,7 +149,20 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnAddPlace.setOnClickListener {
             PlaceDialogs.addPlaceHere(this) { lifecycleScope.launch { refreshPlaces() } }
         }
+        binding.btnAddPlaceMap.setOnClickListener {
+            drawPlace.launch(com.example.goodintentions.ui.places.PlaceMapActivity.newIntent(this))
+        }
         binding.btnAllowAllTheTime.setOnClickListener { showBackgroundLocationRationale() }
+    }
+
+    /** Back from drawing or editing a place on the map. */
+    private val drawPlace = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val map = com.example.goodintentions.ui.places.PlaceMapActivity
+        if (map.placeIdFrom(result.resultCode, result.data) == null) return@registerForActivityResult
+        lifecycleScope.launch { refreshPlaces() }
+        if (map.needsBackground(result.data)) PlaceDialogs.explainBackgroundLocation(this)
     }
 
     /** One row per place ("You're here" / "Away", used by N routines) plus a ⋮ menu. */
@@ -166,6 +179,7 @@ class SettingsActivity : AppCompatActivity() {
             val used = routines.count { it.placeId == place.id }
             row.tvPlaceDetail.text = listOf(
                 getString(if (place.id in inside) R.string.places_here else R.string.places_away),
+                getString(R.string.places_radius, place.radiusMeters.toInt()),
                 resources.getQuantityString(R.plurals.places_used_by, used, used)
             ).joinToString(" · ")
             row.btnPlaceMenu.setOnClickListener { v -> showPlaceMenu(v, place) }
@@ -182,9 +196,14 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showPlaceMenu(anchor: View, place: com.example.goodintentions.config.Place) {
         val menu = android.widget.PopupMenu(this, anchor)
-        menu.menu.add(0, 1, 0, R.string.places_move_here)
-        menu.menu.add(0, 2, 1, R.string.places_delete)
+        menu.menu.add(0, 3, 0, R.string.places_edit_map)
+        menu.menu.add(0, 1, 1, R.string.places_move_here)
+        menu.menu.add(0, 2, 2, R.string.places_delete)
         menu.setOnMenuItemClickListener { item ->
+            if (item.itemId == 3) {
+                drawPlace.launch(com.example.goodintentions.ui.places.PlaceMapActivity.editIntent(this, place.id))
+                return@setOnMenuItemClickListener true
+            }
             lifecycleScope.launch {
                 when (item.itemId) {
                     1 -> when (val r = placeManager.moveToHere(place)) {

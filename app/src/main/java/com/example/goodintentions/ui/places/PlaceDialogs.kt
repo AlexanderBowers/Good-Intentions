@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  */
 object PlaceDialogs {
 
-    private val EMOJIS = listOf("🏠", "🏢", "🥋", "🏋️", "📚", "☕", "🌳", "📍")
+    val EMOJIS = listOf("🏠", "🏢", "🥋", "🏋️", "📚", "☕", "🌳", "📍")
 
     /** Asks for a name and icon, then saves the current location. [onSaved] gets the new place. */
     fun addPlaceHere(activity: AppCompatActivity, suggestedName: String = "", onSaved: (Place) -> Unit) {

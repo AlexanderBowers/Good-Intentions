@@ -27,6 +27,7 @@ espresso             = "3.7.0"
 testCore             = "1.6.1"
 material3 = "1.4.0"
 cardview = "1.0.0"
+maplibre = "13.6.1"
 
 [libraries]
 # UI
@@ -41,6 +42,7 @@ viewpager2                   = { group = "androidx.viewpager2",              nam
 lifecycle-viewmodel          = { group = "androidx.lifecycle",                name = "lifecycle-viewmodel-ktx",    version.ref = "lifecycle" }
 lifecycle-runtime            = { group = "androidx.lifecycle",                name = "lifecycle-runtime-ktx",      version.ref = "lifecycle" }
 activity-ktx                 = { group = "androidx.activity",                 name = "activity-ktx",               version.ref = "activity" }
+maplibre                     = { group = "org.maplibre.gl",                   name = "android-sdk-opengl",         version.ref = "maplibre" }
 fragment-ktx                 = { group = "androidx.fragment",                 name = "fragment-ktx",               version.ref = "fragment" }
 navigation-fragment          = { group = "androidx.navigation",               name = "navigation-fragment-ktx",    version.ref = "navigation" }
 navigation-ui                = { group = "androidx.navigation",               name = "navigation-ui-ktx",          version.ref = "navigation" }
