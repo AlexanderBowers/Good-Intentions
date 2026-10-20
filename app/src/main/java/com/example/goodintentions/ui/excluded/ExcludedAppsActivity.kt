@@ -23,7 +23,8 @@ import kotlinx.coroutines.withContext
 import com.example.goodintentions.utils.applySystemBarPadding
 
 /**
- * Pro-only screen: lets users exclude specific apps from triggering focus alerts.
+ * Pro-only screen: "Allowed apps" — apps that never trigger check-ins, in any routine.
+ * Also used in pick mode by the routine editor (on-open apps, the routine's allowed apps).
  *
  * Key architectural decision: We use queryIntentActivities(ACTION_MAIN + CATEGORY_LAUNCHER)
  * instead of getInstalledApplications(). This approach:
@@ -43,11 +44,13 @@ class ExcludedAppsActivity : AppCompatActivity() {
         const val EXTRA_PICK_MODE = "pick_mode"
         const val EXTRA_SELECTED  = "selected_packages"
         const val EXTRA_TITLE     = "title"
+        const val EXTRA_SUBTITLE  = "subtitle"
 
-        fun pickIntent(context: android.content.Context, title: String, selected: Set<String>): Intent =
+        fun pickIntent(context: android.content.Context, title: String, selected: Set<String>, subtitle: String? = null): Intent =
             Intent(context, ExcludedAppsActivity::class.java)
                 .putExtra(EXTRA_PICK_MODE, true)
                 .putExtra(EXTRA_TITLE, title)
+                .putExtra(EXTRA_SUBTITLE, subtitle)
                 .putStringArrayListExtra(EXTRA_SELECTED, ArrayList(selected))
     }
 
@@ -75,7 +78,8 @@ class ExcludedAppsActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.excluded_title)
-        if (pickMode) binding.tvSubtitle.setText(R.string.excluded_pick_subtitle)
+        if (pickMode) binding.tvSubtitle.text =
+            intent.getStringExtra(EXTRA_SUBTITLE) ?: getString(R.string.excluded_pick_subtitle)
 
         adapter = AppAdapter { app, isChecked ->
             app.isExcluded = isChecked

@@ -49,6 +49,18 @@
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
+    <!-- One-line helper under a section label (8 words or fewer; "?" has the rest) -->
+    <style name="TextAppearance.GoodIntentions.Helper" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+    </style>
+
+    <!-- Round picture (routine icon) -->
+    <style name="ShapeAppearance.GoodIntentions.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <!-- Small status pills -->
     <style name="Widget.GoodIntentions.Pill" parent="">
         <item name="android:paddingStart">10dp</item>

@@ -56,7 +56,7 @@
     <string name="intentions_on_alert">On your list right now</string>
 
     <string name="routines_title">Routines</string>
-    <string name="routines_subtitle">Set different check-in intervals and schedules for different parts of your day.</string>
+    <string name="routines_subtitle">Check-in rules for each part of your day.</string>
     <string name="routines_active_now">Active now</string>
     <string name="routines_auto_label">Scheduled</string>
     <string name="routines_add">New routine</string>
@@ -73,7 +73,6 @@
     <string name="edit_routine_title_new">New routine</string>
     <string name="edit_routine_name_required">Give your routine a name</string>
     <string name="edit_routine_name_hint">Routine name</string>
-    <string name="edit_routine_emoji_label">Icon</string>
     <string name="edit_routine_days_label">Active days</string>
     <string name="edit_routine_hours_label">Active hours</string>
     <string name="edit_routine_threshold_label">Check-in interval</string>
@@ -88,8 +87,8 @@
     <string name="settings_active_hours">When to check in</string>
     <string name="settings_background">Background check-in assistant</string>
     <string name="settings_background_desc">Pause or resume all check-ins. No app activity is monitored while paused.</string>
-    <string name="settings_excluded">Intentional apps list (Pro)</string>
-    <string name="settings_excluded_desc">These won\'t trigger a check-in.</string>
+    <string name="settings_excluded">Allowed apps (Pro)</string>
+    <string name="settings_excluded_desc">Never trigger a check-in, in any routine.</string>
     <string name="settings_upgrade">Unlock Pro · %1$s</string>
     <string name="settings_upgrade_default">Unlock Pro · $0.99</string>
     <string name="settings_restore">Restore purchase</string>
@@ -98,7 +97,7 @@
     <string name="settings_privacy_note" formatted="false">100% on-device. No analytics, no servers, no ads.</string>
 
     <string name="pro_title">Unlock Pro</string>
-    <string name="pro_desc">Custom routines, weekly pattern overview, and intentional app exclusions. One-time purchase.</string>
+    <string name="pro_desc">Custom routines, weekly pattern overview, and allowed apps. One-time purchase.</string>
     <string name="pro_success">Pro unlocked. Thank you for supporting the app.</string>
     <string name="pro_failed">Something went wrong — please try again.</string>
     <string name="pro_restored">Purchase restored.</string>
@@ -114,8 +113,8 @@
     <string name="onboarding_p3_cta">Start with this one</string>
     <string name="onboarding_done">Let\'s go 🚀</string>
 
-    <string name="excluded_title">Intentional apps</string>
-    <string name="excluded_subtitle">Selected apps are treated as intentional utility or reference apps and will not trigger time check-ins.</string>
+    <string name="excluded_title">Allowed apps</string>
+    <string name="excluded_subtitle">These apps never trigger check-ins, in any routine.</string>
     <string name="excluded_search">Filter installed apps…</string>
     <string name="excluded_save">Save selection</string>
     <string name="excluded_count">%1$d apps found</string>
@@ -133,14 +132,14 @@
 
     <string name="excluded_empty">No apps added yet. Tap + to add one.</string>
 
-    <string name="cd_check_excluded">Mark app as intentional — won\'t trigger check-ins</string>
-    <string name="cd_exclude_toggle">Mark app as intentional — won\'t trigger check-ins</string>
+    <string name="cd_check_excluded">Allow app — it won\'t trigger check-ins</string>
+    <string name="cd_exclude_toggle">Allow app — it won\'t trigger check-ins</string>
     <string name="cd_drag_handle">Drag to reorder intention</string>
     <string name="cd_routine_toggle">Toggle routine active</string>
     <string name="cd_checkin_count">Number of check-ins today</string>
     <string name="cd_add_intention">Add intention</string>
     <string name="cd_delete_intention">Delete intention</string>
-    <string name="cd_add_excluded_app_btn">Add app to intentional list</string>
+    <string name="cd_add_excluded_app_btn">Add an allowed app</string>
     <string name="cd_app_icon_excluded">App icon</string>
     <string name="btn_remove_app">Remove</string>
 
@@ -222,10 +221,9 @@
     <string name="settings_overlay_granted">Display over apps enabled ✓</string>
 
     <!-- Edit routine: on-open prompts -->
-    <string name="edit_routine_on_open_label">Immediate intention check on open</string>
-    <string name="edit_routine_on_open_desc">Prompt right when selected apps open, before the regular timer begins.</string>
-    <string name="edit_routine_on_open_none">No apps selected for on-open check-in</string>
-    <string name="edit_routine_on_open_choose">Choose apps</string>
+    <string name="edit_routine_on_open_label">Check in on open</string>
+    <string name="edit_routine_on_open_desc">Ask right away when these open.</string>
+    <string name="edit_routine_on_open_none">None</string>
     <string name="edit_routine_on_open_picker_title">Check in when I open…</string>
 
     <!-- Main screen status line -->
@@ -268,14 +266,14 @@
         <item quantity="one">%d check-in this week</item>
         <item quantity="other">%d check-ins this week</item>
     </plurals>
-    <string name="excluded_pick_subtitle">Selected apps get a quick intention check as soon as you open them during this routine.</string>
+    <string name="excluded_pick_subtitle">Selected apps get a check-in as soon as they open.</string>
     <plurals name="excluded_count_listed">
         <item quantity="one">%d app listed</item>
         <item quantity="other">%d apps listed</item>
     </plurals>
     <plurals name="excluded_saved">
-        <item quantity="one">Saved · %d intentional app</item>
-        <item quantity="other">Saved · %d intentional apps</item>
+        <item quantity="one">Saved · %d allowed app</item>
+        <item quantity="other">Saved · %d allowed apps</item>
     </plurals>
     <string name="settings_section_assistant">Check-in assistant</string>
     <string name="settings_section_permissions">System permissions</string>
@@ -349,7 +347,7 @@
     <string name="places_cd_menu">Place options</string>
     <string name="places_home_name">Home</string>
     <string name="edit_routine_where_label">Where</string>
-    <string name="edit_routine_where_desc">Only check in while you\'re at this place.</string>
+    <string name="edit_routine_where_desc">Only check in at this place.</string>
     <string name="edit_routine_where_anywhere">Anywhere</string>
     <string name="edit_routine_where_parent">Same as parent routine</string>
     <string name="edit_routine_where_add">+ Save where I am now…</string>
@@ -440,13 +438,45 @@
     <string name="notes_saved">Notes saved</string>
     <string name="notes_save">Save notes</string>
     <string name="edit_routine_notes_label">Notes</string>
-    <string name="edit_routine_notes_desc">Optional. Keep your own notes for this routine, like what you covered in class or your sets and weights. If you want, it can also show last time\'s notes when the routine starts, or remind you to fill them in when it ends.</string>
-    <string name="edit_routine_notes_none">No notes form</string>
+    <string name="edit_routine_notes_desc">Optional notes for this routine.</string>
     <string name="edit_routine_notes_set_up">Set up notes</string>
-    <string name="edit_routine_notes_edit">Edit notes form</string>
     <string name="edit_routine_notes_view">View notes</string>
     <string name="edit_routine_notes_on_start">Shows last time\'s notes when it starts</string>
     <string name="edit_routine_notes_on_end">Asks when it ends</string>
     <string name="routines_notes">Notes</string>
     <string name="form_remove_symbol" translatable="false">✕</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="excluded_pick_allowed_subtitle">Selected apps never trigger check-ins during this routine.</string>
+    <string name="edit_routine_icon_cd">Change icon</string>
+    <string name="edit_routine_when_where">When &amp; where</string>
+    <string name="edit_routine_days_help">The routine repeats each week on the days you pick. On other days it does nothing.</string>
+    <string name="edit_routine_window_help">Check-ins only happen between these times. If the end is earlier than the start, the window runs overnight, like 10 PM to 6 AM.</string>
+    <string name="edit_routine_where_help">Pick a saved place and the routine only runs while you\'re there. Anywhere runs it wherever you are. Add or remove places in Settings › Places.</string>
+    <string name="edit_routine_defaults_label">Default intentions</string>
+    <string name="edit_routine_defaults_desc">Added to your tasks when this starts.</string>
+    <string name="edit_routine_defaults_help">Each time this routine starts (its hours begin, you arrive at its place, or you switch it on), these go to the top of your task list, so check-ins remind you of them. One that\'s already on the list isn\'t added twice.</string>
+    <string name="edit_routine_defaults_add">Add</string>
+    <string name="edit_routine_defaults_add_title">Default intention</string>
+    <string name="edit_routine_defaults_remove_cd">Remove %1$s</string>
+    <string name="edit_routine_checkins_label">Check-ins</string>
+    <string name="edit_routine_threshold_desc">Minutes in one app before a check-in.</string>
+    <string name="edit_routine_threshold_help">How long you can stay in one app before a check-in. Leaving for under 90 seconds and coming back keeps the count going. If several routines are on at once, the shortest interval wins.</string>
+    <string name="edit_routine_on_open_help">When one of these apps opens during this routine, you get a check-in right away, before the regular timer starts. Coming back to it within 90 seconds doesn\'t ask again.</string>
+    <string name="edit_routine_allowed_label">Allowed apps</string>
+    <string name="edit_routine_allowed_desc">Never trigger check-ins in this routine.</string>
+    <string name="edit_routine_allowed_help">Some phone use is part of the routine, like YouTube at the gym. Apps here never trigger check-ins while this routine is on. Apps in Settings › Allowed apps are allowed in every routine.</string>
+    <string name="edit_routine_allowed_picker_title">Allowed in this routine</string>
+    <string name="edit_routine_allowed_everywhere">Also allowed everywhere: %1$s</string>
+    <string name="edit_routine_allowed_pro">Pro</string>
+    <string name="edit_routine_notes_help">Keep your own notes for this routine, like what you covered in class or your sets and weights. If you want, it can also show last time\'s notes when the routine starts, or remind you to fill them in when it ends.</string>
+    <string name="help_got_it">Got it</string>
+    <string name="icon_sheet_title">Icon</string>
+    <string name="icon_sheet_search">Search, or type any emoji</string>
+    <string name="icon_sheet_add_picture">Add picture</string>
+    <string name="icon_sheet_remove_picture">Remove picture</string>
+    <string name="icon_sheet_no_results">No match. Type an emoji with your keyboard.</string>
+    <string name="icon_picture_failed">Couldn\'t use that picture</string>
+
+    <string name="cd_help">More about %1$s</string>
 </resources>

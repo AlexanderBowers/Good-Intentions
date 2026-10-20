@@ -60,7 +60,7 @@
 
     <!-- Rutinas / Perfiles (Pro) -->
     <string name="routines_title">Rutinas</string>
-    <string name="routines_subtitle">Define intervalos y horarios de revisión distintos para cada parte del día.</string>
+    <string name="routines_subtitle">Reglas de revisión para cada parte del día.</string>
     <string name="routines_active_now">Activa ahora</string>
     <string name="routines_auto_label">Programada</string>
     <string name="routines_add">Nueva rutina</string>
@@ -82,8 +82,8 @@
     <string name="settings_active_hours">Cuándo hacer check-in</string>
     <string name="settings_background">Asistente de revisiones en segundo plano</string>
     <string name="settings_background_desc">Pausa o reanuda todas las revisiones. No se supervisa ninguna app mientras está en pausa.</string>
-    <string name="settings_excluded">Lista de apps intencionales (Pro)</string>
-    <string name="settings_excluded_desc">Estas no activarán un check-in.</string>
+    <string name="settings_excluded">Apps permitidas (Pro)</string>
+    <string name="settings_excluded_desc">Nunca activan una revisión, en ninguna rutina.</string>
     <string name="settings_upgrade">Desbloquear Pro · %1$s</string>
     <string name="settings_upgrade_default">Desbloquear Pro · $0.99</string>
     <string name="settings_restore">Restaurar compra</string>
@@ -93,7 +93,7 @@
 
     <!-- Facturación -->
     <string name="pro_title">Desbloquear Pro</string>
-    <string name="pro_desc">Rutinas personalizadas, resumen semanal y exclusión de apps intencionales. Pago único.</string>
+    <string name="pro_desc">Rutinas personalizadas, resumen semanal y apps permitidas. Pago único.</string>
     <string name="pro_success">Pro desbloqueado. Gracias por apoyar la app.</string>
     <string name="pro_failed">Algo salió mal — por favor intenta de nuevo.</string>
     <string name="pro_restored">Compra restaurada.</string>
@@ -111,8 +111,8 @@
     <string name="onboarding_done">¡Vamos! 🚀</string>
 
     <!-- Apps excluidas (Pro) -->
-    <string name="excluded_title">Apps intencionales</string>
-    <string name="excluded_subtitle">Las apps seleccionadas se tratan como herramientas o consulta y no activarán revisiones.</string>
+    <string name="excluded_title">Apps permitidas</string>
+    <string name="excluded_subtitle">Estas apps nunca activan revisiones, en ninguna rutina.</string>
     <string name="excluded_search">Filtrar apps instaladas…</string>
     <string name="excluded_save">Guardar selección</string>
     <string name="excluded_count">%1$d apps encontradas</string>
@@ -132,13 +132,13 @@
     <string name="status_active">Rastreando el enfoque…</string>
 
     <!-- Accesibilidad -->
-    <string name="cd_exclude_toggle">Marcar app como intencional — no activará check-ins</string>
+    <string name="cd_exclude_toggle">Permitir app: no activará revisiones</string>
     <string name="cd_drag_handle">Arrastra para reordenar intención</string>
     <string name="cd_routine_toggle">Activar/desactivar rutina</string>
     <string name="cd_checkin_count">Número de check-ins hoy</string>
     <string name="cd_add_intention">Agregar intención</string>
     <string name="cd_delete_intention">Eliminar intención</string>
-    <string name="cd_add_excluded_app_btn">Agregar app a la lista intencional</string>
+    <string name="cd_add_excluded_app_btn">Agregar app permitida</string>
     <string name="cd_app_icon_excluded">Ícono de app</string>
     <string name="btn_remove_app">Quitar</string>
     <string name="excluded_empty">Sin apps agregadas aún. Toca + para agregar una.</string>
@@ -192,8 +192,8 @@
         <item quantity="other">%d apps en la lista</item>
     </plurals>
     <plurals name="excluded_saved">
-        <item quantity="one">Guardado · %d app intencional</item>
-        <item quantity="other">Guardado · %d apps intencionales</item>
+        <item quantity="one">Guardado · %d app permitida</item>
+        <item quantity="other">Guardado · %d apps permitidas</item>
     </plurals>
     <string name="alert_greeting_on_open">Revisión rápida de intención</string>
     <string name="alert_message_on_open">Abriendo &lt;b>%1$s&lt;/b>.&lt;br>Tómate un momento para anotar a qué vienes.</string>
@@ -203,12 +203,11 @@
     <string name="edit_routine_title_new">Nueva rutina</string>
     <string name="edit_routine_name_required">Ponle un nombre a tu rutina</string>
     <string name="edit_routine_name_hint">Nombre de la rutina</string>
-    <string name="edit_routine_emoji_label">Icono</string>
     <string name="edit_routine_days_label">Días activos</string>
     <string name="edit_routine_hours_label">Horas activas</string>
     <string name="edit_routine_threshold_label">Intervalo de revisión</string>
     <string name="edit_routine_save">Guardar rutina</string>
-    <string name="cd_check_excluded">Marcar app como intencional: no activará revisiones</string>
+    <string name="cd_check_excluded">Permitir app: no activará revisiones</string>
     <string name="onboarding_btn_skip_permission">Omitir por ahora</string>
     <string name="onboarding_usage_return_hint">Vuelve aquí cuando termines; continuaré automáticamente ✓</string>
     <string name="settings_home_title">Lugares</string>
@@ -240,10 +239,9 @@
     <string name="settings_overlay">Activar mostrar sobre otras apps</string>
     <string name="settings_usage_granted">Acceso de uso activado ✓</string>
     <string name="settings_overlay_granted">Mostrar sobre otras apps activado ✓</string>
-    <string name="edit_routine_on_open_label">Revisión de intención al abrir</string>
-    <string name="edit_routine_on_open_desc">Pregunta en cuanto se abren las apps seleccionadas, antes de que empiece el temporizador normal.</string>
-    <string name="edit_routine_on_open_none">Ninguna app seleccionada para revisión al abrir</string>
-    <string name="edit_routine_on_open_choose">Elegir apps</string>
+    <string name="edit_routine_on_open_label">Revisar al abrir</string>
+    <string name="edit_routine_on_open_desc">Pregunta en cuanto se abren.</string>
+    <string name="edit_routine_on_open_none">Ninguna</string>
     <string name="edit_routine_on_open_picker_title">Revisar al abrir…</string>
     <string name="main_status_no_usage">Configuración pendiente · Activa el acceso de uso para empezar a medir sesiones.</string>
     <string name="main_status_paused">Revisiones en pausa · Reanúdalas cuando quieras en Ajustes.</string>
@@ -274,7 +272,7 @@
     <string name="edit_routine_window_label">Franja activa</string>
     <string name="edit_routine_to">a</string>
     <string name="stats_by_day">Revisiones por día</string>
-    <string name="excluded_pick_subtitle">Las apps seleccionadas reciben una revisión rápida de intención al abrirlas durante esta rutina.</string>
+    <string name="excluded_pick_subtitle">Las apps seleccionadas reciben una revisión en cuanto se abren.</string>
     <string name="settings_section_assistant">Asistente de revisiones</string>
     <string name="settings_section_permissions">Permisos del sistema</string>
     <string name="settings_permissions_desc">Ambos son necesarios para que las revisiones aparezcan mientras usas otras apps.</string>
@@ -355,7 +353,7 @@
     <string name="places_cd_menu">Opciones del lugar</string>
     <string name="places_home_name">Casa</string>
     <string name="edit_routine_where_label">Dónde</string>
-    <string name="edit_routine_where_desc">Solo hace revisiones mientras estás en este lugar.</string>
+    <string name="edit_routine_where_desc">Solo revisa en este lugar.</string>
     <string name="edit_routine_where_anywhere">En cualquier lugar</string>
     <string name="edit_routine_where_parent">Igual que la rutina principal</string>
     <string name="edit_routine_where_add">+ Guardar dónde estoy…</string>
@@ -446,12 +444,44 @@
     <string name="notes_saved">Notas guardadas</string>
     <string name="notes_save">Guardar notas</string>
     <string name="edit_routine_notes_label">Notas</string>
-    <string name="edit_routine_notes_desc">Opcional. Guarda tus propias notas para esta rutina, como lo que viste en clase o tus series y pesos. Si quieres, también puede mostrarte las notas de la última vez al empezar la rutina o recordarte completarlas al terminar.</string>
-    <string name="edit_routine_notes_none">Sin formulario de notas</string>
+    <string name="edit_routine_notes_desc">Notas opcionales para esta rutina.</string>
     <string name="edit_routine_notes_set_up">Crear notas</string>
-    <string name="edit_routine_notes_edit">Editar formulario</string>
     <string name="edit_routine_notes_view">Ver notas</string>
     <string name="edit_routine_notes_on_start">Muestra las notas de la última vez al empezar</string>
     <string name="edit_routine_notes_on_end">Pregunta al terminar</string>
     <string name="routines_notes">Notas</string>
+
+    <!-- Edit routine: short copy, help, icon, defaults, allowed apps -->
+    <string name="excluded_pick_allowed_subtitle">Las apps seleccionadas nunca activan revisiones durante esta rutina.</string>
+    <string name="edit_routine_icon_cd">Cambiar icono</string>
+    <string name="edit_routine_when_where">Cuándo y dónde</string>
+    <string name="edit_routine_days_help">La rutina se repite cada semana en los días que elijas. Los demás días no hace nada.</string>
+    <string name="edit_routine_window_help">Las revisiones solo ocurren entre estas horas. Si el fin es antes que el inicio, la franja cruza la medianoche, como de 10 PM a 6 AM.</string>
+    <string name="edit_routine_where_help">Elige un lugar guardado y la rutina solo funciona mientras estés ahí. En cualquier lugar funciona donde estés. Agrega o quita lugares en Configuración › Lugares.</string>
+    <string name="edit_routine_defaults_label">Intenciones predeterminadas</string>
+    <string name="edit_routine_defaults_desc">Se agregan a tus tareas al empezar.</string>
+    <string name="edit_routine_defaults_help">Cada vez que empieza esta rutina (empiezan sus horas, llegas a su lugar o la activas), estas pasan al principio de tu lista de tareas para que las revisiones te las recuerden. Si una ya está en la lista, no se agrega dos veces.</string>
+    <string name="edit_routine_defaults_add">Agregar</string>
+    <string name="edit_routine_defaults_add_title">Intención predeterminada</string>
+    <string name="edit_routine_defaults_remove_cd">Quitar %1$s</string>
+    <string name="edit_routine_checkins_label">Revisiones</string>
+    <string name="edit_routine_threshold_desc">Minutos en una app antes de revisar.</string>
+    <string name="edit_routine_threshold_help">Cuánto tiempo puedes estar en una app antes de una revisión. Si sales menos de 90 segundos y vuelves, la cuenta sigue. Si hay varias rutinas activas, gana el intervalo más corto.</string>
+    <string name="edit_routine_on_open_help">Cuando una de estas apps se abre durante esta rutina, recibes una revisión de inmediato, antes del temporizador normal. Si vuelves a ella en menos de 90 segundos, no vuelve a preguntar.</string>
+    <string name="edit_routine_allowed_label">Apps permitidas</string>
+    <string name="edit_routine_allowed_desc">Nunca activan revisiones en esta rutina.</string>
+    <string name="edit_routine_allowed_help">A veces usar el teléfono es parte de la rutina, como YouTube en el gimnasio. Estas apps nunca activan revisiones mientras la rutina está activa. Las apps de Configuración › Apps permitidas se permiten en todas las rutinas.</string>
+    <string name="edit_routine_allowed_picker_title">Permitidas en esta rutina</string>
+    <string name="edit_routine_allowed_everywhere">También permitidas siempre: %1$s</string>
+    <string name="edit_routine_allowed_pro">Pro</string>
+    <string name="edit_routine_notes_help">Guarda tus propias notas para esta rutina, como lo que viste en clase o tus series y pesos. Si quieres, también puede mostrarte las notas de la última vez al empezar la rutina o recordarte completarlas al terminar.</string>
+    <string name="help_got_it">Entendido</string>
+    <string name="icon_sheet_title">Icono</string>
+    <string name="icon_sheet_search">Busca o escribe cualquier emoji</string>
+    <string name="icon_sheet_add_picture">Agregar foto</string>
+    <string name="icon_sheet_remove_picture">Quitar foto</string>
+    <string name="icon_sheet_no_results">Sin resultados. Escribe un emoji con tu teclado.</string>
+    <string name="icon_picture_failed">No se pudo usar esa foto</string>
+
+    <string name="cd_help">Más sobre %1$s</string>
 </resources>

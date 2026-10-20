@@ -298,6 +298,12 @@ class UsageTrackingService : Service() {
             return
         }
 
+        // A routine that just started puts its default intentions on the task list
+        val applying = configRepository.getActiveResolvedRoutines().map { it.id }.toSet()
+        configRepository.applyRoutineStarts(applying, now).takeIf { it.isNotEmpty() }?.let {
+            Log.i(TAG, "Routine started; added default intentions: $it")
+        }
+
         if (now < configRepository.getSnoozedUntilMs()) {
             evaluator.reset()
             note("skipped: snoozed")

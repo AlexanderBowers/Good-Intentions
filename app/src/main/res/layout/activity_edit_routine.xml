@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Routine editor in three cards: identity, schedule window, check-in interval + on-open apps -->
+<!--
+  Routine editor. Every section has a one-line helper (8 words or fewer) and a "?"
+  for the longer explanation, so the screen stays short:
+    identity (icon circle + name) · when & where · default intentions ·
+    check-ins (interval, on-open, allowed apps) · notes
+-->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -34,7 +39,78 @@
             android:paddingTop="4dp"
             android:paddingBottom="24dp">
 
-            <!-- Card 1: identity -->
+            <!-- Identity: small icon circle (tap to change) beside the name -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/iconCircle"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/edit_routine_icon_cd"
+                    android:focusable="true">
+
+                    <TextView
+                        android:id="@+id/tvIcon"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_icon_badge"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:textSize="24sp" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivIcon"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.GoodIntentions.Circle" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/bg_icon_edit_badge"
+                        android:importantForAccessibility="no"
+                        android:padding="4dp"
+                        android:src="@drawable/ic_edit_small" />
+                </FrameLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilName"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:hint="@string/edit_routine_name_hint"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxStrokeColor="@color/primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapWords"
+                        android:maxLength="40"
+                        android:textStyle="bold" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <!-- When & where -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
@@ -49,88 +125,30 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/edit_routine_name_hint"
+                        android:layout_marginBottom="2dp"
+                        android:text="@string/edit_routine_when_where"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
                         android:textColor="@color/on_surface_variant" />
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilName"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        app:boxCornerRadiusBottomEnd="12dp"
-                        app:boxCornerRadiusBottomStart="12dp"
-                        app:boxCornerRadiusTopEnd="12dp"
-                        app:boxCornerRadiusTopStart="12dp"
-                        app:boxStrokeColor="@color/primary">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etName"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="textCapWords"
-                            android:maxLength="40"
-                            android:textStyle="bold" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="@string/edit_routine_emoji_label"
-                        android:textColor="@color/on_surface"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chipGroupEmoji"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        app:singleSelection="true" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 2: schedule -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.GoodIntentions.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/edit_routine_days_label"
-                        android:textColor="@color/on_surface"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                    <include
+                        android:id="@+id/headerDays"
+                        layout="@layout/view_section_header" />
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/chipGroupSchedule"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp" />
+                        android:layout_height="wrap_content" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <include
+                        android:id="@+id/headerWindow"
+                        layout="@layout/view_section_header"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="@string/edit_routine_window_label"
-                        android:textColor="@color/on_surface"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="8dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -164,47 +182,62 @@
                             app:cornerRadius="12dp"
                             app:strokeColor="@color/outline" />
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Where: only run at a saved place -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.GoodIntentions.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/edit_routine_where_label"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="@color/on_surface_variant" />
-
-                    <TextView
+                    <include
+                        android:id="@+id/headerWhere"
+                        layout="@layout/view_section_header"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/edit_routine_where_desc"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="12sp" />
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvWhereDesc"
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_where_desc" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnChoosePlace"
                         style="@style/Widget.GoodIntentions.Button.OutlinedRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="6dp"
                         android:text="@string/edit_routine_where_anywhere" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Notes: a form of the user's own, shown on arrival and asked for on leaving -->
+            <!-- Default intentions -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.GoodIntentions.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/headerDefaults"
+                        layout="@layout/view_section_header" />
+
+                    <TextView
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_defaults_desc" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupDefaults"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Check-ins: interval, on-open apps, allowed apps -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
@@ -219,56 +252,82 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/edit_routine_notes_label"
+                        android:layout_marginBottom="2dp"
+                        android:text="@string/edit_routine_checkins_label"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
                         android:textColor="@color/on_surface_variant" />
 
+                    <include
+                        android:id="@+id/headerThreshold"
+                        layout="@layout/view_section_header" />
+
                     <TextView
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_threshold_desc" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/sliderThreshold"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/edit_routine_threshold_label"
+                        android:stepSize="1"
+                        android:valueFrom="1"
+                        android:valueTo="60"
+                        app:labelBehavior="gone"
+                        app:tickVisible="false" />
+
+                    <include
+                        android:id="@+id/headerOnOpen"
+                        layout="@layout/view_section_header" />
+
+                    <TextView
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_on_open_desc" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChooseOnOpenApps"
+                        style="@style/Widget.GoodIntentions.Button.OutlinedRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/edit_routine_on_open_none" />
+
+                    <include
+                        android:id="@+id/headerAllowed"
+                        layout="@layout/view_section_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_allowed_desc" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChooseAllowedApps"
+                        style="@style/Widget.GoodIntentions.Button.OutlinedRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/edit_routine_on_open_none" />
+
+                    <TextView
+                        android:id="@+id/tvAllowedEverywhere"
+                        style="@style/TextAppearance.GoodIntentions.Helper"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/edit_routine_notes_desc"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvFormSummary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_container_rounded"
-                        android:padding="10dp"
-                        android:text="@string/edit_routine_notes_none"
-                        android:textColor="@color/on_surface"
-                        android:textSize="13sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnEditForm"
-                            style="@style/Widget.GoodIntentions.Button.RowText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/edit_routine_notes_set_up"
-                            android:textColor="@color/primary" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnViewNotes"
-                            style="@style/Widget.GoodIntentions.Button.RowText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/edit_routine_notes_view"
-                            android:textColor="@color/primary"
-                            android:visibility="gone" />
-                    </LinearLayout>
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Card 3: check-in interval + on-open apps -->
+            <!-- Notes -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
@@ -280,81 +339,33 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/edit_routine_threshold_label"
-                            android:textColor="@color/on_surface"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvThresholdValue"
-                            style="@style/Widget.GoodIntentions.Pill.Primary"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/sliderThreshold"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="1"
-                        android:valueFrom="1"
-                        android:valueTo="60"
-                        app:labelBehavior="gone"
-                        app:tickVisible="false" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="8dp"
-                        android:background="@color/outline_variant" />
+                    <include
+                        android:id="@+id/headerNotes"
+                        layout="@layout/view_section_header" />
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/edit_routine_on_open_label"
-                        android:textColor="@color/on_surface"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
+                        style="@style/TextAppearance.GoodIntentions.Helper"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/edit_routine_on_open_desc"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvOnOpenApps"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_container_rounded"
-                        android:padding="10dp"
-                        android:text="@string/edit_routine_on_open_none"
-                        android:textColor="@color/on_surface"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:text="@string/edit_routine_notes_desc" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnChooseOnOpenApps"
+                        android:id="@+id/btnEditForm"
+                        style="@style/Widget.GoodIntentions.Button.OutlinedRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/edit_routine_notes_set_up" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnViewNotes"
                         style="@style/Widget.GoodIntentions.Button.RowText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/edit_routine_on_open_choose"
-                        android:textColor="@color/primary" />
+                        android:layout_marginTop="2dp"
+                        android:text="@string/edit_routine_notes_view"
+                        android:textColor="@color/primary"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

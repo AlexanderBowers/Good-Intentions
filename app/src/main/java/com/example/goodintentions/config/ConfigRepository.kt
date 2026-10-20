@@ -14,6 +14,7 @@ import kotlinx.serialization.json.Json
 import java.io.IOException
 import com.example.goodintentions.domain.ResolvedRoutine
 import com.example.goodintentions.domain.ActiveRoutineSelector
+import com.example.goodintentions.domain.RoutineDefaults
 import java.util.Calendar
 import com.example.goodintentions.data.LegacyStorageMigration
 
@@ -38,6 +39,7 @@ class ConfigRepository(private val context: Context) {
         val PLACES                       = stringPreferencesKey("places")
         val PLACES_INSIDE                = stringSetPreferencesKey("places_inside")
         val PLACES_MIGRATED              = booleanPreferencesKey("places_migrated")
+        val ROUTINES_APPLYING            = stringSetPreferencesKey("routines_applying")
     }
 
     private val dataStore = context.dataStore
@@ -275,6 +277,37 @@ class ConfigRepository(private val context: Context) {
 
     suspend fun removeIntention(id: String) {
         updateIntentionList(intentionListFlow.first().filter { it.id != id })
+    }
+
+    // ─── Default intentions ───────────────────────────────────────────────────
+
+    /**
+     * Records which routines apply now ([applyingIds]) and puts the default intentions
+     * of any that just started at the top of the task list. Returns the tasks added.
+     * See [RoutineDefaults].
+     */
+    suspend fun applyRoutineStarts(applyingIds: Set<Long>, nowMs: Long = System.currentTimeMillis()): List<String> {
+        val previous = dataStore.data.first()[Keys.ROUTINES_APPLYING]?.mapNotNull { it.toLongOrNull() }?.toSet()
+        if (previous == applyingIds) return emptyList()
+        dataStore.edit { it[Keys.ROUTINES_APPLYING] = applyingIds.map { id -> id.toString() }.toSet() }
+        val started = RoutineDefaults.started(previous, applyingIds)
+        if (started.isEmpty()) return emptyList()
+        return addDefaultIntentions(RoutineDefaults.defaultsFor(routineListFlow.first(), started), nowMs)
+    }
+
+    /** Puts [defaults] that aren't on the task list yet at its top. Returns the tasks added. */
+    suspend fun addDefaultIntentions(defaults: List<String>, nowMs: Long = System.currentTimeMillis()): List<String> {
+        if (defaults.isEmpty()) return emptyList()
+        var added = emptyList<String>()
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.INTENTION_LIST]?.deserializeList<IntentionItem>() ?: emptyList()
+            val updated = RoutineDefaults.addTo(current, defaults, nowMs)
+            if (updated !== current) {
+                prefs[Keys.INTENTION_LIST] = Json.encodeToString(updated)
+                added = updated.take(updated.size - current.size).map { it.text }
+            }
+        }
+        return added
     }
 
     // ─── Defaults ─────────────────────────────────────────────────────────────

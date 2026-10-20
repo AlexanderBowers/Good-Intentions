@@ -27,6 +27,7 @@ import com.example.goodintentions.domain.RoutineResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class RoutineListActivity : AppCompatActivity() {
@@ -134,6 +135,9 @@ class RoutineListActivity : AppCompatActivity() {
             .setPositiveButton(R.string.routines_delete_yes) { _, _ ->
                 lifecycleScope.launch {
                     configRepository.deleteRoutine(routine)
+                    if (routine.iconImage != null) {
+                        RoutineIcons.deleteUnused(applicationContext, configRepository.routineListFlow.first())
+                    }
                     Snackbar.make(binding.root, "${routine.name} deleted", Snackbar.LENGTH_SHORT).show()
                 }
             }
@@ -189,7 +193,7 @@ class RoutineAdapter(
         val context = holder.itemView.context
 
         // ── Identity ──────────────────────────────────────────────────────
-        b.tvEmoji.text       = routine.emoji
+        RoutineIcons.bind(b.tvEmoji, b.ivIcon, routine)
         b.tvRoutineName.text = routine.name
         b.tvScheduleSummary.text = routine.listSummary() +
             (routine.placeId?.let { placeLabels[it] }?.let { " · " + context.getString(R.string.edit_routine_where_at, it) } ?: "")

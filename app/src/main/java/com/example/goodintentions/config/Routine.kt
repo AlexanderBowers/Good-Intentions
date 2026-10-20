@@ -44,7 +44,13 @@ data class Routine(
     val placeId: Long? = null,
 
     /** Notes form filled in for this routine (not inherited). Null: no form. */
-    val form: RoutineForm? = null
+    val form: RoutineForm? = null,
+
+    /** A picture shown instead of [emoji] where there's room for one (file in RoutineIcons). */
+    val iconImage: String? = null,
+
+    /** Tasks put at the top of the list each time this routine starts (not inherited). */
+    val defaultIntentions: List<String> = emptyList()
 ) {
     val hasForm: Boolean get() = form != null && !form.isEmpty
 
