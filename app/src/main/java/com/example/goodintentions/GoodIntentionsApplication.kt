@@ -43,6 +43,8 @@ class GoodIntentionsApplication : Application() {
         // Before anything opens DataStore or Room: carry data over from the old file names.
         LegacyStorageMigration.run(this)
         pruneOldEvents()
+        // Long-press the app icon → "Add intentions" (quick add by voice)
+        appScope.launch { com.example.goodintentions.ui.intentions.QuickAddShortcut.publish(this@GoodIntentionsApplication) }
         // Geofences are cleared by reboots, Play services updates and location toggles;
         // re-registering on every process start is cheap and keeps place detection alive.
         appScope.launch { PlaceManager(this@GoodIntentionsApplication).registerGeofences() }

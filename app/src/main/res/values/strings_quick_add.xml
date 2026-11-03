@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick add (tile, share menu, app shortcut) and Gemini app functions -->
+<resources>
+    <string name="quick_add_title">Add intentions</string>
+    <string name="quick_add_hint">What do you want to do?</string>
+    <string name="quick_add_helper">One task per line. Fix any that got split wrong.</string>
+    <string name="quick_add_add">Add</string>
+    <string name="quick_add_speak">Speak</string>
+    <string name="quick_add_voice_prompt">Say what to add, like \"dishes and walk the dogs\"</string>
+    <string name="quick_add_no_voice">Voice typing isn\'t available on this phone. Type your tasks instead.</string>
+    <plurals name="quick_add_added">
+        <item quantity="one">Added %1$d intention</item>
+        <item quantity="other">Added %1$d intentions</item>
+    </plurals>
+    <string name="quick_add_nothing_new">Already on your list</string>
+    <string name="quick_add_tile_label">Add intention</string>
+    <string name="quick_add_shortcut_short">Add intentions</string>
+    <string name="quick_add_shortcut_long">Add intentions by voice</string>
+
+    <string name="settings_quick_add_title">Quick add</string>
+    <string name="settings_quick_add_desc">Add tasks by voice from your Quick Settings, or share text into the app</string>
+    <string name="settings_quick_add_button">Add tile</string>
+    <string name="settings_quick_add_tile_added">Tile added. Swipe down to find it.</string>
+    <string name="settings_quick_add_tile_already">The tile is already in your Quick Settings.</string>
+    <string name="settings_quick_add_tile_manual">Swipe down twice, tap the pencil, and drag \"Add intention\" into your tiles.</string>
+
+    <string name="appfunctions_display_description">Add tasks to your intentions list</string>
+</resources>

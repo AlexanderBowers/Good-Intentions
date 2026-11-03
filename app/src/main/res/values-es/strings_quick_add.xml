@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_add_title">Añadir intenciones</string>
+    <string name="quick_add_hint">¿Qué quieres hacer?</string>
+    <string name="quick_add_helper">Una tarea por línea. Corrige las que se separaron mal.</string>
+    <string name="quick_add_add">Añadir</string>
+    <string name="quick_add_speak">Hablar</string>
+    <string name="quick_add_voice_prompt">Di qué añadir, como \"platos y pasear a los perros\"</string>
+    <string name="quick_add_no_voice">El dictado por voz no está disponible en este teléfono. Escribe tus tareas.</string>
+    <plurals name="quick_add_added">
+        <item quantity="one">%1$d intención añadida</item>
+        <item quantity="many">%1$d intenciones añadidas</item>
+        <item quantity="other">%1$d intenciones añadidas</item>
+    </plurals>
+    <string name="quick_add_nothing_new">Ya está en tu lista</string>
+    <string name="quick_add_tile_label">Añadir intención</string>
+    <string name="quick_add_shortcut_short">Añadir intenciones</string>
+    <string name="quick_add_shortcut_long">Añadir intenciones por voz</string>
+
+    <string name="settings_quick_add_title">Añadido rápido</string>
+    <string name="settings_quick_add_desc">Añade tareas por voz desde Ajustes rápidos o comparte texto con la app</string>
+    <string name="settings_quick_add_button">Añadir icono</string>
+    <string name="settings_quick_add_tile_added">Icono añadido. Desliza hacia abajo para verlo.</string>
+    <string name="settings_quick_add_tile_already">El icono ya está en tus Ajustes rápidos.</string>
+    <string name="settings_quick_add_tile_manual">Desliza hacia abajo dos veces, toca el lápiz y arrastra \"Añadir intención\" a tus iconos.</string>
+
+    <string name="appfunctions_display_description">Añadir tareas a tu lista de intenciones</string>
+</resources>

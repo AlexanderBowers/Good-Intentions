@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What assistants are told about Good Intentions' app functions (see BaseIntentionAppFunctionService). -->
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Good Intentions keeps the user's list of intentions: short tasks they plan to do, shown as gentle reminders when they drift into distracting apps.
+    Operational patterns:
+    - Use 'addIntentions' when the user asks to add something to their intentions, tasks, or list. Put every task they name into one call, one title per task.
+    Constraints:
+    - Keep each title short and in the user's words, phrased as something to do."
+    appfn:displayDescription="@string/appfunctions_display_description" />

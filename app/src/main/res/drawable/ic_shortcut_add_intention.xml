@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App shortcut icon: the tile glyph on a filled circle (launchers show it as is) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="@color/primary"
+        android:pathData="M24,0a24,24 0,1 0,0.01 0z" />
+    <group android:translateX="12" android:translateY="12">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M3,6h12v2H3zM3,10h12v2H3zM3,14h8v2H3zM18,14v-3h-2v3h-3v2h3v3h2v-3h3v-2z" />
+    </group>
+</vector>

@@ -28,6 +28,7 @@ testCore             = "1.6.1"
 material3 = "1.4.0"
 cardview = "1.0.0"
 playServicesMaps = "20.0.0"
+appfunctions = "1.0.0-beta01"
 
 [libraries]
 # UI
@@ -52,6 +53,10 @@ datastore-preferences        = { group = "androidx.datastore",                na
 room-runtime                 = { group = "androidx.room",                     name = "room-runtime",               version.ref = "room" }
 room-ktx                     = { group = "androidx.room",                     name = "room-ktx",                   version.ref = "room" }
 room-compiler                = { group = "androidx.room",                     name = "room-compiler",              version.ref = "room" }
+
+# Gemini: app functions (on-device MCP)
+androidx-appfunctions          = { group = "androidx.appfunctions",           name = "appfunctions",               version.ref = "appfunctions" }
+androidx-appfunctions-compiler = { group = "androidx.appfunctions",           name = "appfunctions-compiler",      version.ref = "appfunctions" }
 
 # Kotlin
 coroutines-android           = { group = "org.jetbrains.kotlinx",             name = "kotlinx-coroutines-android", version.ref = "coroutines" }

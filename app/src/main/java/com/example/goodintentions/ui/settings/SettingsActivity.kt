@@ -147,6 +147,12 @@ class SettingsActivity : AppCompatActivity() {
         binding.cardApps.setOnClickListener { if (binding.btnManageExclusions.isEnabled) binding.btnManageExclusions.performClick() }
         binding.btnBackgroundLocation.setOnClickListener { showBackgroundLocationRationale() }
         binding.btnNotifications.setOnClickListener { askForNotifications() }
+        binding.btnAddQuickAddTile.setOnClickListener {
+            com.example.goodintentions.ui.intentions.QuickAddTileService.requestAdd(
+                this, com.example.goodintentions.ui.intentions.QuickAddTileService.toast(this)
+            )
+        }
+        binding.cardQuickAdd.setOnClickListener { binding.btnAddQuickAddTile.performClick() }
 
         binding.btnOverlayPermission.setOnClickListener {
             permissionManager.requestOverlayPermission(this)

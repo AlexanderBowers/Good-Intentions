@@ -15,6 +15,7 @@ import java.io.IOException
 import com.example.goodintentions.domain.ResolvedRoutine
 import com.example.goodintentions.domain.ActiveRoutineSelector
 import com.example.goodintentions.domain.RoutineDefaults
+import com.example.goodintentions.domain.IntentionBatch
 import java.util.Calendar
 import com.example.goodintentions.data.LegacyStorageMigration
 
@@ -269,10 +270,25 @@ class ConfigRepository(private val context: Context) {
         dataStore.edit { it[Keys.INTENTION_LIST] = Json.encodeToString(intentions) }
     }
 
+    /** Adds [text] to the end of the task list. See [addIntentions]. */
     suspend fun addIntention(text: String) {
-        val updated = intentionListFlow.first().toMutableList()
-            .also { it.add(IntentionItem(text = text, createdAtMs = System.currentTimeMillis())) }
-        updateIntentionList(updated)
+        addIntentions(listOf(text))
+    }
+
+    /**
+     * Adds [texts] to the end of the task list in one write, so several tasks from one
+     * voice command or shared note are saved together or not at all. Blank entries,
+     * repeats, and tasks already on the list (ignoring case and spaces) are skipped.
+     * Returns the tasks added, in order. See [IntentionBatch].
+     */
+    suspend fun addIntentions(texts: List<String>, nowMs: Long = System.currentTimeMillis()): List<IntentionItem> {
+        var added = emptyList<IntentionItem>()
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.INTENTION_LIST]?.deserializeList<IntentionItem>() ?: emptyList()
+            added = IntentionBatch.newItems(current, texts, nowMs)
+            if (added.isNotEmpty()) prefs[Keys.INTENTION_LIST] = Json.encodeToString(current + added)
+        }
+        return added
     }
 
     suspend fun removeIntention(id: String) {

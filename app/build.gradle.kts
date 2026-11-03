@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace  = "com.example.goodintentions"
-    compileSdk = 36
+    compileSdk = 37 // androidx.appfunctions 1.0.0-beta01 needs 37
 
     defaultConfig {
         applicationId = "com.example.goodintentions"
@@ -99,6 +99,10 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+
+    // Gemini: lets Gemini add intentions ("add dishes to my intentions"). Android 16+.
+    implementation(libs.androidx.appfunctions)
+    ksp(libs.androidx.appfunctions.compiler)
 
     // Kotlin
     implementation(libs.coroutines.android)
