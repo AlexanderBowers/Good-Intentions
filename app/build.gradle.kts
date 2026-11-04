@@ -15,7 +15,8 @@ android {
         applicationId = "com.cloudydaygames.goodintentions" // Play listing ID; the Kotlin namespace stays com.example.goodintentions
         minSdk        = 26
         targetSdk     = 36
-        versionCode   = 1
+        // CI passes -PversionCode=<n> so each Play upload is higher than the last; local builds use 1.
+        versionCode   = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName   = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
