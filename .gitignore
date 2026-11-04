@@ -14,3 +14,13 @@
 .cxx
 local.properties
 .claude/
+
+# Personal / machine-specific (never publish)
+*.logcat
+secrets.properties
+.claude/
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
+.idea/workspace.xml
+*.jks
+*.keystore
