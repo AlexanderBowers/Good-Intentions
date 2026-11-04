@@ -12,7 +12,7 @@ android {
     compileSdk = 37 // androidx.appfunctions 1.0.0-beta01 needs 37
 
     defaultConfig {
-        applicationId = "com.example.goodintentions"
+        applicationId = "com.cloudydaygames.goodintentions" // Play listing ID; the Kotlin namespace stays com.example.goodintentions
         minSdk        = 26
         targetSdk     = 36
         versionCode   = 1

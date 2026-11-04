@@ -24,3 +24,4 @@ secrets.properties
 .idea/workspace.xml
 *.jks
 *.keystore
+keystore.properties
