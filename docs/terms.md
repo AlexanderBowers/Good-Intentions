@@ -6,7 +6,7 @@ title: Good Intentions Terms of Service
 
 **Effective:** November 3, 2026
 **Publisher:** I Like Clouds ("we")
-**Contact:** CONTACT_EMAIL
+**Contact:** cloudydaygamesllc@gmail.com
 
 By installing or using Good Intentions ("the app"), you agree to these terms.
 
@@ -54,4 +54,4 @@ These terms are governed by the laws of the State of Utah, USA, except where you
 
 ## Contact
 
-CONTACT_EMAIL
+cloudydaygamesllc@gmail.com

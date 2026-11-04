@@ -6,7 +6,7 @@ title: Good Intentions Privacy Policy
 
 **Effective:** November 3, 2026
 **Publisher:** I Like Clouds ("we")
-**Contact:** CONTACT_EMAIL
+**Contact:** cloudydaygamesllc@gmail.com
 
 Good Intentions is an Android app that helps you notice when you drift into distracting apps and reminds you what you meant to do instead. It was built so that your information stays on your phone.
 
@@ -58,4 +58,4 @@ If this policy changes, we'll update the date above and describe the change in t
 
 ## Contact
 
-Questions about this policy: CONTACT_EMAIL
+Questions about this policy: cloudydaygamesllc@gmail.com
