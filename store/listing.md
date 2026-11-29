@@ -24,7 +24,7 @@ Everything stays on your phone. No accounts, no servers, no analytics, no ads.
 WHO IT'S FOR
 People who lose time to their phone, including many people with ADHD. Good Intentions is a self-help tool, not a medical device.
 
-Free, with an optional one-time Pro upgrade.
+Free. No ads, no subscriptions.
 
 **Category:** Productivity
 **Contact email:** cloudydaygamesllc@gmail.com

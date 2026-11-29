@@ -14,10 +14,9 @@ import kotlinx.serialization.json.Json
  *   ContinuousUsage — the user used a single app continuously beyond a threshold.
  *   OnOpen          — the user opened an app that has an immediate intention prompt configured.
  *
- * Future clause types (not yet implemented, but the architecture supports them):
- *   TotalDailyUsage — cumulative screen time across all apps exceeded a limit.
- *   SessionCount    — too many individual sessions within a time window.
- *   TimeOfDay       — a scheduled check-in at a specific hour.
+ *   TotalDailyUsage — today's total time in apps passed the routine's daily limit.
+ *   SessionCount    — many app opens within a short window.
+ *   TimeOfDay       — a check-in at a time the routine set.
  */
 @Serializable
 sealed class TriggerClause {
@@ -65,6 +64,38 @@ sealed class TriggerClause {
         val routineName: String
     ) : TriggerClause() {
         override fun describe(): String = "Opened app · $routineName"
+    }
+
+    /** Today's total time in apps passed [limitMinutes] (or a multiple of it). */
+    @Serializable
+    data class TotalDailyUsage(
+        val limitMinutes: Int,
+        val usedMinutes: Int,
+        val routineId: Long,
+        val routineName: String
+    ) : TriggerClause() {
+        override fun describe(): String = "${usedMinutes}min in apps today (limit ${limitMinutes}min) · $routineName"
+    }
+
+    /** [opens] app opens within [windowMinutes], reaching the routine's limit. */
+    @Serializable
+    data class SessionCount(
+        val opens: Int,
+        val windowMinutes: Int,
+        val routineId: Long,
+        val routineName: String
+    ) : TriggerClause() {
+        override fun describe(): String = "$opens app opens in ${windowMinutes}min · $routineName"
+    }
+
+    /** The check-in the routine set for [hour] (0–23). */
+    @Serializable
+    data class TimeOfDay(
+        val hour: Int,
+        val routineId: Long,
+        val routineName: String
+    ) : TriggerClause() {
+        override fun describe(): String = "Set time ${hour}:00 · $routineName"
     }
 
     // ── Serialization helpers ─────────────────────────────────────────────────

@@ -25,6 +25,12 @@ class TrackingStatusTest {
         assertEquals(TrackingStatus.Active("🎮", "Critical Count", 2, 2, 1), status())
     }
 
+    @Test fun `any-time routine has no end time`() {
+        val anyTime = routine.copy(startHour = 0, endHour = 24)
+        assertTrue((status(enforced = anyTime) as TrackingStatus.Active).anyTime)
+        assertTrue(!(status() as TrackingStatus.Active).anyTime)
+    }
+
     @Test fun `missing usage access wins over everything`() {
         assertEquals(TrackingStatus.NoUsageAccess, status(usage = false, paused = true))
     }

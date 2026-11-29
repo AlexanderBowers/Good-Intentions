@@ -29,6 +29,10 @@ android {
         val mapsKey = localProps.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: ""
         manifestPlaceholders["MAPS_API_KEY"] = mapsKey
         buildConfigField("String", "MAPS_API_KEY", "\"$mapsKey\"")
+
+        // Pro isn't sold yet (waiting on the LLC): every feature is free and the upgrade
+        // card is hidden. Set to true once the good_intentions_pro product exists in Play.
+        buildConfigField("boolean", "PRO_FOR_SALE", "false")
     }
 
     signingConfigs {

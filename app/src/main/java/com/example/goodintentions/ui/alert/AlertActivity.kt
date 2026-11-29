@@ -61,6 +61,12 @@ class AlertActivity : AppCompatActivity() {
         const val TRIGGER_TYPE_THRESHOLD = "threshold"
         /** Alert fired immediately when a watched app opens. */
         const val TRIGGER_TYPE_ON_OPEN   = "on_open"
+        /** Extra check-ins ([com.example.goodintentions.tracking.ExtraCheckIns]). */
+        const val TRIGGER_TYPE_DAILY_LIMIT = "daily_limit"
+        const val TRIGGER_TYPE_OPENS       = "opens"
+        const val TRIGGER_TYPE_SET_TIME    = "set_time"
+        /** Minutes used today, app opens, or the hour (0–23), depending on the trigger type. */
+        const val EXTRA_TRIGGER_COUNT = "trigger_count"
     }
 
     private lateinit var binding: ActivityAlertBinding
@@ -74,6 +80,7 @@ class AlertActivity : AppCompatActivity() {
     private var alertLevel    = ReAlertTracker.AlertLevel.FIRST
     private var triggerType   = TRIGGER_TYPE_THRESHOLD
     private var routineId: Long? = null
+    private var triggerCount  = 0
 
     /** The task currently shown on the card (top of the list). */
     private var task: IntentionItem? = null
@@ -119,6 +126,7 @@ class AlertActivity : AppCompatActivity() {
             ?: ReAlertTracker.AlertLevel.FIRST
         triggerType = intent.getStringExtra(EXTRA_TRIGGER_TYPE) ?: TRIGGER_TYPE_THRESHOLD
         routineId   = intent.getLongExtra(EXTRA_ROUTINE_ID, -1L).takeIf { it != -1L }
+        triggerCount = intent.getIntExtra(EXTRA_TRIGGER_COUNT, 0)
 
         val minutes = intent.getIntExtra(EXTRA_THRESHOLD_MINUTES, 5).coerceAtLeast(1)
         intent.getStringExtra(EXTRA_ROUTINE_LABEL)?.takeIf { it.isNotBlank() }?.let {
@@ -215,7 +223,19 @@ class AlertActivity : AppCompatActivity() {
     private fun setupGreeting() {
         data class Greeting(val emoji: String, val title: String, val message: String)
 
-        val g = if (triggerType == TRIGGER_TYPE_ON_OPEN) {
+        val g = if (triggerType == TRIGGER_TYPE_DAILY_LIMIT) {
+            val h = triggerCount / 60; val m = triggerCount % 60
+            val used = if (h > 0) getString(R.string.alert_duration_hours, h, m) else getString(R.string.alert_duration_minutes, m)
+            Greeting(getString(R.string.alert_emoji_daily_limit), getString(R.string.alert_greeting_daily_limit),
+                getString(R.string.alert_message_daily_limit, used))
+        } else if (triggerType == TRIGGER_TYPE_OPENS) {
+            Greeting(getString(R.string.alert_emoji_opens), getString(R.string.alert_greeting_opens),
+                getString(R.string.alert_message_opens, triggerCount,
+                    com.example.goodintentions.tracking.ExtraCheckInRules.PICKUP_WINDOW_MINUTES))
+        } else if (triggerType == TRIGGER_TYPE_SET_TIME) {
+            Greeting(getString(R.string.alert_emoji_set_time), getString(R.string.alert_greeting_set_time),
+                getString(R.string.alert_message_set_time))
+        } else if (triggerType == TRIGGER_TYPE_ON_OPEN) {
             val appLabel = runCatching {
                 packageManager.getApplicationLabel(packageManager.getApplicationInfo(appPackage, 0)).toString()
             }.getOrElse { appPackage }

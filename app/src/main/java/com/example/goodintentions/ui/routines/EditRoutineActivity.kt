@@ -23,6 +23,9 @@ import com.example.goodintentions.config.Place
 import com.example.goodintentions.config.Routine
 import com.example.goodintentions.config.RoutineForm
 import com.example.goodintentions.config.RoutineSchedule
+import com.example.goodintentions.config.RoutineTime
+import com.example.goodintentions.domain.RoutineResolver
+import com.example.goodintentions.tracking.ExtraCheckInRules
 import com.example.goodintentions.databinding.ActivityEditRoutineBinding
 import com.example.goodintentions.databinding.DialogAddIntentionBinding
 import com.example.goodintentions.databinding.ViewSectionHeaderBinding
@@ -74,6 +77,14 @@ class EditRoutineActivity : AppCompatActivity() {
     private var startHour: Int = 8
     private var endHour:   Int = 22
     private var selectedDays: MutableSet<Int> = mutableSetOf(1, 2, 3, 4, 5, 6, 7)
+
+    // Days and hours are optional: off means every day, all day (the default)
+    private var setTimes = false
+
+    // More check-ins (null / empty = off)
+    private var dailyLimitMinutes: Int? = null
+    private var pickupLimit: Int? = null
+    private val checkInHours = sortedSetOf<Int>()
 
     // Icon: an emoji, or a picture (file name in RoutineIcons) shown instead of it
     private var selectedEmoji: String = "🧠"
@@ -169,6 +180,8 @@ class EditRoutineActivity : AppCompatActivity() {
         setupHeaders()
         setupIcon()
         setupTimePickers()
+        setupTimesSwitch()
+        setupExtraCheckIns()
         setupPlacePicker()
         setupApps()
         setupNotes()
@@ -178,6 +191,7 @@ class EditRoutineActivity : AppCompatActivity() {
         // Defaults for a new routine; replaced below when editing
         setupDayChips(selectedDays)
         updateTimeButtonLabels()
+        showTimesSwitch()
         setupThresholdSlider(5)
         renderDefaults()
         updateIcon()
@@ -203,12 +217,16 @@ class EditRoutineActivity : AppCompatActivity() {
         binding.etName.setText(routine.name)
         selectedEmoji = routine.emoji
         iconImage     = routine.iconImage
-        startHour     = routine.startHour ?: 8
-        endHour       = routine.endHour   ?: 22
+        // Effective values, inherited ones included, so a child shows what it really does
+        val effective = RoutineResolver.resolve(routine, allRoutines)
+        startHour     = routine.startHour ?: effective?.startHour ?: 8
+        endHour       = routine.endHour   ?: effective?.endHour   ?: 22
+        val schedule  = routine.schedule ?: effective?.schedule
 
-        selectedDays = ((routine.schedule as? RoutineSchedule.DaysOfWeek)?.days
-            ?: (routine.schedule as? RoutineSchedule.TimedDays)?.days
-            ?: setOf(1, 2, 3, 4, 5, 6, 7)).toMutableSet()
+        selectedDays = ((schedule as? RoutineSchedule.DaysOfWeek)?.days
+            ?: (schedule as? RoutineSchedule.TimedDays)?.days
+            ?: RoutineTime.EVERY_DAY).toMutableSet()
+        setTimes = !RoutineTime.isAnyTime(startHour, endHour, schedule)
 
         loadedStartHour = startHour
         loadedEndHour   = endHour
@@ -217,6 +235,11 @@ class EditRoutineActivity : AppCompatActivity() {
 
         placeId = routine.placeId
         form    = routine.form
+
+        dailyLimitMinutes = routine.dailyLimitMinutes
+        pickupLimit       = routine.pickupLimit
+        checkInHours.clear(); checkInHours += routine.checkInHours
+        showExtraCheckIns()
 
         defaultIntentions.clear()
         defaultIntentions += routine.defaultIntentions
@@ -230,6 +253,7 @@ class EditRoutineActivity : AppCompatActivity() {
         updateIcon()
         setupDayChips(selectedDays)
         updateTimeButtonLabels()
+        showTimesSwitch()
         setupThresholdSlider(loadedThreshold)
         renderDefaults()
         updateFormSummary()
@@ -246,6 +270,9 @@ class EditRoutineActivity : AppCompatActivity() {
         header(binding.headerOnOpen,    R.string.edit_routine_on_open_label,   R.string.edit_routine_on_open_help)
         header(binding.headerAllowed,   R.string.edit_routine_allowed_label,   R.string.edit_routine_allowed_help)
         header(binding.headerNotes,     R.string.edit_routine_notes_label,     R.string.edit_routine_notes_help)
+        header(binding.headerDailyLimit, R.string.edit_routine_daily_limit_label, R.string.edit_routine_daily_limit_help)
+        header(binding.headerOpens,     R.string.edit_routine_opens_label,     R.string.edit_routine_opens_help)
+        header(binding.headerFixedTimes, R.string.edit_routine_fixed_times_label, R.string.edit_routine_fixed_times_help)
     }
 
     private fun header(h: ViewSectionHeaderBinding, @StringRes label: Int, @StringRes help: Int) {
@@ -338,22 +365,50 @@ class EditRoutineActivity : AppCompatActivity() {
             TimePickerDialog(this, { _, hour, _ ->
                 startHour = hour
                 updateTimeButtonLabels()
-            }, startHour, 0, false).show()
+            }, startHour % 24, 0, false).show()
         }
         binding.btnEndTime.setOnClickListener {
             TimePickerDialog(this, { _, hour, _ ->
                 endHour = hour
                 updateTimeButtonLabels()
-            }, endHour, 0, false).show()
+            }, endHour % 24, 0, false).show()
         }
     }
 
     private fun updateTimeButtonLabels() {
         binding.btnStartTime.text = formatHour(startHour)
         binding.btnEndTime.text   = formatHour(endHour)
+        // Same start and end: the whole day
+        binding.headerWindow.tvValue.visibility = if (RoutineTime.isAllDay(startHour, endHour)) View.VISIBLE else View.GONE
+        binding.headerWindow.tvValue.setText(R.string.edit_routine_all_day)
     }
 
-    private fun formatHour(hour: Int): String {
+    /** "Only on certain days and times": off runs the routine every day, all day. */
+    private fun setupTimesSwitch() {
+        binding.switchSetTimes.setOnCheckedChangeListener { button, isChecked ->
+            if (!button.isPressed) return@setOnCheckedChangeListener // ignore programmatic changes
+            setTimes = isChecked
+            if (isChecked && RoutineTime.isAnyTime(startHour, endHour, RoutineSchedule.DaysOfWeek(selectedDays))) {
+                // Turning it on from "any time": start from sensible hours, not 12 AM to 12 AM
+                startHour = 8; endHour = 22
+                updateTimeButtonLabels()
+            }
+            showTimesSwitch()
+        }
+    }
+
+    private fun showTimesSwitch() {
+        binding.switchSetTimes.isChecked = setTimes
+        val v = if (setTimes) View.VISIBLE else View.GONE
+        binding.headerDays.root.visibility = v
+        binding.chipGroupSchedule.visibility = v
+        binding.headerWindow.root.visibility = v
+        binding.rowTimes.visibility = v
+        binding.tvAnyTimeDesc.visibility = if (setTimes) View.GONE else View.VISIBLE
+    }
+
+    private fun formatHour(hour24: Int): String {
+        val hour = hour24 % 24
         val amPm = if (hour < 12) "AM" else "PM"
         val h = when { hour == 0 -> 12; hour <= 12 -> hour; else -> hour - 12 }
         return String.format(Locale.getDefault(), "%d:00 %s", h, amPm)
@@ -544,6 +599,73 @@ class EditRoutineActivity : AppCompatActivity() {
             if (existingId != null && existingRoutine?.form?.isEmpty == false) View.VISIBLE else View.GONE
     }
 
+    // ─── More check-ins ───────────────────────────────────────────────────────
+
+    private fun setupExtraCheckIns() {
+        binding.switchDailyLimit.setOnCheckedChangeListener { button, isChecked ->
+            if (!button.isPressed) return@setOnCheckedChangeListener
+            dailyLimitMinutes = if (isChecked) ExtraCheckInRules.DAILY_LIMIT_DEFAULT else null
+            showExtraCheckIns()
+        }
+        binding.sliderDailyLimit.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) { dailyLimitMinutes = value.toInt(); showExtraCheckIns() }
+        }
+        binding.switchOpens.setOnCheckedChangeListener { button, isChecked ->
+            if (!button.isPressed) return@setOnCheckedChangeListener
+            pickupLimit = if (isChecked) ExtraCheckInRules.PICKUP_DEFAULT else null
+            showExtraCheckIns()
+        }
+        binding.sliderOpens.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) { pickupLimit = value.toInt(); showExtraCheckIns() }
+        }
+        binding.btnAddFixedTime.setOnClickListener {
+            TimePickerDialog(this, { _, hour, _ ->
+                checkInHours += hour
+                showExtraCheckIns()
+            }, 12, 0, false).show()
+        }
+        showExtraCheckIns()
+    }
+
+    private fun showExtraCheckIns() {
+        val daily = dailyLimitMinutes
+        binding.switchDailyLimit.isChecked = daily != null
+        binding.sliderDailyLimit.visibility = if (daily != null) View.VISIBLE else View.GONE
+        binding.headerDailyLimit.tvValue.visibility = if (daily != null) View.VISIBLE else View.GONE
+        if (daily != null) {
+            // The slider only accepts values on its 15-minute steps (an imported value might not be)
+            val step = ExtraCheckInRules.DAILY_LIMIT_STEP
+            val clamped = daily.coerceIn(ExtraCheckInRules.DAILY_LIMIT_MIN, ExtraCheckInRules.DAILY_LIMIT_MAX)
+            binding.sliderDailyLimit.value =
+                (ExtraCheckInRules.DAILY_LIMIT_MIN + (clamped - ExtraCheckInRules.DAILY_LIMIT_MIN) / step * step).toFloat()
+            binding.headerDailyLimit.tvValue.text =
+                if (daily >= 60) getString(R.string.alert_duration_hours, daily / 60, daily % 60)
+                else getString(R.string.alert_duration_minutes, daily)
+        }
+
+        val opens = pickupLimit
+        binding.switchOpens.isChecked = opens != null
+        binding.sliderOpens.visibility = if (opens != null) View.VISIBLE else View.GONE
+        binding.headerOpens.tvValue.visibility = if (opens != null) View.VISIBLE else View.GONE
+        if (opens != null) {
+            binding.sliderOpens.value = opens.coerceIn(ExtraCheckInRules.PICKUP_MIN, ExtraCheckInRules.PICKUP_MAX).toFloat()
+            binding.headerOpens.tvValue.text =
+                getString(R.string.edit_routine_opens_value, opens, ExtraCheckInRules.PICKUP_WINDOW_MINUTES)
+        }
+
+        val group = binding.chipGroupFixedTimes
+        group.removeAllViews()
+        checkInHours.forEach { hour ->
+            group.addView(Chip(this).apply {
+                text = formatHour(hour)
+                isCloseIconVisible = true
+                closeIconContentDescription = getString(R.string.edit_routine_fixed_times_remove_cd, formatHour(hour))
+                setOnCloseIconClickListener { checkInHours -= hour; showExtraCheckIns() }
+            })
+        }
+        group.visibility = if (checkInHours.isEmpty()) View.GONE else View.VISIBLE
+    }
+
     // ─── Interval ─────────────────────────────────────────────────────────────
 
     private fun setupThresholdSlider(initial: Int) {
@@ -565,7 +687,13 @@ class EditRoutineActivity : AppCompatActivity() {
             val name = binding.etName.text?.toString()?.trim()
             if (name.isNullOrEmpty()) { binding.tilName.error = getString(R.string.edit_routine_name_required); return@setOnClickListener }
             binding.tilName.error = null
-            if (selectedDays.isEmpty()) { Toast.makeText(this, "Pick at least one day", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            if (setTimes && selectedDays.isEmpty()) { Toast.makeText(this, "Pick at least one day", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            if (!setTimes) {
+                // No days or hours: every day, all day
+                selectedDays = RoutineTime.EVERY_DAY.toMutableSet()
+                startHour = RoutineTime.DAY_START
+                endHour   = RoutineTime.DAY_END
+            }
 
             val threshold = binding.sliderThreshold.value.toInt()
             val existing  = existingRoutine
@@ -585,7 +713,10 @@ class EditRoutineActivity : AppCompatActivity() {
                     onOpenPromptOverrides = editedOverrides(existing.onOpenPromptOverrides, onOpenPackages, loadedOnOpenPackages),
                     placeId               = placeId,
                     form                  = form,
-                    defaultIntentions     = defaultIntentions.toList()
+                    defaultIntentions     = defaultIntentions.toList(),
+                    dailyLimitMinutes     = dailyLimitMinutes,
+                    pickupLimit           = pickupLimit,
+                    checkInHours          = checkInHours.toSet()
                 )
             } else {
                 Routine(
@@ -603,7 +734,10 @@ class EditRoutineActivity : AppCompatActivity() {
                     isManuallyActive      = false,
                     placeId               = placeId,
                     form                  = form,
-                    defaultIntentions     = defaultIntentions.toList()
+                    defaultIntentions     = defaultIntentions.toList(),
+                    dailyLimitMinutes     = dailyLimitMinutes,
+                    pickupLimit           = pickupLimit,
+                    checkInHours          = checkInHours.toSet()
                 )
             }
 
@@ -630,8 +764,10 @@ class EditRoutineActivity : AppCompatActivity() {
     /**
      * Days unchanged → keep the stored schedule as-is (inherited null, Manual or TimedDays).
      * Days changed → TimedDays keeps its activation hour; anything else becomes DaysOfWeek.
+     * Switched to "any time" → plain every-day DaysOfWeek (a manual routine stops being manual).
      */
     private fun editedSchedule(stored: RoutineSchedule?): RoutineSchedule? = when {
+        !setTimes && stored != null && stored !is RoutineSchedule.DaysOfWeek -> RoutineSchedule.DaysOfWeek(RoutineTime.EVERY_DAY)
         selectedDays == loadedDays            -> stored
         stored is RoutineSchedule.TimedDays   -> stored.copy(days = selectedDays.toSet())
         else                                  -> RoutineSchedule.DaysOfWeek(selectedDays.toSet())

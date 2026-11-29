@@ -52,7 +52,11 @@ object ActiveRoutineSelector {
         val strictest = active.minByOrNull { it.alertThresholdMinutes } ?: return null
         return strictest.copy(
             excludedApps         = active.flatMap { it.excludedApps }.toSet() + globalExcludedApps,
-            onOpenPromptPackages = active.flatMap { it.onOpenPromptPackages }.toSet()
+            onOpenPromptPackages = active.flatMap { it.onOpenPromptPackages }.toSet(),
+            // Extra check-ins of every active routine: the strictest limits, all the set times
+            dailyLimitMinutes    = active.mapNotNull { it.dailyLimitMinutes }.minOrNull(),
+            pickupLimit          = active.mapNotNull { it.pickupLimit }.minOrNull(),
+            checkInHours         = active.flatMap { it.checkInHours }.toSet()
         )
     }
 

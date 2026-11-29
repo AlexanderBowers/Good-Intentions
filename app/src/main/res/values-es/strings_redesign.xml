@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Traducción de values/strings_redesign.xml (rediseño 2026-10) -->
+<resources>
+    <!-- Navegación inferior -->
+    <string name="tab_focus">Enfoque</string>
+    <string name="tab_routines">Rutinas</string>
+    <string name="tab_insights">Resumen</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <!-- Pestaña Enfoque -->
+    <string name="main_queue_title">Tu cola de enfoque</string>
+    <string name="main_test_checkin">Probar revisión</string>
+    <string name="main_dev_menu_cd">Herramientas de desarrollo</string>
+    <string name="main_snooze_15">Posponer 15 min</string>
+    <string name="main_resume">Reanudar</string>
+    <string name="main_snoozed_toast">Revisiones pospuestas 15 minutos</string>
+    <string name="main_mark_done">✓ Marcar como hecha</string>
+    <string name="main_cd_remove">Quitar sin marcar como hecha</string>
+    <string name="main_up_next">Siguientes (%1$d)</string>
+    <string name="main_up_next_hint">Toca ↑ para mostrarla en las revisiones</string>
+    <string name="main_add_hint">Añade una intención para hoy…</string>
+    <string name="main_add">+ Añadir</string>
+    <string name="main_added_today">Añadida hoy, %1$s</string>
+    <string name="main_added_yesterday">Añadida ayer, %1$s</string>
+    <string name="main_added_on">Añadida el %1$s</string>
+    <plurals name="main_checkins_so_far">
+        <item quantity="one">%d revisión hasta ahora</item>
+        <item quantity="other">%d revisiones hasta ahora</item>
+    </plurals>
+    <string name="main_status_title_active">%1$s · cada %2$d min</string>
+    <string name="main_status_detail_active">Hasta las %1$s</string>
+    <string name="main_status_detail_active_at">%1$s · hasta las %2$s</string>
+    <string name="main_status_detail_anytime">A cualquier hora</string>
+    <string name="main_status_detail_anytime_at">%1$s · a cualquier hora</string>
+    <string name="main_status_title_snoozed">Pospuesto</string>
+    <string name="main_status_detail_snoozed">En silencio hasta las %1$s</string>
+    <string name="main_status_title_paused">Revisiones en pausa</string>
+    <string name="main_status_detail_paused">Reanúdalas cuando quieras en Ajustes</string>
+    <string name="main_status_title_no_tasks">Esperando una tarea</string>
+    <string name="main_status_detail_no_tasks">Las revisiones empiezan cuando añadas una</string>
+    <string name="main_status_title_no_routine">Ninguna rutina ahora</string>
+    <string name="main_status_title_not_at_place">No estás en %1$s</string>
+    <string name="main_status_detail_not_at_place">%1$s funciona ahí</string>
+    <string name="main_status_detail_none">No hay rutinas programadas · añade o activa una</string>
+    <string name="main_status_detail_next_today">%1$s empieza a las %2$s</string>
+    <string name="main_status_detail_next_tomorrow">%1$s empieza mañana a las %2$s</string>
+    <string name="main_status_detail_next_day">%1$s empieza el %2$s a las %3$s</string>
+
+    <!-- Revisión -->
+    <string name="alert_btn_stretch">🧘  Estirar y reiniciar 30 s</string>
+    <string name="alert_routine_pill">%1$s · revisión cada %2$d min</string>
+
+    <!-- Pausa y reinicio -->
+    <string name="pause_title">Pausa y reinicio</string>
+    <string name="pause_message_app">Llevas un rato en &lt;b>%1$s&lt;/b>. Treinta segundos de movimiento recuperan la atención más rápido que la fuerza de voluntad.</string>
+    <string name="pause_message_open">Antes de entrar en &lt;b>%1$s&lt;/b>: treinta segundos de movimiento recuperan la atención más rápido que la fuerza de voluntad.</string>
+    <string name="pause_message">Treinta segundos de movimiento recuperan la atención más rápido que la fuerza de voluntad.</string>
+    <string name="pause_tip_label">Reinicio físico</string>
+    <string name="pause_tip_why">Un pequeño cambio físico rompe el bucle de desplazarte sin fin. No tienes que decidir nada todavía.</string>
+    <string name="pause_start">▶  Empezar reinicio de 30 segundos</string>
+    <string name="pause_again">↻  Otros 30 segundos</string>
+    <string name="pause_running">Respira despacio…</string>
+    <string name="pause_done">Bien. Eso es un reinicio.</string>
+    <string name="pause_back">Volver</string>
+    <string name="pause_new_tip">Otra idea</string>
+    <string-array name="pause_tips">
+        <item>Mira algo a unos 6 metros, relaja los hombros y respira despacio 3 veces.</item>
+        <item>Ponte de pie, estira los brazos por encima de la cabeza y estírate hacia cada lado.</item>
+        <item>Gira los hombros hacia atrás cinco veces y luego el cuello, despacio hacia cada lado.</item>
+        <item>Camina a otra habitación y vuelve. Si pasas por ahí, sírvete un vaso de agua.</item>
+        <item>Presiona los pies contra el suelo, afloja la mandíbula y exhala más largo de lo que inhalas.</item>
+        <item>Abre una ventana o sal afuera y fíjate en tres cosas que puedas oír.</item>
+    </string-array>
+
+    <!-- Ajustes -->
+    <string name="settings_eyebrow">Preferencias y privacidad</string>
+    <string name="settings_privacy_title">Privacidad 100 % en el dispositivo</string>
+    <string name="settings_privacy_body">Tu uso de apps, tus tareas y tus lugares nunca salen de este teléfono. Sin cuentas, sin analíticas, sin servidores.</string>
+    <string name="settings_apps_title">Apps permitidas</string>
+    <plurals name="settings_apps_allowed">
+        <item quantity="one">%d app permitida en todas partes</item>
+        <item quantity="other">%d apps permitidas en todas partes</item>
+    </plurals>
+    <string name="settings_apps_pro">Pro · elige apps que nunca activan revisiones</string>
+    <string name="settings_configure">Editar →</string>
+    <string name="settings_places_eyebrow">Lugares guardados y geovallas</string>
+    <string name="settings_place_here_short">📍 Añadir aquí</string>
+    <string name="settings_place_map_short">🗺️ Añadir en el mapa</string>
+    <string name="settings_permissions_eyebrow">Estado de los permisos del sistema</string>
+    <string name="settings_perm_usage">📊  Acceso de uso</string>
+    <string name="settings_perm_overlay">🪟  Mostrar sobre otras apps</string>
+    <string name="settings_perm_notifications">🔔  Notificaciones (recordatorios de notas)</string>
+    <string name="settings_perm_location">🧭  Ubicación en segundo plano</string>
+    <string name="settings_perm_granted">Concedido ✓</string>
+    <string name="settings_perm_grant">Conceder</string>
+    <string name="settings_perm_allow_always">Permitir todo el tiempo</string>
+    <string name="settings_perm_not_needed">No es necesario</string>
+    <string name="settings_pro_unlocked_badge">Pro desbloqueado ✓</string>
+
+    <!-- Apariencia -->
+    <string name="appearance_title">Apariencia</string>
+    <string name="appearance_mode">Tema</string>
+    <string name="appearance_mode_system">Sistema</string>
+    <string name="appearance_mode_light">Claro</string>
+    <string name="appearance_mode_dark">Oscuro</string>
+    <string name="appearance_palette">Paleta de colores</string>
+    <string name="appearance_fonts">Tipografía</string>
+    <string name="appearance_font_sample">Aa</string>
+
+    <!-- Rutinas -->
+    <string name="routines_eyebrow">Horarios y contexto</string>
+    <string name="routines_new_short">+ Nueva</string>
+    <string name="routines_notes_short">📝 Notas</string>
+    <string name="routines_resolver_eyebrow">En marcha ahora</string>
+    <plurals name="routines_enabled_count">
+        <item quantity="one">%d activa</item>
+        <item quantity="other">%d activas</item>
+    </plurals>
+    <string name="routines_resolver_active">%1$s está a cargo · cada %2$d min</string>
+    <string name="routines_resolver_active_at">%1$s está a cargo · cada %2$d min en %3$s</string>
+    <string name="routines_resolver_waiting">%1$s empieza cuando llegues a %2$s</string>
+    <string name="routines_resolver_none">Ninguna rutina está en marcha ahora</string>
+    <string name="routines_resolver_detail">Cuando las rutinas se superponen, gana el intervalo más corto y sus apps permitidas se combinan.</string>
+    <string name="routines_resolver_merged">%1$s se superponen ahora: gana el intervalo más corto y sus apps permitidas se combinan.</string>
+    <string name="routines_meta_every">⏱ Cada %1$d min</string>
+    <string name="routines_meta_manual">Manual</string>
+
+    <!-- Resumen -->
+    <string name="stats_eyebrow">Últimos 7 días</string>
+    <string name="stats_title_new">Resumen semanal</string>
+    <string name="stats_subtitle_new">Cuántas revisiones necesitaron tus tareas antes de terminarlas.</string>
+    <string name="stats_tile_checkins">Revisiones</string>
+    <string name="stats_tile_checkins_detail">Esta semana</string>
+    <string name="stats_tile_done">Tareas hechas</string>
+    <string name="stats_tile_done_detail">Completadas</string>
+    <string name="stats_tile_average">Prom. / tarea</string>
+    <string name="stats_tile_average_detail">Revisiones</string>
+    <string name="stats_insight_eyebrow">🌿 Tu ritmo</string>
+    <string name="stats_insight_title">Las sesiones de %1$s suelen durar unos %2$d min</string>
+    <string name="stats_insight_body">Son unas %1$s revisiones por sesión con revisiones cada %2$d min. Con un intervalo de %3$d minutos tendrías una sola revisión, cerca de cuando sueles terminar. Tú decides.</string>
+    <string name="stats_insight_try">Probar %1$d min</string>
+    <string name="stats_insight_applied">%1$s ahora hace una revisión cada %2$d min</string>
+    <string name="stats_tap_bar">Toca una barra</string>
+    <plurals name="stats_day_checkins">
+        <item quantity="one">%1$s: %2$d revisión</item>
+        <item quantity="other">%1$s: %2$d revisiones</item>
+    </plurals>
+    <string name="stats_top_app_line">La mayoría de las revisiones fueron en %1$s (%2$d)</string>
+
+    <!-- Editor de rutinas -->
+    <string name="edit_routine_save_short">Guardar</string>
+    <string name="edit_routine_tab_when">Cuándo</string>
+    <string name="edit_routine_tab_checkins">Revisiones</string>
+    <string name="edit_routine_tab_tasks">Tareas</string>
+
+    <!-- Notas -->
+    <string name="notes_screen_title">Notas de la rutina</string>
+    <string name="notes_customize">🛠 Personalizar</string>
+    <string name="notes_mode_read">📍 La última vez</string>
+    <string name="notes_mode_log">✍️ Anotar hoy</string>
+    <string name="notes_label_last">La última vez</string>
+    <string name="notes_label_earlier">Sesión anterior</string>
+
+    <!-- Bienvenida -->
+    <string name="onboarding_step_1">Paso 1 de 4 · Filosofía</string>
+    <string name="onboarding_step_2">Paso 2 de 4 · Permisos</string>
+    <string name="onboarding_notifications_label">Después: notificaciones</string>
+    <string name="onboarding_notifications_body">Después del Acceso de uso, Android te pedirá permitir notificaciones. Son para un aviso discreto de la rutina en marcha y para tus recordatorios de notas al llegar a un lugar o salir de él.</string>
+    <string name="onboarding_step_3">Paso 3 de 4 · Lugares (opcional)</string>
+    <string name="onboarding_step_4">Paso 4 de 4 · Primera rutina</string>
+
+    <!-- Notificación permanente (silenciosa) -->
+    <string name="ongoing_routine_title">%1$s %2$s · cada %3$d min</string>
+    <string name="ongoing_routine_text">Revisiones hasta las %1$s</string>
+    <string name="ongoing_routine_text_at">Revisiones hasta las %1$s · %2$s</string>
+    <string name="ongoing_routine_text_anytime">Revisiones a cualquier hora</string>
+    <string name="ongoing_routine_text_anytime_at">Revisiones a cualquier hora · %1$s</string>
+    <string name="ongoing_added_tasks">Añadido a tu cola de enfoque:</string>
+    <string name="ongoing_snoozed">Pospuesto hasta las %1$s</string>
+    <string name="ongoing_paused">Revisiones en pausa</string>
+    <string name="ongoing_no_routine">Ninguna rutina ahora · descansando en silencio</string>
+
+    <!-- Revisiones extra (límite diario, muchas aperturas, horas fijas) -->
+    <string name="alert_emoji_daily_limit">📊</string>
+    <string name="alert_greeting_daily_limit">Revisión diaria</string>
+    <string name="alert_message_daily_limit">Unas &lt;b>%1$s&lt;/b> en apps hoy.&lt;br>Buen momento para mirar lo que querías hacer.</string>
+    <string name="alert_duration_hours">%1$d h %2$d min</string>
+    <string name="alert_duration_minutes">%1$d min</string>
+    <string name="alert_emoji_opens">🔁</string>
+    <string name="alert_greeting_opens">Muchos cambios de app</string>
+    <string name="alert_message_opens">&lt;b>%1$d apps&lt;/b> abiertas en los últimos %2$d minutos.&lt;br>Aquí está tu lista, por si una de ellas era el plan.</string>
+    <string name="alert_emoji_set_time">🕰️</string>
+    <string name="alert_greeting_set_time">Tu revisión programada</string>
+    <string name="alert_message_set_time">La revisión que planeaste para esta hora.&lt;br>Así va tu lista.</string>
+
+    <!-- Ajustes › Copia de seguridad -->
+    <string name="settings_backup_eyebrow">Copia de seguridad</string>
+    <string name="settings_backup_desc">Guarda tus rutinas, lugares, lista de tareas y apps permitidas en un archivo, o recupéralos en un teléfono nuevo. El historial de revisiones y las notas se quedan en este teléfono.</string>
+    <string name="settings_backup_export">Exportar…</string>
+    <string name="settings_backup_import">Importar…</string>
+    <string name="backup_saved">Copia guardada</string>
+    <string name="backup_failed">No se pudo guardar la copia</string>
+    <string name="backup_invalid">Ese archivo no es una copia de Good Intentions, o es de una versión más nueva de la app.</string>
+    <string name="backup_confirm_title">¿Reemplazar con esta copia?</string>
+    <string name="backup_confirm_body">%1$d rutinas, %2$d lugares y %3$d tareas, guardadas el %4$s.\n\nSe reemplazarán tus rutinas, lugares, lista de tareas y apps permitidas actuales.</string>
+    <string name="backup_confirm_ok">Reemplazar</string>
+    <string name="backup_restored">Copia restaurada</string>
+
+    <!-- Widget de pantalla de inicio -->
+    <string name="widget_name">Cola de enfoque</string>
+    <string name="widget_description">Tu intención principal, lo que sigue y botones para marcarla como hecha o añadir más.</string>
+    <string name="widget_eyebrow">AHORA</string>
+    <string name="widget_empty">Tu lista está vacía. Toca + Añadir.</string>
+    <string name="widget_done">✓ Hecho</string>
+    <string name="widget_add">+ Añadir</string>
+    <plurals name="widget_more">
+        <item quantity="one">+%d más</item>
+        <item quantity="other">+%d más</item>
+    </plurals>
+</resources>

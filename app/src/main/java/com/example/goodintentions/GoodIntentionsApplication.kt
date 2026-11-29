@@ -55,6 +55,12 @@ class GoodIntentionsApplication : Application() {
                 runCatching { com.example.goodintentions.context.RoutineAlarms.reschedule(this@GoodIntentionsApplication) }
             }
         }
+        // Home screen widget mirrors the task list, wherever it was changed from.
+        appScope.launch {
+            configRepository.intentionListFlow.distinctUntilChanged().collect {
+                runCatching { com.example.goodintentions.ui.widget.IntentionWidget.update(this@GoodIntentionsApplication) }
+            }
+        }
         // Whatever woke the process (update, boot, reopening a screen), make sure tracking
         // is running. Update/boot broadcasts alone proved unreliable on Samsung.
         appScope.launch {

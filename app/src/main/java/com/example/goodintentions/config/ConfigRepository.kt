@@ -47,8 +47,10 @@ class ConfigRepository(private val context: Context) {
 
     // ─── Pro / Settings ───────────────────────────────────────────────────────
 
+    /** True when Pro is bought, or for everyone while Pro isn't for sale ([BuildConfig.PRO_FOR_SALE]). */
     fun isProVersion(): Boolean =
-        runBlocking { dataStore.data.map { it[Keys.IS_PRO] ?: false }.first() }
+        !com.example.goodintentions.BuildConfig.PRO_FOR_SALE ||
+            runBlocking { dataStore.data.map { it[Keys.IS_PRO] ?: false }.first() }
 
     suspend fun setProVersion(isPro: Boolean) {
         dataStore.edit { it[Keys.IS_PRO] = isPro }
@@ -341,6 +343,30 @@ class ConfigRepository(private val context: Context) {
             excludedAppOverrides = null,
             isManuallyActive     = false
         )
+    }
+
+    // ─── Backup ───────────────────────────────────────────────────────────────
+
+    suspend fun exportBackup(nowMs: Long = System.currentTimeMillis()): Backup = Backup(
+        exportedAtMs = nowMs,
+        routines     = routineListFlow.first(),
+        places       = getPlaces(),
+        intentions   = intentionListFlow.first(),
+        excludedApps = getExcludedApps()
+    )
+
+    /** Replaces routines, places, the task list and allowed apps with [backup]'s, in one write. */
+    suspend fun restoreBackup(backup: Backup) {
+        dataStore.edit {
+            it[Keys.ROUTINE_LIST]    = Json.encodeToString(backup.routines)
+            it[Keys.PLACES]          = Json.encodeToString(backup.places)
+            it[Keys.PLACES_MIGRATED] = true
+            it[Keys.INTENTION_LIST]  = Json.encodeToString(backup.intentions)
+            it[Keys.EXCLUDED_APPS]   = backup.excludedApps
+            // Keep "inside" only for places that still exist; geofences re-report the rest
+            val ids = backup.places.map { p -> p.id.toString() }.toSet()
+            it[Keys.PLACES_INSIDE]   = (it[Keys.PLACES_INSIDE] ?: emptySet()).intersect(ids)
+        }
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────

@@ -193,6 +193,22 @@
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchSetTimes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/edit_routine_set_times"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvAnyTimeDesc"
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_any_time_desc" />
+
                     <include
                         android:id="@+id/headerDays"
                         layout="@layout/view_section_header" />
@@ -213,6 +229,7 @@
                         android:layout_marginTop="8dp" />
 
                     <LinearLayout
+                        android:id="@+id/rowTimes"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
@@ -363,6 +380,107 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- More check-ins: daily limit, many opens, set times (all optional) -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.GoodIntentions.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="22dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="2dp"
+                        android:text="@string/edit_routine_extra_label"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <include
+                        android:id="@+id/headerDailyLimit"
+                        layout="@layout/view_section_header" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchDailyLimit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_daily_limit_switch"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/sliderDailyLimit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/edit_routine_daily_limit_label"
+                        android:stepSize="15"
+                        android:valueFrom="15"
+                        android:valueTo="480"
+                        android:visibility="gone"
+                        app:labelBehavior="gone"
+                        app:tickVisible="false" />
+
+                    <include
+                        android:id="@+id/headerOpens"
+                        layout="@layout/view_section_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchOpens"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_opens_switch"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/sliderOpens"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/edit_routine_opens_label"
+                        android:stepSize="1"
+                        android:valueFrom="3"
+                        android:valueTo="40"
+                        android:visibility="gone"
+                        app:labelBehavior="gone"
+                        app:tickVisible="false" />
+
+                    <include
+                        android:id="@+id/headerFixedTimes"
+                        layout="@layout/view_section_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/edit_routine_fixed_times_desc" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupFixedTimes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddFixedTime"
+                        style="@style/Widget.GoodIntentions.Button.OutlinedRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/edit_routine_fixed_times_add" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

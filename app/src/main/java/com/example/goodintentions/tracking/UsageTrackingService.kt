@@ -53,6 +53,7 @@ class UsageTrackingService : Service() {
         const val CHANNEL_ID      = "tracking_channel"
         const val NOTIFICATION_ID = 1001
         private const val CHECK_INTERVAL_MS = 30_000L
+        private const val USAGE_REFRESH_MS = 60_000L
         /**
          * While the active routine has on-open apps and the screen is on, check this
          * often so "check in when I open Facebook" fires within a couple of seconds
@@ -108,6 +109,12 @@ class UsageTrackingService : Service() {
     private val evaluator         = UsageSessionEvaluator()
     private val foregroundTracker = ForegroundAppTracker()
     private val reAlertTracker    = ReAlertTracker()
+    private val extraCheckIns     = ExtraCheckIns()
+    private val openCounter       = OpenCounter()
+    /** Apps resumed since the last tick, for counting opens once the rules are known. */
+    private val resumedSinceTick  = mutableListOf<String>()
+    /** (measured at, total ms) of today's time in apps. */
+    private var usageCache: Pair<Long, Long>? = null
     private var lastEventQueryMs  = 0L
     private val launcherPackages by lazy { findLauncherPackages() }
 
@@ -276,8 +283,12 @@ class UsageTrackingService : Service() {
                 val place = routine.placeId?.let { id -> configRepository.getPlaces().firstOrNull { it.id == id }?.label }
                 OngoingContent(
                     getString(R.string.ongoing_routine_title, routine.emoji, routine.name, routine.alertThresholdMinutes),
-                    if (place != null) getString(R.string.ongoing_routine_text_at, until, place)
-                    else getString(R.string.ongoing_routine_text, until),
+                    when {
+                        routine.runsAnyTime && place != null -> getString(R.string.ongoing_routine_text_anytime_at, place)
+                        routine.runsAnyTime -> getString(R.string.ongoing_routine_text_anytime)
+                        place != null -> getString(R.string.ongoing_routine_text_at, until, place)
+                        else -> getString(R.string.ongoing_routine_text, until)
+                    },
                     addedTasks = lastAdded.second,
                     canSnooze = true
                 )
@@ -363,6 +374,9 @@ class UsageTrackingService : Service() {
         watchingOnOpen = false
         val now = System.currentTimeMillis()
         val foreground = getForegroundPackage(now)
+        // Taken every tick so the list can't grow while check-ins are paused or no routine runs
+        val resumed = resumedSinceTick.toList()
+        resumedSinceTick.clear()
         lastTickMs = now
         lastTickForeground = foreground
         tickCount++
@@ -418,11 +432,21 @@ class UsageTrackingService : Service() {
             transparentPackages = setOf(packageName)
         )
 
+        // App opens since the last tick (home screen, allowed apps and this app don't count)
+        val opens = resumed.sumOf { openCounter.onResumed(it, rules.ignoredPackages + packageName) }
+        extraCheckIns.onAppsOpened(now, opens)
+
         when (val decision = evaluator.evaluate(now, foreground, rules)) {
             is UsageSessionEvaluator.Decision.Alert -> { note("check-in"); triggerAlert(decision, routine) }
-            UsageSessionEvaluator.Decision.None     -> note(
-                if (evaluator.currentPackage == null) "watching: no app session" else "watching: ${routine.name}"
-            )
+            UsageSessionEvaluator.Decision.None     -> {
+                val extra = evaluateExtras(now, foreground, routine, excluded)
+                if (extra != ExtraCheckIns.Decision.None && foreground != null) {
+                    note("check-in: extra")
+                    triggerExtraAlert(extra, foreground, routine)
+                } else note(
+                    if (evaluator.currentPackage == null) "watching: no app session" else "watching: ${routine.name}"
+                )
+            }
         }
     }
 
@@ -434,6 +458,8 @@ class UsageTrackingService : Service() {
         val power = getSystemService(Context.POWER_SERVICE) as PowerManager
         if (!power.isInteractive) {
             foregroundTracker.clear()
+            openCounter.screenOff()
+            resumedSinceTick.clear()
             return null
         }
         return try {
@@ -444,8 +470,10 @@ class UsageTrackingService : Service() {
             while (events.hasNextEvent()) {
                 events.getNextEvent(event)
                 when (event.eventType) {
-                    UsageEvents.Event.ACTIVITY_RESUMED ->
+                    UsageEvents.Event.ACTIVITY_RESUMED -> {
                         foregroundTracker.onEvent(ForegroundAppTracker.AppEvent.RESUMED, event.packageName)
+                        resumedSinceTick += event.packageName
+                    }
                     UsageEvents.Event.ACTIVITY_PAUSED ->
                         foregroundTracker.onEvent(ForegroundAppTracker.AppEvent.PAUSED, event.packageName)
                 }
@@ -479,8 +507,6 @@ class UsageTrackingService : Service() {
     private suspend fun triggerAlert(alert: UsageSessionEvaluator.Decision.Alert, routine: ResolvedRoutine) {
         val onOpen = alert.trigger == UsageSessionEvaluator.Trigger.ON_OPEN
         Log.d(TAG, "Check-in: ${alert.trigger} in ${alert.packageName} after ${alert.durationMs / 1000}s (${routine.name})")
-
-        val task = configRepository.getTopIntention()
         val clause = if (onOpen) {
             TriggerClause.OnOpen(routineId = routine.id, routineName = routine.name)
         } else {
@@ -490,7 +516,48 @@ class UsageTrackingService : Service() {
                 routineName      = routine.name
             )
         }
+        showCheckIn(
+            packageName = alert.packageName,
+            durationMs  = alert.durationMs,
+            triggerType = if (onOpen) AlertActivity.TRIGGER_TYPE_ON_OPEN else AlertActivity.TRIGGER_TYPE_THRESHOLD,
+            clause      = clause,
+            routine     = routine
+        )
+    }
 
+    /** A daily limit, many opens or a set time ([ExtraCheckIns]). Logged with no session length. */
+    private suspend fun triggerExtraAlert(decision: ExtraCheckIns.Decision, packageName: String, routine: ResolvedRoutine) {
+        Log.d(TAG, "Check-in: $decision in $packageName (${routine.name})")
+        val (type, clause, count) = when (decision) {
+            is ExtraCheckIns.Decision.DailyLimit -> Triple(
+                AlertActivity.TRIGGER_TYPE_DAILY_LIMIT,
+                TriggerClause.TotalDailyUsage(decision.limitMinutes, decision.usedMinutes, routine.id, routine.name),
+                decision.usedMinutes
+            )
+            is ExtraCheckIns.Decision.Opens -> Triple(
+                AlertActivity.TRIGGER_TYPE_OPENS,
+                TriggerClause.SessionCount(decision.opens, decision.windowMinutes, routine.id, routine.name),
+                decision.opens
+            )
+            is ExtraCheckIns.Decision.SetTime -> Triple(
+                AlertActivity.TRIGGER_TYPE_SET_TIME,
+                TriggerClause.TimeOfDay(decision.hour, routine.id, routine.name),
+                decision.hour
+            )
+            ExtraCheckIns.Decision.None -> return
+        }
+        showCheckIn(packageName, 0L, type, clause, routine, count)
+    }
+
+    private suspend fun showCheckIn(
+        packageName: String,
+        durationMs: Long,
+        triggerType: String,
+        clause: TriggerClause,
+        routine: ResolvedRoutine,
+        count: Int = 0
+    ) {
+        val task = configRepository.getTopIntention()
         database.activityEventDao().insertEvent(
             ActivityEvent(
                 activeRoutineIds      = Json.encodeToString(listOf(routine.id)),
@@ -499,29 +566,65 @@ class UsageTrackingService : Service() {
                 triggeringRoutineName = routine.name,
                 triggerClause         = clause.toJson(),
                 timestamp             = System.currentTimeMillis(),
-                appPackage            = alert.packageName,
-                durationMs            = alert.durationMs,
+                appPackage            = packageName,
+                durationMs            = durationMs,
                 actionTaken           = "TRIGGERED",
                 intentionId           = task?.id,
                 intentionText         = task?.text
             )
         )
 
-        val intention = task?.text
         val alertIntent = Intent(this, AlertActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(AlertActivity.EXTRA_DURATION_MS, alert.durationMs)
-            putExtra(AlertActivity.EXTRA_APP_PACKAGE, alert.packageName)
-            putExtra(AlertActivity.EXTRA_INTENTION_TEXT, intention)
+            putExtra(AlertActivity.EXTRA_DURATION_MS, durationMs)
+            putExtra(AlertActivity.EXTRA_APP_PACKAGE, packageName)
+            putExtra(AlertActivity.EXTRA_INTENTION_TEXT, task?.text)
             putExtra(AlertActivity.EXTRA_ALERT_LEVEL, reAlertTracker.currentAlertLevel().name)
-            putExtra(
-                AlertActivity.EXTRA_TRIGGER_TYPE,
-                if (onOpen) AlertActivity.TRIGGER_TYPE_ON_OPEN else AlertActivity.TRIGGER_TYPE_THRESHOLD
-            )
+            putExtra(AlertActivity.EXTRA_TRIGGER_TYPE, triggerType)
+            putExtra(AlertActivity.EXTRA_TRIGGER_COUNT, count)
             putExtra(AlertActivity.EXTRA_ROUTINE_ID, routine.id)
             putExtra(AlertActivity.EXTRA_ROUTINE_LABEL, "${routine.emoji} ${routine.name}")
             putExtra(AlertActivity.EXTRA_THRESHOLD_MINUTES, routine.alertThresholdMinutes)
         }
         startActivity(alertIntent)
+    }
+
+    // ─── Extra check-ins ──────────────────────────────────────────────────────
+
+    private suspend fun evaluateExtras(
+        now: Long, foreground: String?, routine: ResolvedRoutine, excluded: Set<String>
+    ): ExtraCheckIns.Decision {
+        val rules = ExtraCheckIns.Rules(routine.dailyLimitMinutes, routine.pickupLimit, routine.checkInHours)
+        if (rules.isEmpty) return ExtraCheckIns.Decision.None
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = now }
+        val dayKey = cal.get(java.util.Calendar.YEAR) * 1000 + cal.get(java.util.Calendar.DAY_OF_YEAR)
+        val usage = if (rules.dailyLimitMinutes != null) todayUsageMs(now, cal, excluded) else null
+        // Not over this app's own screens, and never over an allowed app (maps, music…)
+        val inUse = foreground != null && foreground != packageName && foreground !in excluded
+        return extraCheckIns.evaluate(now, dayKey, cal.get(java.util.Calendar.HOUR_OF_DAY), usage, inUse, rules)
+    }
+
+    /** Today's time in apps (home screen, allowed apps and this app not counted), measured at most once a minute. */
+    private fun todayUsageMs(now: Long, cal: java.util.Calendar, excluded: Set<String>): Long? {
+        val dayStart = (cal.clone() as java.util.Calendar).apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        usageCache?.let { (at, total) -> if (now - at < USAGE_REFRESH_MS && at >= dayStart) return total }
+        val total = runCatching {
+            val counter = DailyUsageCounter(excluded + launcherPackages + packageName)
+            val events = (getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager).queryEvents(dayStart, now)
+            val event = UsageEvents.Event()
+            while (events.hasNextEvent()) {
+                events.getNextEvent(event)
+                when (event.eventType) {
+                    UsageEvents.Event.ACTIVITY_RESUMED -> counter.onResumed(event.packageName, event.timeStamp)
+                    UsageEvents.Event.ACTIVITY_PAUSED  -> counter.onPaused(event.packageName, event.timeStamp)
+                }
+            }
+            counter.totalAt(now)
+        }.onFailure { Log.e(TAG, "Daily usage query failed", it) }.getOrNull()
+        usageCache = total?.let { now to it }
+        return total
     }
 }
