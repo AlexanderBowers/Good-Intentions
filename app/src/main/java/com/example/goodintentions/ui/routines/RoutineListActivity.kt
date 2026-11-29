@@ -322,8 +322,13 @@ private fun Routine.metaLine(resolved: com.example.goodintentions.domain.Resolve
     if (threshold != null) parts += "⏱ Every ${threshold}m"
     val start = resolved?.startHour ?: startHour
     val end = resolved?.endHour ?: endHour
-    if (start != null && end != null) parts += "${fmtHour(start)}–${fmtHour(end)}"
-    when (val s = resolved?.schedule ?: schedule) {
+    val sched = resolved?.schedule ?: schedule
+    if (start != null && end != null) parts += when {
+        com.example.goodintentions.config.RoutineTime.isAnyTime(start, end, sched) -> "Any time"
+        com.example.goodintentions.config.RoutineTime.isAllDay(start, end) -> "All day"
+        else -> "${fmtHour(start)}–${fmtHour(end)}"
+    }
+    when (val s = sched) {
         is RoutineSchedule.Manual -> parts += "Manual"
         is RoutineSchedule.TimedDays -> parts += "starts ${fmtHour(s.activateHour)}"
         else -> Unit
@@ -351,8 +356,8 @@ private fun formatDays(days: Set<Int>): String = when (days.sorted().toSet()) {
 }
 
 private fun fmtHour(h: Int): String {
-    val amPm = if (h >= 12) "PM" else "AM"
-    var hr12 = h % 12
+    val amPm = if (h % 24 >= 12) "PM" else "AM"
+    var hr12 = (h % 24) % 12
     if (hr12 == 0) hr12 = 12
     return "$hr12 $amPm"
 }

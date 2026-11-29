@@ -216,8 +216,12 @@ class MainActivity : AppCompatActivity() {
                 StatusView(
                     status.emoji,
                     getString(R.string.main_status_title_active, status.name, status.thresholdMinutes),
-                    if (place != null) getString(R.string.main_status_detail_active_at, place.label, until)
-                    else getString(R.string.main_status_detail_active, until),
+                    when {
+                        status.anyTime && place != null -> getString(R.string.main_status_detail_anytime_at, place.label)
+                        status.anyTime -> getString(R.string.main_status_detail_anytime)
+                        place != null -> getString(R.string.main_status_detail_active_at, place.label, until)
+                        else -> getString(R.string.main_status_detail_active, until)
+                    },
                     active = true, snooze = true
                 )
             }

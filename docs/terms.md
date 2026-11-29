@@ -17,12 +17,12 @@ Good Intentions is a self-help tool that reminds you of tasks you set when you s
 ## Your use
 
 - You may use the app for your own personal, non-commercial purposes.
-- The app's source code is available under the [PolyForm Noncommercial License 1.0.0](https://github.com/AlexanderBowers/Good-Intentions/blob/master/LICENSE). That license governs the code; these terms govern your use of the app as distributed. Commercial use and resale aren't permitted.
+- The app's source code is publicly viewable but proprietary; all rights are reserved. Its [license](https://github.com/AlexanderBowers/Good-Intentions/blob/master/LICENSE) governs the code; these terms govern your use of the app as distributed. Copying, redistributing, or reselling the app or its code isn't permitted.
 - You're responsible for the tasks and notes you enter and for keeping your phone secure.
 
 ## Pro upgrade
 
-The optional Pro upgrade is a one-time purchase through Google Play. Google Play's terms and refund policies apply to it.
+The app is currently free. If an optional paid upgrade is offered later, it will be a purchase through Google Play, and Google Play's terms and refund policies will apply to it.
 
 ## Third-party services
 

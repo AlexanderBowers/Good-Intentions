@@ -25,6 +25,9 @@ class BillingManager(
 
         /** In debug builds Pro is automatically granted — no Play purchase needed. */
         private val DEBUG_PRO_ENABLED = BuildConfig.DEBUG
+
+        /** Not on sale yet: everything is unlocked and Play Billing is never contacted. */
+        private val PRO_NOT_FOR_SALE = !BuildConfig.PRO_FOR_SALE
     }
 
     sealed class BillingState {
@@ -54,7 +57,11 @@ class BillingManager(
         .build()
 
     init {
-        if (DEBUG_PRO_ENABLED) {
+        if (PRO_NOT_FOR_SALE) {
+            // Nothing stored, so a later paid release still decides from real purchases
+            _proStatus.value = true
+            _billingState.value = BillingState.Connected
+        } else if (DEBUG_PRO_ENABLED) {
             Log.d(TAG, "Debug build — Pro features unlocked without purchase")
             _proStatus.value = true
             _billingState.value = BillingState.Connected

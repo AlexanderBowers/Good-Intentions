@@ -136,7 +136,10 @@ object RoutineResolver {
             isManuallyActive      = leaf.isManuallyActive,
             inheritanceChain      = chain.map { it.name },
             locationName          = leaf.locationName,
-            placeId               = placeId
+            placeId               = placeId,
+            dailyLimitMinutes     = leaf.dailyLimitMinutes,
+            pickupLimit           = leaf.pickupLimit,
+            checkInHours          = leaf.checkInHours
         )
     }
 
@@ -183,8 +186,11 @@ object RoutineMerger {
     }
 
     data class HourRange(val start: Int, val end: Int) {
-        fun contains(hour: Int) = if (start <= end) hour in start until end
-        else hour >= start || hour < end
+        fun contains(hour: Int) = when {
+            start % 24 == end % 24 -> true   // all day (0–24, or same start and end)
+            start <= end           -> hour in start until end
+            else                   -> hour >= start || hour < end
+        }
     }
 
     fun merge(resolved: List<ResolvedRoutine>): MergedRoutine? {

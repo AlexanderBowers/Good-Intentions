@@ -36,7 +36,7 @@ Some optional features use services from Google. When you use them, the informat
 - **Voice input (quick add):** When you tap the microphone, Android's speech recognition service (usually Google's) turns your speech into text and gives the text to the app. The app keeps only the text you choose to add as tasks.
 - **Gemini:** If you ask Gemini to add something to your intentions, Gemini sends the app the task titles from your request, and the app tells Gemini which tasks were added. The app doesn't send Gemini anything else. Your conversation with Gemini is handled by Google.
 - **Map for drawing a place:** When you draw a place's area on a map, map images for the area you're viewing are loaded from Google Maps.
-- **Purchases:** The optional Pro upgrade is paid through Google Play. We don't see your payment details; Google Play tells the app only whether Pro is unlocked.
+- **Purchases:** The app doesn't sell anything right now. If an optional paid upgrade is added later, it will be paid through Google Play. We won't see your payment details; Google Play tells the app only whether the upgrade is unlocked.
 
 ## Permissions
 

@@ -15,7 +15,7 @@ A free Android app for people who open their phone to Google something and find 
 - **Learns your rhythm** and gently suggests adjusting timing if you're consistently continuing past check-ins
 - **Sends a quiet summary** when you put the phone down — always framed positively
 
-No ads. Ever. Free tier is genuinely useful. Optional $0.99 Pro upgrade for routines, weekly stats, and intentional-app lists.
+No ads. Ever. Every feature is currently free; a paid upgrade may come later (see Free vs Pro).
 
 ---
 
@@ -50,6 +50,8 @@ app/src/main/java/com/example/goodintentions/
 ---
 
 ## Free vs Pro
+
+**Right now everything is free.** `PRO_FOR_SALE` in `app/build.gradle.kts` is `false`, which unlocks every feature and hides the upgrade card in Settings. The table below is the planned split if Pro goes on sale.
 
 | Feature | Free | Pro |
 |---|---|---|
@@ -86,11 +88,16 @@ cd good-intentions
 
 1. **Usage Access permission** — the app will prompt the user to grant this in Settings > Special app access > Usage access. It cannot be granted programmatically; the user must do it manually.
 
-2. **Google Play Billing** (for the Pro upgrade) — requires the app to be uploaded to the Play Console as at least an internal testing track. Billing will not work in a local debug build against a live product ID without this step. See the [Play Billing setup guide](https://developer.android.com/google/play/billing/getting-ready).
+2. **Google Play Billing** (only once `PRO_FOR_SALE` is `true`) — requires the app to be uploaded to the Play Console as at least an internal testing track. Billing will not work in a local debug build against a live product ID without this step. See the [Play Billing setup guide](https://developer.android.com/google/play/billing/getting-ready).
 
 3. **In-app product** — create a one-time product in Play Console with ID `good_intentions_pro` and price $0.99.
 
-4. **Google Maps key** (for drawing places on a map) — in Google Cloud Console, enable *Maps SDK for Android* on a project with billing turned on, create an API key, and restrict it to Android apps with the package names `com.example.goodintentions` and `com.example.goodintentions.debug` plus your signing certificates' SHA-1 (`./gradlew signingReport`). Then add it to `local.properties`, which is never committed:
+4. **Google Maps key** (for drawing places on a map) — in Google Cloud Console, enable *Maps SDK for Android* on a project with billing turned on, create an API key, and restrict it to Android apps. Add one entry per package name and signing certificate SHA-1:
+   - `com.cloudydaygames.goodintentions` with the **upload key** SHA-1 (sideloaded release builds)
+   - `com.cloudydaygames.goodintentions` with the **Play app signing key** SHA-1 (builds installed from Google Play; find it in Play Console > Test and release > App integrity)
+   - `com.cloudydaygames.goodintentions.debug` with the **debug key** SHA-1
+
+   `./gradlew signingReport` prints the debug and upload SHA-1s. Under *API restrictions*, limit the key to *Maps SDK for Android*. Then add it to `local.properties`, which is never committed:
 
    ```properties
    MAPS_API_KEY=your-key-here
@@ -161,9 +168,9 @@ The script installs the APKs with `adb install -r` and runs `am instrument`, bec
 
 ## Contributing
 
-This project is source-available under the [PolyForm Noncommercial License](LICENSE). You're welcome to fork it and make personal modifications for your own use. Pull requests are welcome for bug fixes. Please open an issue before working on a new feature.
+The source is public so you can read it, report bugs, and suggest fixes, but it is **not open source**. Pull requests are welcome for bug fixes. Please open an issue before working on a new feature. By submitting a pull request, you agree to the contribution terms in the [LICENSE](LICENSE).
 
-**Commercial use is not permitted.** You may not distribute, sell, or offer a modified version of this app or its code as a product or service.
+You may not copy, redistribute, or publish this app or its code, or a modified version of it, in any form.
 
 ---
 
@@ -178,7 +185,6 @@ This project is source-available under the [PolyForm Noncommercial License](LICE
 
 ## License
 
-Copyright (c) 2025 [Your Name]
+Copyright (c) 2025-2026 Alexander Bowers (Cloudy Day Games). All rights reserved.
 
-Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-Personal and non-commercial use permitted. Commercial use prohibited.
+Proprietary. The source is visible for review only. See [LICENSE](LICENSE) for what is and isn't permitted. "Good Intentions" and the app icon are trademarks and are not licensed for reuse.

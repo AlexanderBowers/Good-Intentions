@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.goodintentions.BuildConfig
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
 import com.example.goodintentions.billing.BillingManager
@@ -27,6 +28,10 @@ import com.example.goodintentions.tracking.UsageTrackingService
 import com.example.goodintentions.ui.excluded.ExcludedAppsActivity
 import com.example.goodintentions.utils.PermissionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.goodintentions.config.Backup
+import com.example.goodintentions.ui.routines.RoutineIcons
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -37,6 +42,14 @@ class SettingsActivity : AppCompatActivity() {
     private val configRepository get() = (application as GoodIntentionsApplication).configRepository
     private lateinit var billingManager: BillingManager
     private val placeManager by lazy { PlaceManager(this) }
+
+    private val exportBackup = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> if (uri != null) lifecycleScope.launch { writeBackup(uri) } }
+
+    private val importBackup = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) lifecycleScope.launch { readBackup(uri) } }
     private val permissionManager by lazy { PermissionManager(this) }
     private var backgroundRequestStartedAt = 0L
     private var lastKnownBackgroundPermission: Boolean? = null
@@ -68,6 +81,7 @@ class SettingsActivity : AppCompatActivity() {
         applyWindowInsets()
         setupUI()
         setupPlaces()
+        setupBackup()
         observeProStatus()
         observeBillingState()
     }
@@ -177,6 +191,63 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // ─── Places ───────────────────────────────────────────────────────────────
+
+    // ─── Backup ───────────────────────────────────────────────────────────────
+
+    private fun setupBackup() {
+        binding.btnBackupExport.setOnClickListener {
+            val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            exportBackup.launch("good-intentions-backup-$date.json")
+        }
+        // Some file pickers label .json as text or octet-stream
+        binding.btnBackupImport.setOnClickListener {
+            importBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+        }
+    }
+
+    private suspend fun writeBackup(uri: android.net.Uri) {
+        val ok = runCatching {
+            val text = Backup.encode(configRepository.exportBackup())
+            withContext(Dispatchers.IO) {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            }
+        }.isSuccess
+        Toast.makeText(this, if (ok) R.string.backup_saved else R.string.backup_failed, Toast.LENGTH_SHORT).show()
+    }
+
+    private suspend fun readBackup(uri: android.net.Uri) {
+        val text = runCatching {
+            withContext(Dispatchers.IO) {
+                contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+            }
+        }.getOrNull()
+        val backup = text?.let { Backup.decode(it) }
+        if (backup == null) {
+            Toast.makeText(this, R.string.backup_invalid, Toast.LENGTH_LONG).show()
+            return
+        }
+        val date = android.text.format.DateFormat.getMediumDateFormat(this).format(java.util.Date(backup.exportedAtMs))
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.backup_confirm_title)
+            .setMessage(getString(R.string.backup_confirm_body,
+                backup.routines.size, backup.places.size, backup.intentions.size, date))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.backup_confirm_ok) { _, _ -> lifecycleScope.launch { restore(backup) } }
+            .show()
+    }
+
+    private suspend fun restore(backup: Backup) {
+        // Routine pictures are files on the old phone: fall back to the emoji when missing
+        val routines = withContext(Dispatchers.IO) {
+            backup.routines.map { r ->
+                if (r.iconImage != null && RoutineIcons.load(applicationContext, r.iconImage) == null) r.copy(iconImage = null) else r
+            }
+        }
+        configRepository.restoreBackup(backup.copy(routines = routines))
+        placeManager.registerGeofences()
+        refreshPlaces()
+        Toast.makeText(this, R.string.backup_restored, Toast.LENGTH_SHORT).show()
+    }
 
     private fun setupPlaces() {
         binding.btnAddPlace.setOnClickListener {
@@ -343,6 +414,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun updateProButton(isPro: Boolean) {
+        // Pro isn't for sale yet: no upgrade card at all
+        binding.cardPro.visibility = if (BuildConfig.PRO_FOR_SALE) View.VISIBLE else View.GONE
         binding.tvProBadge.text = if (isPro) getString(R.string.settings_pro_unlocked_badge) else "$0.99"
 
         if (isPro) {

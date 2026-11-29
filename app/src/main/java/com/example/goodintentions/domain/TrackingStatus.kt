@@ -21,7 +21,9 @@ sealed class TrackingStatus {
         val name: String,
         val thresholdMinutes: Int,
         val endHour: Int,
-        val onOpenAppCount: Int
+        val onOpenAppCount: Int,
+        /** No days or hours set, so there is no end time to show. */
+        val anyTime: Boolean = false
     ) : TrackingStatus()
 
     companion object {
@@ -46,7 +48,8 @@ sealed class TrackingStatus {
                 name             = enforced.name,
                 thresholdMinutes = enforced.alertThresholdMinutes,
                 endHour          = enforced.endHour,
-                onOpenAppCount   = enforced.onOpenPromptPackages.size
+                onOpenAppCount   = enforced.onOpenPromptPackages.size,
+                anyTime          = enforced.runsAnyTime
             )
         }
     }

@@ -50,7 +50,15 @@ data class Routine(
     val iconImage: String? = null,
 
     /** Tasks put at the top of the list each time this routine starts (not inherited). */
-    val defaultIntentions: List<String> = emptyList()
+    val defaultIntentions: List<String> = emptyList(),
+
+    // ── Extra check-ins (not inherited; null or empty = off) ─────────────────
+    /** Check in when today's total time in apps passes this, and again each time it doubles, triples… */
+    val dailyLimitMinutes: Int? = null,
+    /** Check in after this many app opens within [ExtraCheckInRules.PICKUP_WINDOW_MINUTES]. */
+    val pickupLimit: Int? = null,
+    /** Check in once at each of these hours (0–23) while the phone is in use. */
+    val checkInHours: Set<Int> = emptySet()
 ) {
     val hasForm: Boolean get() = form != null && !form.isEmpty
 
@@ -67,6 +75,26 @@ data class Routine(
 }
 
 enum class RoutineField { START_HOUR, END_HOUR, THRESHOLD, EXCLUDED_APPS, SCHEDULE, ON_OPEN_PROMPTS }
+
+// ─── Any time ─────────────────────────────────────────────────────────────────
+
+/**
+ * Days and hours are optional. A routine without them runs around the clock: every
+ * day, from [DAY_START] to [DAY_END] (stored as 0–24 so the hour check needs no
+ * special case). Equal start and end hours also mean the whole day.
+ */
+object RoutineTime {
+    const val DAY_START = 0
+    const val DAY_END = 24
+    val EVERY_DAY: Set<Int> = setOf(1, 2, 3, 4, 5, 6, 7)
+
+    fun isAllDay(startHour: Int, endHour: Int): Boolean = startHour % 24 == endHour % 24
+
+    /** Every day, all day: what a routine with no days or hours set does. */
+    fun isAnyTime(startHour: Int, endHour: Int, schedule: RoutineSchedule?): Boolean =
+        isAllDay(startHour, endHour) &&
+            schedule is RoutineSchedule.DaysOfWeek && schedule.days.containsAll(EVERY_DAY)
+}
 
 // ─── Schedule ─────────────────────────────────────────────────────────────────
 

@@ -4,6 +4,8 @@ import com.example.goodintentions.config.ExcludedAppOverrides
 import com.example.goodintentions.config.Routine
 import com.example.goodintentions.config.RoutinePresets
 import com.example.goodintentions.config.RoutineSchedule
+import com.example.goodintentions.config.RoutineTime
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -146,5 +148,57 @@ class ActiveRoutineSelectorTest {
         val waiting = ActiveRoutineSelector.waitingForPlace(listOf(atHome), THU, 12, insidePlaces = emptySet())
         assertEquals(listOf(10L), waiting.map { it.id })
         assertTrue(ActiveRoutineSelector.waitingForPlace(listOf(atHome), THU, 23, emptySet()).isEmpty()) // outside hours
+    }
+
+    // ─── Optional days and hours ────────────────────────────────────────────
+
+    /** What the editor saves when "Only on certain days and times" is off. */
+    private val anyTime = Routine(
+        id = 300L, name = "Any time", alertThresholdMinutes = 5,
+        startHour = RoutineTime.DAY_START, endHour = RoutineTime.DAY_END,
+        schedule = RoutineSchedule.DaysOfWeek(RoutineTime.EVERY_DAY)
+    )
+
+    @Test
+    fun `routine with no days or hours runs every day at every hour`() {
+        for (day in 1..7) for (hour in 0..23) {
+            assertNotNull("day $day hour $hour", ActiveRoutineSelector.enforced(listOf(anyTime), day, hour))
+        }
+        assertTrue(ActiveRoutineSelector.enforced(listOf(anyTime), MON, 0)!!.runsAnyTime)
+    }
+
+    @Test
+    fun `any-time routine at a place runs only there`() {
+        val atPlace = anyTime.copy(placeId = HOME)
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(atPlace), SAT, 3, insidePlaces = setOf(HOME)))
+        assertNull(ActiveRoutineSelector.enforced(listOf(atPlace), SAT, 3, insidePlaces = emptySet()))
+    }
+
+    @Test
+    fun `days without hours run all day on those days only`() {
+        val weekends = anyTime.copy(schedule = RoutineSchedule.DaysOfWeek(setOf(SUN, SAT)))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(weekends), SAT, 0))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(weekends), SUN, 23))
+        assertNull(ActiveRoutineSelector.enforced(listOf(weekends), MON, 12))
+        val r = ActiveRoutineSelector.enforced(listOf(weekends), SAT, 12)!!
+        assertTrue(r.isAllDay)
+        assertFalse(r.runsAnyTime)
+    }
+
+    @Test
+    fun `overlapping routines combine their extra check-ins`() {
+        val a = anyTime.copy(id = 301L, dailyLimitMinutes = 120, pickupLimit = 10, checkInHours = setOf(9))
+        val b = anyTime.copy(id = 302L, dailyLimitMinutes = 90, checkInHours = setOf(14))
+        val r = ActiveRoutineSelector.enforced(listOf(a, b), MON, 12)!!
+        assertEquals(90, r.dailyLimitMinutes)
+        assertEquals(10, r.pickupLimit)
+        assertEquals(setOf(9, 14), r.checkInHours)
+    }
+
+    @Test
+    fun `same start and end hour means all day`() {
+        val sameHours = anyTime.copy(startHour = 9, endHour = 9)
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(sameHours), THU, 8))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(sameHours), THU, 20))
     }
 }

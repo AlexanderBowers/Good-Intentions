@@ -37,27 +37,29 @@ concurrency:
 env:
   PACKAGE_NAME: com.cloudydaygames.goodintentions
 
+# Runners are pinned so GitHub's ubuntu-latest move to Ubuntu 26 can't change builds unannounced.
 jobs:
   build:
     name: Build APKs and AAB
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
       version_code: ${{ steps.version.outputs.code }}
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # gradle-daemon-jvm.properties asks for a JDK 21 daemon; the app still targets Java 17.
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
+      # v5 is the last release whose caching is open source; v6 needs accepting separate terms.
       - name: Set up Gradle (with caching)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -100,28 +102,28 @@ jobs:
         run: rm -f "$RUNNER_TEMP/upload-keystore.jks" keystore.properties
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: debug-apk-${{ steps.version.outputs.code }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Upload release APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: release-apk-${{ steps.version.outputs.code }}
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload release AAB
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: release-aab-${{ steps.version.outputs.code }}
           path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
 
       - name: Upload R8 mapping file
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mapping-${{ steps.version.outputs.code }}
           path: app/build/outputs/mapping/release/mapping.txt
@@ -131,17 +133,17 @@ jobs:
     name: Upload AAB to Google Play
     needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.upload_to_play
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Download release AAB
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: release-aab-${{ needs.build.outputs.version_code }}
           path: aab
 
       - name: Download mapping file
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: mapping-${{ needs.build.outputs.version_code }}
           path: mapping

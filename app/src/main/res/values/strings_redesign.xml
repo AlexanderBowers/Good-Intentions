@@ -30,6 +30,8 @@
     <string name="main_status_title_active">%1$s · every %2$dm</string>
     <string name="main_status_detail_active">Until %1$s</string>
     <string name="main_status_detail_active_at">%1$s · until %2$s</string>
+    <string name="main_status_detail_anytime">Any time</string>
+    <string name="main_status_detail_anytime_at">%1$s · any time</string>
     <string name="main_status_title_snoozed">Snoozed</string>
     <string name="main_status_detail_snoozed">Quiet until %1$s</string>
     <string name="main_status_title_paused">Check-ins paused</string>
@@ -171,8 +173,48 @@
     <string name="ongoing_routine_title">%1$s %2$s · every %3$dm</string>
     <string name="ongoing_routine_text">Check-ins until %1$s</string>
     <string name="ongoing_routine_text_at">Check-ins until %1$s · %2$s</string>
+    <string name="ongoing_routine_text_anytime">Check-ins any time</string>
+    <string name="ongoing_routine_text_anytime_at">Check-ins any time · %1$s</string>
     <string name="ongoing_added_tasks">Added to your Focus Queue:</string>
     <string name="ongoing_snoozed">Snoozed until %1$s</string>
     <string name="ongoing_paused">Check-ins paused</string>
     <string name="ongoing_no_routine">No routine right now · resting quietly</string>
+
+    <!-- Extra check-ins (daily limit, many opens, set times) -->
+    <string name="alert_emoji_daily_limit">📊</string>
+    <string name="alert_greeting_daily_limit">Daily check-in</string>
+    <string name="alert_message_daily_limit">About &lt;b>%1$s&lt;/b> in apps today.&lt;br>A good moment to look at what you meant to do.</string>
+    <string name="alert_duration_hours">%1$d h %2$d min</string>
+    <string name="alert_duration_minutes">%1$d min</string>
+    <string name="alert_emoji_opens">🔁</string>
+    <string name="alert_greeting_opens">Lots of switching</string>
+    <string name="alert_message_opens">&lt;b>%1$d apps&lt;/b> opened in the last %2$d minutes.&lt;br>Here\'s your list, in case one of them was the plan.</string>
+    <string name="alert_emoji_set_time">🕰️</string>
+    <string name="alert_greeting_set_time">Your set check-in</string>
+    <string name="alert_message_set_time">The check-in you planned for this time.&lt;br>Here\'s where your list stands.</string>
+
+    <!-- Settings › Backup -->
+    <string name="settings_backup_eyebrow">Backup</string>
+    <string name="settings_backup_desc">Save your routines, places, task list and allowed apps to a file, or restore them on a new phone. Check-in history and notes stay on this phone.</string>
+    <string name="settings_backup_export">Export…</string>
+    <string name="settings_backup_import">Import…</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">Couldn\'t save the backup</string>
+    <string name="backup_invalid">That file isn\'t a Good Intentions backup, or it\'s from a newer version of the app.</string>
+    <string name="backup_confirm_title">Replace with this backup?</string>
+    <string name="backup_confirm_body">%1$d routines, %2$d places and %3$d tasks, saved %4$s.\n\nYour current routines, places, task list and allowed apps will be replaced.</string>
+    <string name="backup_confirm_ok">Replace</string>
+    <string name="backup_restored">Backup restored</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_name">Focus queue</string>
+    <string name="widget_description">Your top intention, what\'s next, and buttons to check it off or add more.</string>
+    <string name="widget_eyebrow">UP NOW</string>
+    <string name="widget_empty">Nothing on your list. Tap + Add.</string>
+    <string name="widget_done">✓ Done</string>
+    <string name="widget_add">+ Add</string>
+    <plurals name="widget_more">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
 </resources>
