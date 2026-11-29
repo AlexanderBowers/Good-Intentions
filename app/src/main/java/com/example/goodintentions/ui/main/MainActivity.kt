@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -82,6 +83,12 @@ class MainActivity : AppCompatActivity() {
             ),
             snackbarAnchor = binding.root
         ).attach()
+
+        binding.btnEmptyAdd.setOnClickListener {
+            binding.etNewIntention.requestFocus()
+            WindowInsetsControllerCompat(window, binding.etNewIntention)
+                .show(WindowInsetsCompat.Type.ime())
+        }
 
         binding.cardStatus.setOnClickListener { startActivity(Intent(this, RoutineListActivity::class.java)) }
         setupDevTools()

@@ -1,18 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Focus tab (home): the task list as a queue. The routine status card says whether
-  check-ins are on (tap for routines, Snooze 15m). The top task is the spotlight:
-  it's what check-ins show. "Up next" holds the rest; ↑ promotes one. A setup card
-  appears only when something blocks check-ins.
--->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
-
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
@@ -20,64 +14,218 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="true">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="12dp">
-
-            <!-- Header -->
+            android:paddingHorizontal="@dimen/screen_gutter"
+            android:paddingTop="24dp"
+            android:paddingBottom="24dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
+                android:gravity="top"
                 android:orientation="horizontal">
-
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/app_name"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
                         android:textColor="?attr/colorPrimary" />
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/main_queue_title"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.ScreenTitle" />
+                        android:layout_marginTop="8dp"
+                        android:text="@string/focus_title"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.ScreenTitle"
+                        android:accessibilityHeading="true" />
                 </LinearLayout>
-
-                <!-- Debug builds only: preview a check-in, plus the other DEV tools -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTestCheckIn"
-                    style="@style/Widget.GoodIntentions.Button.TonalSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/main_test_checkin"
-                    android:visibility="gone" />
-
                 <ImageButton
                     android:id="@+id/btnDevMenu"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/main_dev_menu_cd"
                     android:src="@drawable/ic_more_vert"
                     android:visibility="gone"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
-
-            <!-- Routine status: tap for routines -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/focus_subtitle"
+                android:textSize="16sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="3dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTestCheckIn"
+                style="@style/Widget.GoodIntentions.Button.TonalSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/main_test_checkin"
+                android:visibility="gone"
+                android:layout_marginTop="8dp" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPermissionNeeded"
+                style="@style/Widget.GoodIntentions.Card.Info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/tvPermissionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:accessibilityHeading="true" />
+                    <TextView
+                        android:id="@+id/tvPermissionBody"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:lineSpacingMultiplier="1.3"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textSize="15sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGrantPermission"
+                        style="@style/Widget.GoodIntentions.Button.FilledSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/tvEmpty"
+                style="@style/Widget.GoodIntentions.Card.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:visibility="gone"
+                app:cardCornerRadius="28dp"
+                app:contentPadding="24dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/focus_empty_title"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textSize="26sp"
+                        android:accessibilityHeading="true" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:lineSpacingMultiplier="1.3"
+                        android:text="@string/focus_empty_body"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textSize="16sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/btnEmptyAdd"
+                        android:text="@string/focus_empty_action"
+                        android:layout_marginTop="20dp"
+                        style="@style/Widget.GoodIntentions.Button.Primary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSpotlight"
+                style="@style/Widget.GoodIntentions.Card.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:visibility="gone"
+                app:cardCornerRadius="28dp"
+                app:contentPadding="24dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/focus_current"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textSize="14sp" />
+                    <TextView
+                        android:id="@+id/tvSpotlightText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:lineSpacingMultiplier="1.15"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
+                        android:textSize="28sp"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:accessibilityHeading="true" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/focus_current_hint"
+                        android:textSize="14sp"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:layout_marginTop="12dp"
+                        android:lineSpacingExtra="3dp" />
+                    <TextView
+                        android:id="@+id/tvSpotlightAdded"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textSize="14sp"
+                        android:layout_marginTop="16dp" />
+                    <TextView
+                        android:id="@+id/tvSpotlightCount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Mono"
+                        android:layout_marginTop="4dp"
+                        android:textSize="14sp"
+                        android:textColor="?attr/colorOnPrimaryContainer" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:gravity="center_vertical"
+                        android:orientation="vertical">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSpotlightDone"
+                            style="@style/Widget.GoodIntentions.Button.FilledSmall"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/focus_done"
+                            android:minHeight="56dp"
+                            android:textSize="16sp"
+                            app:icon="@drawable/ic_check"
+                            app:iconGravity="textStart" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSpotlightRemove"
+                            style="@style/Widget.GoodIntentions.Button.Text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="0dp"
+                            android:contentDescription="@string/main_cd_remove"
+                            android:text="@string/focus_remove"
+                            android:layout_marginTop="4dp"
+                            android:textColor="?attr/colorOnPrimaryContainer" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardStatus"
                 style="@style/Widget.GoodIntentions.Card"
@@ -86,17 +234,14 @@
                 android:layout_marginTop="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:contentPaddingBottom="12dp"
-                app:contentPaddingTop="12dp"
-                app:contentPaddingRight="12dp"
-                app:contentPaddingLeft="12dp">
-
+                app:contentPadding="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:strokeWidth="0dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
-
                     <TextView
                         android:id="@+id/tvStatusEmoji"
                         android:layout_width="44dp"
@@ -105,248 +250,76 @@
                         android:gravity="center"
                         android:importantForAccessibility="no"
                         android:textSize="20sp" />
-
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
-
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
-
                             <View
                                 android:id="@+id/viewStatusDot"
                                 android:layout_width="8dp"
                                 android:layout_height="8dp"
                                 android:layout_marginEnd="6dp"
                                 android:background="@drawable/indicator_dot_inactive" />
-
                             <TextView
                                 android:id="@+id/tvStatusTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="2"
                                 android:textColor="?attr/colorOnSurface"
-                                android:textSize="14sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
-
                         <TextView
                             android:id="@+id/tvTrackingStatus"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="4dp"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="12sp" />
-
+                            android:textSize="14sp" />
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSnooze"
                             style="@style/Widget.GoodIntentions.Button.NeutralSmall"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:minHeight="36dp"
+                            android:layout_marginTop="8dp"
+                            android:minHeight="48dp"
                             android:text="@string/main_snooze_15"
-                            android:textSize="12sp"
+                            android:textSize="14sp"
                             android:visibility="gone" />
                     </LinearLayout>
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- Only when something blocks check-ins -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPermissionNeeded"
-                style="@style/Widget.GoodIntentions.Card.Info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvPermissionTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:textColor="?attr/colorOnSecondaryContainer"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvPermissionBody"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:lineSpacingMultiplier="1.3"
-                        android:textColor="?attr/colorOnSecondaryContainer"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnGrantPermission"
-                        style="@style/Widget.GoodIntentions.Button.FilledSmall"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Empty list -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tvEmpty"
-                style="@style/Widget.GoodIntentions.Card.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone"
-                app:cardCornerRadius="24dp"
-                app:contentPadding="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/main_no_tasks_title"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
-                        android:textColor="?attr/colorOnPrimaryContainer"
-                        android:textSize="19sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:lineSpacingMultiplier="1.3"
-                        android:text="@string/main_no_tasks_body"
-                        android:textColor="?attr/colorOnPrimaryContainer"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Spotlight: the task check-ins show -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardSpotlight"
-                style="@style/Widget.GoodIntentions.Card.Highlight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/intentions_top_label"
-                            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvSpotlightCount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.GoodIntentions.Mono" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvSpotlightText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:lineSpacingMultiplier="1.15"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
-                        android:textSize="20sp" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="14dp"
-                        android:background="?attr/colorOutlineVariant" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tvSpotlightAdded"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:textColor="?attr/giTextMuted"
-                            android:textSize="12sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnSpotlightRemove"
-                            style="@style/Widget.GoodIntentions.Button.NeutralSmall"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:contentDescription="@string/main_cd_remove"
-                            android:text="✕" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnSpotlightDone"
-                            style="@style/Widget.GoodIntentions.Button.FilledSmall"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/main_mark_done" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Up next -->
             <LinearLayout
                 android:id="@+id/layoutUpNextHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:layout_marginBottom="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
+                android:layout_marginTop="28dp"
+                android:layout_marginBottom="12dp"
+                android:gravity="start"
+                android:orientation="vertical"
                 android:visibility="gone">
-
                 <TextView
                     android:id="@+id/tvUpNext"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
+                    android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="18sp"
+                    android:accessibilityHeading="true" />
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/main_up_next_hint"
-                    android:textColor="?attr/giTextMuted"
-                    android:textSize="11sp" />
+                    android:text="@string/focus_next_hint"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp"
+                    android:layout_marginTop="4dp" />
             </LinearLayout>
-
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewIntentions"
                 android:layout_width="match_parent"
@@ -354,45 +327,53 @@
                 android:nestedScrollingEnabled="false" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- Add a task -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginHorizontal="@dimen/screen_gutter"
+        android:layout_marginBottom="12dp"
         android:background="@drawable/bg_composer"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingEnd="6dp"
-        android:paddingVertical="4dp">
-
-        <EditText
-            android:id="@+id/etNewIntention"
+        android:paddingEnd="8dp"
+        android:paddingVertical="8dp">
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="@string/main_add_hint"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences"
-            android:maxLength="120"
-            android:minHeight="44dp"
-            android:textColor="?attr/colorOnSurface"
-            android:textColorHint="?attr/giTextMuted"
-            android:textSize="14sp" />
-
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/focus_add_label"
+                android:textSize="12sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:labelFor="@id/etNewIntention" />
+            <EditText
+                android:id="@+id/etNewIntention"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:hint="@string/focus_add_hint"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="120"
+                android:minHeight="48dp"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
+                android:textSize="16sp"
+                android:maxLines="3" />
+        </LinearLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddIntention"
             style="@style/Widget.GoodIntentions.Button.FilledSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/main_add" />
+            android:text="@string/focus_add_button"
+            android:layout_marginStart="8dp"
+            android:minHeight="48dp" />
     </LinearLayout>
-
-    <include
-        android:id="@+id/navBar"
-        layout="@layout/view_bottom_nav" />
+    <include android:id="@+id/navBar" layout="@layout/view_bottom_nav" />
 </LinearLayout>

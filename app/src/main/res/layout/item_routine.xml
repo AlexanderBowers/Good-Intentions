@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Routine card: badge · name + state pills · switch (manual routines)
-     meta line (interval · hours · place) · day dots · Notes / Edit / Delete -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -10,30 +8,28 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     app:cardCornerRadius="22dp"
-    app:contentPaddingBottom="10dp">
-
+    app:contentPaddingBottom="12dp"
+    app:contentPadding="20dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-
             <FrameLayout
                 android:layout_width="48dp"
                 android:layout_height="48dp">
-
                 <TextView
                     android:id="@+id/tvEmoji"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:background="@drawable/bg_rounded_tonal"
                     android:gravity="center"
-                    android:textSize="22sp" />
+                    android:textSize="22sp"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/ivIcon"
@@ -43,6 +39,7 @@
                     android:scaleType="centerCrop"
                     android:visibility="gone"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.GoodIntentions.Circle" />
+
             </FrameLayout>
 
             <LinearLayout
@@ -51,38 +48,40 @@
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
-
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
+                    android:orientation="vertical">
                     <TextView
                         android:id="@+id/tvRoutineName"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
-                        android:textSize="17sp" />
+                        android:textSize="20sp"
+                        android:accessibilityHeading="true" />
 
                     <TextView
                         android:id="@+id/chipActive"
                         style="@style/Widget.GoodIntentions.Pill.Primary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
                         android:text="@string/routines_active_now"
-                        android:textSize="10sp"
-                        android:visibility="gone" />
+                        android:textSize="14sp"
+                        android:visibility="gone"
+                        android:layout_marginTop="6dp" />
+
+                    <TextView
+                        android:id="@+id/tvAutoLabel"
+                        style="@style/Widget.GoodIntentions.Pill.Muted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/routines_auto_label"
+                        android:visibility="gone"
+                        android:layout_marginTop="6dp" />
+
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvScheduleSummary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12sp" />
             </LinearLayout>
 
             <!-- Manual routines: on/off -->
@@ -90,24 +89,28 @@
                 android:id="@+id/switchActive"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:minHeight="48dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/ui_routine_switch" />
 
             <!-- Scheduled routines -->
-            <TextView
-                android:id="@+id/tvAutoLabel"
-                style="@style/Widget.GoodIntentions.Pill.Muted"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/routines_auto_label"
-                android:visibility="gone" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvScheduleSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2" />
+
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
+            android:orientation="vertical">
             <TextView
                 android:id="@+id/chipInherits"
                 style="@style/Widget.GoodIntentions.Pill.Info"
@@ -122,39 +125,47 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/routines_needs_setup"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:layout_marginTop="6dp" />
+
         </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutDays"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal">
-
             <!-- S M T W T F S, filled on the routine's days (RoutineListActivity) -->
-            <LinearLayout
-                android:id="@+id/layoutDays"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="horizontal" />
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnNotes"
                 style="@style/Widget.GoodIntentions.Button.NeutralSmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
-                android:text="@string/routines_notes_short"
-                android:visibility="gone" />
+                android:text="@string/ui_routine_notes"
+                android:visibility="gone"
+                android:minHeight="48dp"
+                android:textSize="14sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEdit"
                 style="@style/Widget.GoodIntentions.Button.TonalSmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/routines_edit" />
+                android:text="@string/routines_edit"
+                android:minHeight="48dp"
+                android:minWidth="96dp"
+                android:textSize="14sp" />
+
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -164,7 +175,10 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end"
             android:text="@string/routines_delete"
-            android:textColor="?attr/giTextMuted"
-            android:textSize="12sp" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="14sp"
+            android:minHeight="48dp" />
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

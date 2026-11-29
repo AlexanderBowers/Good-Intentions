@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_new_routine">New routine</string>
+    <string name="ui_routines_subtitle">A little structure for the moments that matter.</string>
+    <string name="ui_your_routines">Your routines</string>
+    <string name="ui_routine_notes">Notes</string>
+    <string name="ui_routine_switch">Routine</string>
+    <string name="ui_named_routine_switch">%1$s routine</string>
+</resources>

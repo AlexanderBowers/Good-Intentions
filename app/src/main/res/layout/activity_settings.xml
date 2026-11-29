@@ -1,111 +1,249 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Settings tab: privacy banner · Appearance (palette, fonts, light/dark) · check-in
-  assistant · places · apps · permission health · Pro · privacy policy.
--->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
-
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollViewSettings"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="16dp"
+            android:paddingHorizontal="@dimen/screen_gutter"
+            android:paddingTop="24dp"
             android:paddingBottom="24dp">
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/settings_eyebrow"
                 android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                android:textColor="?attr/colorPrimary" />
+                android:textColor="?attr/colorPrimary"
+                android:textAllCaps="false"
+                android:letterSpacing="0"
+                android:textSize="14sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="6dp"
                 android:text="@string/settings_title"
-                android:textAppearance="@style/TextAppearance.GoodIntentions.ScreenTitle" />
+                android:textAppearance="@style/TextAppearance.GoodIntentions.ScreenTitle"
+                android:textSize="30sp"
+                android:accessibilityHeading="true" />
 
-            <!-- Privacy shield -->
+            <!-- Check-in assistant -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.GoodIntentions.Card.Primary"
+                style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardCornerRadius="22dp">
-
+                app:contentPadding="20dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="@drawable/bg_halo_inner"
-                        android:gravity="center"
-                        android:importantForAccessibility="no"
-                        android:text="🛡️"
-                        android:textSize="20sp" />
-
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/settings_privacy_title"
-                            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                            android:textColor="?attr/colorOnPrimaryContainer" />
+                            android:text="@string/settings_background"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:lineSpacingMultiplier="1.3"
-                            android:text="@string/settings_privacy_body"
-                            android:textColor="?attr/colorOnPrimaryContainer"
-                            android:textSize="13sp" />
+                            android:layout_marginTop="2dp"
+                            android:text="@string/settings_background_desc"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="14sp" />
+
                     </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchCheckIns"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/settings_background" />
+
                 </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Appearance -->
+            <!-- Apps row -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardApps"
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
-
+                android:layout_marginTop="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:contentPadding="20dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_queue_number"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:text="🎛️"
+                            android:textSize="18sp" />
 
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_apps_title"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvAppsDetail"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_excluded_desc"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="14sp" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnManageExclusions"
+                        style="@style/Widget.GoodIntentions.Button.OutlinedRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_configure"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        android:minHeight="48dp"
+                        android:layout_marginTop="8dp"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Quick add tile -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardQuickAdd"
+                style="@style/Widget.GoodIntentions.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:contentPadding="20dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_queue_number"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:text="🎙️"
+                            android:textSize="18sp" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_quick_add_title"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_quick_add_desc"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="14sp" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddQuickAddTile"
+                        style="@style/Widget.GoodIntentions.Button.OutlinedRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_quick_add_button"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        android:minHeight="48dp"
+                        android:layout_marginTop="8dp"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.GoodIntentions.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:contentPadding="20dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/appearance_title"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textAllCaps="false"
+                        android:letterSpacing="0"
+                        android:textSize="20sp"
+                        android:accessibilityHeading="true" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -113,7 +251,7 @@
                         android:layout_marginTop="12dp"
                         android:text="@string/appearance_mode"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <com.google.android.material.button.MaterialButtonToggleGroup
@@ -123,14 +261,14 @@
                         android:layout_marginTop="6dp"
                         app:selectionRequired="true"
                         app:singleSelection="true">
-
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnModeSystem"
                             style="@style/Widget.GoodIntentions.Button.Segment"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/appearance_mode_system" />
+                            android:text="@string/appearance_mode_system"
+                            android:minHeight="48dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnModeLight"
@@ -138,7 +276,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/appearance_mode_light" />
+                            android:text="@string/appearance_mode_light"
+                            android:minHeight="48dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnModeDark"
@@ -146,7 +285,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/appearance_mode_dark" />
+                            android:text="@string/appearance_mode_dark"
+                            android:minHeight="48dp" />
+
                     </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <TextView
@@ -155,7 +296,7 @@
                         android:layout_marginTop="16dp"
                         android:text="@string/appearance_palette"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <!-- One swatch per palette, filled in SettingsActivity -->
@@ -172,7 +313,7 @@
                         android:layout_marginTop="16dp"
                         android:text="@string/appearance_fonts"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <!-- One row per font pairing, filled in SettingsActivity -->
@@ -182,170 +323,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:orientation="vertical" />
+
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Check-in assistant -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.GoodIntentions.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_background"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/settings_background_desc"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchCheckIns"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Apps row -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardApps"
-                style="@style/Widget.GoodIntentions.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_queue_number"
-                        android:gravity="center"
-                        android:importantForAccessibility="no"
-                        android:text="🎛️"
-                        android:textSize="18sp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_apps_title"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvAppsDetail"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_excluded_desc"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnManageExclusions"
-                        style="@style/Widget.GoodIntentions.Button.Text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/settings_configure"
-                        android:textColor="?attr/colorPrimary"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Quick add tile -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardQuickAdd"
-                style="@style/Widget.GoodIntentions.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_queue_number"
-                        android:gravity="center"
-                        android:importantForAccessibility="no"
-                        android:text="🎙️"
-                        android:textSize="18sp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_quick_add_title"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_quick_add_desc"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnAddQuickAddTile"
-                        style="@style/Widget.GoodIntentions.Button.Text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/settings_quick_add_button"
-                        android:textColor="?attr/colorPrimary"
-                        android:textStyle="bold" />
-                </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Places -->
@@ -353,19 +333,22 @@
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
-
+                android:layout_marginTop="16dp"
+                app:contentPadding="20dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_places_eyebrow"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textAllCaps="false"
+                        android:letterSpacing="0"
+                        android:textSize="20sp"
+                        android:accessibilityHeading="true" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -373,7 +356,7 @@
                         android:layout_marginTop="4dp"
                         android:text="@string/settings_home_desc"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                        android:textSize="14sp" />
 
                     <LinearLayout
                         android:id="@+id/layoutPlaces"
@@ -388,7 +371,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12sp"
+                        android:textSize="14sp"
                         android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
@@ -398,14 +381,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/settings_home_allow_always"
-                        android:visibility="gone" />
+                        android:visibility="gone"
+                        android:minHeight="48dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:orientation="horizontal">
-
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnAddPlace"
                             style="@style/Widget.GoodIntentions.Button.TonalSmall"
@@ -413,7 +396,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1"
-                            android:text="@string/settings_place_here_short" />
+                            android:text="@string/settings_place_here_short"
+                            android:minHeight="48dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnAddPlaceMap"
@@ -421,9 +405,13 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/settings_place_map_short" />
+                            android:text="@string/settings_place_map_short"
+                            android:minHeight="48dp" />
+
                     </LinearLayout>
+
                 </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Permission health -->
@@ -431,108 +419,117 @@
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
-
+                android:layout_marginTop="16dp"
+                app:contentPadding="20dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_permissions_eyebrow"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textAllCaps="false"
+                        android:letterSpacing="0"
+                        android:textSize="20sp"
+                        android:accessibilityHeading="true" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
+                        android:layout_marginTop="16dp"
+                        android:gravity="start"
+                        android:orientation="vertical">
                         <TextView
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/settings_perm_usage"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="13sp" />
+                            android:textSize="16sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnGrantUsageAccess"
                             style="@style/Widget.GoodIntentions.Button.TonalSmall"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:layout_marginTop="4dp" />
+
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
+                        android:layout_marginTop="16dp"
+                        android:gravity="start"
+                        android:orientation="vertical">
                         <TextView
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/settings_perm_overlay"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="13sp" />
+                            android:textSize="16sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnOverlayPermission"
                             style="@style/Widget.GoodIntentions.Button.TonalSmall"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:layout_marginTop="4dp" />
+
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
+                        android:layout_marginTop="16dp"
+                        android:gravity="start"
+                        android:orientation="vertical">
                         <TextView
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/settings_perm_notifications"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="13sp" />
+                            android:textSize="16sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnNotifications"
                             style="@style/Widget.GoodIntentions.Button.TonalSmall"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:layout_marginTop="4dp" />
+
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
+                        android:layout_marginTop="16dp"
+                        android:gravity="start"
+                        android:orientation="vertical">
                         <TextView
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/settings_perm_location"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="13sp" />
+                            android:textSize="16sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnBackgroundLocation"
                             style="@style/Widget.GoodIntentions.Button.TonalSmall"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:layout_marginTop="4dp" />
+
                     </LinearLayout>
+
                 </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Pro -->
@@ -541,21 +538,19 @@
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 app:strokeColor="?attr/colorPrimary"
-                app:strokeWidth="1.5dp">
-
+                app:strokeWidth="1.5dp"
+                app:contentPadding="20dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-
                         <TextView
                             style="@style/Widget.GoodIntentions.Pill.Primary"
                             android:layout_width="wrap_content"
@@ -573,7 +568,8 @@
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.GoodIntentions.Mono"
                             android:textColor="?attr/colorPrimary"
-                            android:textSize="12sp" />
+                            android:textSize="14sp" />
+
                     </LinearLayout>
 
                     <TextView
@@ -584,7 +580,7 @@
                         android:lineSpacingMultiplier="1.3"
                         android:text="@string/pro_desc"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp" />
+                        android:textSize="14sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnUpgradePro"
@@ -592,7 +588,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="@string/settings_upgrade_default" />
+                        android:text="@string/settings_upgrade_default"
+                        android:minHeight="48dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRestorePurchase"
@@ -600,8 +597,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
-                        android:text="@string/settings_restore" />
+                        android:text="@string/settings_restore"
+                        android:minHeight="48dp" />
+
                 </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Backup: export / import routines, places, tasks and allowed apps -->
@@ -609,19 +609,22 @@
                 style="@style/Widget.GoodIntentions.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
-
+                android:layout_marginTop="16dp"
+                app:contentPadding="20dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_backup_eyebrow"
-                        android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.CardTitle"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textAllCaps="false"
+                        android:letterSpacing="0"
+                        android:textSize="20sp"
+                        android:accessibilityHeading="true" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -630,14 +633,13 @@
                         android:lineSpacingMultiplier="1.3"
                         android:text="@string/settings_backup_desc"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp" />
+                        android:textSize="14sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:orientation="horizontal">
-
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnBackupExport"
                             style="@style/Widget.GoodIntentions.Button.Tonal"
@@ -645,7 +647,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
-                            android:text="@string/settings_backup_export" />
+                            android:text="@string/settings_backup_export"
+                            android:minHeight="48dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnBackupImport"
@@ -653,9 +656,66 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/settings_backup_import" />
+                            android:text="@string/settings_backup_import"
+                            android:minHeight="48dp" />
+
                     </LinearLayout>
+
                 </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.GoodIntentions.Card.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardCornerRadius="22dp"
+                app:contentPadding="20dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_halo_inner"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:text="🛡️"
+                        android:textSize="20sp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_privacy_title"
+                            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            android:textAllCaps="false"
+                            android:letterSpacing="0"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:lineSpacingMultiplier="1.3"
+                            android:text="@string/settings_privacy_body"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
@@ -664,8 +724,8 @@
                 android:layout_marginTop="18dp"
                 android:gravity="center"
                 android:text="@string/settings_privacy_note"
-                android:textColor="?attr/giTextMuted"
-                android:textSize="12sp" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/tvPrivacyPolicy"
@@ -677,12 +737,18 @@
                 android:padding="8dp"
                 android:text="@string/settings_privacy"
                 android:textColor="?attr/colorPrimary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:minHeight="48dp"
+                android:focusable="true"
+                android:clickable="true" />
+
         </LinearLayout>
+
     </androidx.core.widget.NestedScrollView>
 
     <include
         android:id="@+id/navBar"
         layout="@layout/view_bottom_nav" />
+
 </LinearLayout>

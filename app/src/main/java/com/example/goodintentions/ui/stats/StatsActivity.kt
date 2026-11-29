@@ -195,12 +195,17 @@ class StatsActivity : AppCompatActivity() {
         val maxBarPx = (96 * density).toInt()
         val minBarPx = (10 * density).toInt()
         val container = binding.layoutDayBars
+        // Each day remains a full touch target on compact screens. The chart's
+        // horizontal scroll container accommodates the extra width when needed.
+        val dayWidth = (48 * density).toInt()
+        container.minimumWidth = dayWidth * 7
         container.removeAllViews()
         val bars = mutableListOf<View>()
 
         fun select(i: Int) {
             binding.tvSelectedDay.text = resources.getQuantityString(R.plurals.stats_day_checkins, counts[i], labels[i], counts[i])
             bars.forEachIndexed { j, bar ->
+                container.getChildAt(j).isSelected = j == i
                 (bar.background as GradientDrawable).setColor(themeColor(
                     if (j == i) androidx.appcompat.R.attr.colorPrimary
                     else com.google.android.material.R.attr.colorPrimaryContainer))
@@ -211,20 +216,27 @@ class StatsActivity : AppCompatActivity() {
             val col = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(dayWidth, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                minimumHeight = dayWidth
                 val pad = (3 * density).toInt()
                 setPadding(pad, 0, pad, 0)
                 isClickable = true
+                isFocusable = true
+                contentDescription = resources.getQuantityString(
+                    R.plurals.stats_day_checkins, counts[i], labels[i], counts[i]
+                )
                 setOnClickListener { select(i) }
             }
             col.addView(TextView(this).apply {
                 text = if (counts[i] > 0) counts[i].toString() else ""
-                textSize = 10f
+                textSize = 14f
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 gravity = Gravity.CENTER
                 setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
             })
             val barH = if (counts[i] == 0) minBarPx else (maxBarPx * counts[i] / maxCount).coerceAtLeast(minBarPx)
             val bar = View(this).apply {
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, barH)
                     .apply { topMargin = (4 * density).toInt() }
                 background = GradientDrawable().apply { cornerRadius = 12 * density }
@@ -233,7 +245,8 @@ class StatsActivity : AppCompatActivity() {
             col.addView(bar)
             col.addView(TextView(this).apply {
                 text = labels[i]
-                textSize = 10f
+                textSize = 14f
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT

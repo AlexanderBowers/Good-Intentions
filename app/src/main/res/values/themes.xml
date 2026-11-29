@@ -184,6 +184,7 @@
         <item name="cornerRadius">16dp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="android:minHeight">48dp</item>
     </style>
 
     <style name="Widget.GoodIntentions.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
@@ -194,6 +195,7 @@
         <item name="android:fontFamily">?attr/giFontBody</item>
         <item name="strokeColor">?attr/colorOutline</item>
         <item name="strokeWidth">1dp</item>
+        <item name="android:minHeight">48dp</item>
     </style>
 
     <style name="Widget.GoodIntentions.Button.Text" parent="Widget.Material3.Button.TextButton">
@@ -201,6 +203,7 @@
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">?attr/giFontBody</item>
+        <item name="android:minHeight">48dp</item>
     </style>
 
     <!-- Filled tonal button (primary container) used for navigation rows -->
@@ -220,8 +223,8 @@
     <!-- Small pill-shaped tonal action ("Done", "Snooze 15m", "Notes") -->
     <style name="Widget.GoodIntentions.Button.TonalSmall" parent="Widget.Material3.Button.TonalButton">
         <item name="cornerRadius">999dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
         <item name="android:insetTop">2dp</item>
         <item name="android:insetBottom">2dp</item>
         <item name="android:paddingStart">14dp</item>
@@ -234,8 +237,8 @@
     </style>
     <style name="Widget.GoodIntentions.Button.FilledSmall" parent="Widget.Material3.Button">
         <item name="cornerRadius">999dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
         <item name="android:insetTop">2dp</item>
         <item name="android:insetBottom">2dp</item>
         <item name="android:paddingStart">16dp</item>
@@ -264,19 +267,19 @@
         <item name="android:paddingEnd">18dp</item>
     </style>
 
-    <!-- Small uppercase section label ("UP NEXT", "SYSTEM PERMISSIONS") -->
+    <!-- Quiet section label with restrained tracking; keeps sentence case. -->
     <style name="TextAppearance.GoodIntentions.Eyebrow" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.08</item>
-        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">?attr/giFontBody</item>
         <item name="fontFamily">?attr/giFontBody</item>
     </style>
 
     <!-- Screen title in the display face ("Your Focus Queue", "Routines") -->
     <style name="TextAppearance.GoodIntentions.ScreenTitle" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:textSize">26sp</item>
+        <item name="android:textSize">32sp</item>
         <item name="android:fontFamily">?attr/giFontDisplay</item>
         <item name="fontFamily">?attr/giFontDisplay</item>
         <item name="android:letterSpacing">?attr/giDisplayTracking</item>
@@ -294,7 +297,7 @@
 
     <!-- Card title in the display face ("Finish chapter 4…" spotlight, card headings) -->
     <style name="TextAppearance.GoodIntentions.CardTitle" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textSize">17sp</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:fontFamily">?attr/giFontDisplay</item>
         <item name="fontFamily">?attr/giFontDisplay</item>
         <item name="android:letterSpacing">?attr/giDisplayTracking</item>
@@ -303,19 +306,19 @@
 
     <!-- Monospace for counts and timers ("2 check-ins so far", "00:30") -->
     <style name="TextAppearance.GoodIntentions.Mono" parent="TextAppearance.Material3.LabelMedium">
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">?attr/giFontMono</item>
         <item name="fontFamily">?attr/giFontMono</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="Widget.GoodIntentions.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">20dp</item>
+        <item name="cardCornerRadius">24dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="strokeWidth">1dp</item>
         <item name="cardBackgroundColor">?attr/colorSurface</item>
-        <item name="contentPadding">16dp</item>
+        <item name="contentPadding">20dp</item>
     </style>
 
     <!-- Tinted cards: primary container and secondary container -->
@@ -353,6 +356,8 @@
         <item name="chipCornerRadius">999dp</item>
         <item name="checkedIconVisible">false</item>
         <item name="android:textAppearance">@style/TextAppearance.GoodIntentions.Chip</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+        <item name="chipMinTouchTargetSize">48dp</item>
     </style>
     <!-- Round day pill (routine editor) -->
     <style name="Widget.GoodIntentions.Chip.Day">

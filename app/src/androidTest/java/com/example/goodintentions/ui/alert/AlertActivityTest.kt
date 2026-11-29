@@ -42,8 +42,11 @@ class AlertActivityTest {
             putExtra(AlertActivity.EXTRA_APP_PACKAGE, "com.android.settings")
             putExtra(AlertActivity.EXTRA_INTENTION_TEXT, "Write the tests")
             putExtra(AlertActivity.EXTRA_ROUTINE_LABEL, "🎮 Critical Count")
+            putExtra(AlertActivity.EXTRA_THRESHOLD_MINUTES, 7)
         }.use {
-            onView(withId(R.id.tvRoutineLabel)).check(matches(allOf(isDisplayed(), withText("🎮 Critical Count"))))
+            val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val routineLabel = context.getString(R.string.alert_routine_pill, "🎮 Critical Count", 7)
+            onView(withId(R.id.tvRoutineLabel)).check(matches(allOf(isDisplayed(), withText(routineLabel))))
             onView(withId(R.id.tvTitle)).check(matches(withText(R.string.alert_greeting_on_open)))
             // App label, not the package name
             onView(withId(R.id.tvMessage)).check(matches(withText(containsString("Settings"))))

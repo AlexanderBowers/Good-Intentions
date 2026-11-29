@@ -209,6 +209,9 @@ class RoutineAdapter(
         // ── Identity ──────────────────────────────────────────────────────
         RoutineIcons.bind(b.tvEmoji, b.ivIcon, routine)
         b.tvRoutineName.text = routine.name
+        // Let the native switch announce its checked state after the routine's
+        // name, rather than describing every switch as an "Enable" action.
+        b.switchActive.contentDescription = context.getString(R.string.ui_named_routine_switch, routine.name)
         val resolved = RoutineResolver.resolve(routine, routines)
         b.tvScheduleSummary.text = routine.metaLine(resolved, placeLabels)
         bindDays(b.layoutDays, (resolved?.schedule ?: routine.schedule))
@@ -265,20 +268,23 @@ class RoutineAdapter(
         }
         container.visibility = if (schedule is RoutineSchedule.Manual || schedule == null) View.INVISIBLE else View.VISIBLE
         container.removeAllViews()
-        val size = (22 * ctx.resources.displayMetrics.density).toInt()
+        val size = (28 * ctx.resources.displayMetrics.density).toInt()
         val gap = (3 * ctx.resources.displayMetrics.density).toInt()
         listOf("S", "M", "T", "W", "T", "F", "S").forEachIndexed { i, label ->
             val on = (i + 1) in days
             container.addView(android.widget.TextView(ctx).apply {
                 text = label
-                textSize = 10f
+                textSize = 14f
+                minHeight = size
                 gravity = android.view.Gravity.CENTER
                 setTypeface(typeface, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 setBackgroundResource(if (on) R.drawable.bg_day_dot_on else R.drawable.bg_day_dot_off)
                 setTextColor(ctx.themeColor(
                     if (on) com.google.android.material.R.attr.colorOnPrimaryContainer
-                    else R.attr.giTextMuted))
-                layoutParams = android.widget.LinearLayout.LayoutParams(size, size).apply { marginEnd = gap }
+                    else com.google.android.material.R.attr.colorOnSurfaceVariant))
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    size, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = if (i < 6) gap else 0 }
             })
         }
     }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_title">Tu enfoque</string>
+    <string name="focus_subtitle">Un poco de espacio para lo que importa.</string>
+    <string name="focus_current">Una cosa a la vez</string>
+    <string name="focus_current_hint">Te lo recordaremos en tu próxima pausa.</string>
+    <string name="focus_empty_title">¿Qué te gustaría hacer?</string>
+    <string name="focus_empty_body">Empieza con una pequeña intención. Tu próxima pausa te ayudará a recordarla.</string>
+    <string name="focus_empty_action">Añade tu primera intención</string>
+    <string name="focus_add_label">Añadir una intención</string>
+    <string name="focus_add_hint">¿Qué tienes en mente?</string>
+    <string name="focus_done">Completar</string>
+    <string name="focus_next_hint">Elige a qué quieres volver.</string>
+    <string name="focus_promote">Enfocar</string>
+    <string name="focus_remove">Eliminar</string>
+    <string name="focus_promote_description">Enfocar %1$s a continuación</string>
+    <string name="focus_done_description">Marcar %1$s como completada</string>
+    <string name="focus_remove_description">Eliminar %1$s sin marcarla como completada</string>
+    <string name="focus_add_button">Añadir</string>
+</resources>

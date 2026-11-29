@@ -9,4 +9,5 @@
     <dimen name="dialog_input_margin">24dp</dimen>
     <dimen name="onboarding_bottom_padding">24dp</dimen>
     <dimen name="alert_bottom_extra">40dp</dimen>
+    <dimen name="screen_gutter">20dp</dimen>
 </resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_title">Your focus</string>
+    <string name="focus_subtitle">A little space for what matters.</string>
+    <string name="focus_current">One thing at a time</string>
+    <string name="focus_current_hint">We’ll bring you back to this at your next check-in.</string>
+    <string name="focus_empty_title">What would you like to do?</string>
+    <string name="focus_empty_body">Start with one small intention. Your next check-in will help you remember it.</string>
+    <string name="focus_empty_action">Add your first intention</string>
+    <string name="focus_add_label">Add an intention</string>
+    <string name="focus_add_hint">What’s on your mind?</string>
+    <string name="focus_done">Mark done</string>
+    <string name="focus_next_hint">Choose what you want to come back to.</string>
+    <string name="focus_promote">Focus next</string>
+    <string name="focus_remove">Remove</string>
+    <string name="focus_promote_description">Focus on %1$s next</string>
+    <string name="focus_done_description">Mark %1$s done</string>
+    <string name="focus_remove_description">Remove %1$s without marking it done</string>
+    <string name="focus_add_button">Add</string>
+</resources>

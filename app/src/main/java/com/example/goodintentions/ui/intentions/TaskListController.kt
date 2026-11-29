@@ -119,6 +119,8 @@ class TaskListController(
         views.spotlightCard.visibility = if (top == null) View.GONE else View.VISIBLE
         if (top != null) {
             views.spotlightText.text = top.text
+            views.spotlightDone.contentDescription = activity.getString(R.string.focus_done_description, top.text)
+            views.spotlightRemove.contentDescription = activity.getString(R.string.focus_remove_description, top.text)
             val count = checkInCounts[top.id] ?: 0
             views.spotlightCount.text = activity.resources.getQuantityString(R.plurals.main_checkins_so_far, count, count)
             views.spotlightCount.visibility = if (count > 0) View.VISIBLE else View.GONE
@@ -231,6 +233,9 @@ class TaskListController(
             val item = intentions[position + 1]
             holder.number.text = (position + 2).toString()
             holder.name.text = item.text
+            holder.btnPromote.contentDescription = activity.getString(R.string.focus_promote_description, item.text)
+            holder.btnDone.contentDescription = activity.getString(R.string.focus_done_description, item.text)
+            holder.btnRemove.contentDescription = activity.getString(R.string.focus_remove_description, item.text)
             val count = checkInCounts[item.id] ?: 0
             holder.checkIns.visibility = if (count > 0) View.VISIBLE else View.GONE
             holder.checkIns.text = activity.resources.getQuantityString(R.plurals.main_checkins_so_far, count, count)
