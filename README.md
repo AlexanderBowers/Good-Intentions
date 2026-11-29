@@ -8,20 +8,25 @@ A free Android app for people who open their phone to Google something and find 
 
 ## What it does
 
-- **Detects** which app is in the foreground and how long you've been there
-- **Checks in** with a warm, friendly alert when you pass your time threshold
-- **Asks** what brought you here and whether you're doing something useful
-- **Lets you set intentions** so the alert can remind you what you were actually trying to do
-- **Learns your rhythm** and gently suggests adjusting timing if you're consistently continuing past check-ins
-- **Sends a quiet summary** when you put the phone down — always framed positively
+- **Keeps your intentions in one list.** The home screen is your task list; the top item is what check-ins remind you of.
+- **Checks in** with a warm, single acknowledgement when you've been on your phone longer than you planned. You decide whether to stop or keep going; the app just taps your shoulder.
+- **Runs on routines.** A routine can have days and hours, a place, both, or neither (then it's always on). Overlapping routines use the strictest timing.
+- **Knows your places.** Draw a place's perimeter on a map; routines start and stop as you arrive and leave, and can show or ask for notes when you do.
+- **Extra check-ins** a routine can add: a daily time limit, lots of pickups in a short window, or set times of day.
+- **Adds intentions from anywhere:** Gemini ("add dishes, walking the dogs, and returning a package"), a Quick Settings tile, the share sheet, an app shortcut, or the home screen widget.
+- **Learns your rhythm** and counts how many check-ins a task takes before it's done.
+- **Sends a quiet summary** when you put the phone down, always framed positively.
+- **Backs up** routines, places, the task list and allowed apps to a file you can restore.
 
-No ads. Ever. Every feature is currently free; a paid upgrade may come later (see Free vs Pro).
+No ads, no accounts, no analytics. Everything stays on the phone.
 
 ---
 
 ## Screenshots
 
-*Coming soon*
+| Check-in | Focus | Quick add | Routines | Onboarding |
+|---|---|---|---|---|
+| ![Check-in](store/screenshot-checkin.png) | ![Focus](store/screenshot-focus.png) | ![Quick add](store/screenshot-quickadd.png) | ![Routines](store/screenshot-routines.png) | ![Onboarding](store/screenshot-onboarding.png) |
 
 ---
 
@@ -29,58 +34,57 @@ No ads. Ever. Every feature is currently free; a paid upgrade may come later (se
 
 ```
 app/src/main/java/com/example/goodintentions/
-├── billing/          Google Play In-App Purchases
-├── config/           DataStore-based settings & routine models
-├── context/          Home detection: geofence, home event log
-├── data/             Room database (event log)
-├── domain/           Pure logic — resolver, merger, adaptive threshold
-├── tracking/         Foreground service, session logic, session summary
+├── appfunctions/     Gemini app function: add one or several intentions by voice
+├── billing/          Google Play Billing (Pro upgrade)
+├── config/           DataStore settings, routines, places, backup
+├── context/          Places: geofences, arrive/leave handling, routine alarms
+├── data/             Room database (check-in and activity history)
+├── domain/           Pure logic: routine selection and inheritance, place and time automations, stats
+├── tracking/         Foreground service, session evaluation, extra check-ins, session summary
+├── utils/            Permissions, window insets
 └── ui/
     ├── alert/        Check-in screen (the core UX)
-    ├── excluded/     Intentional-apps list (Pro)
-    ├── main/         Home screen
+    ├── excluded/     Allowed apps (Pro)
+    ├── intentions/   Task list (home screen)
+    ├── main/         Main activity and status
+    ├── nav/          Bottom navigation
+    ├── notes/        Routine notes
     ├── onboarding/   First-run flow
-    ├── routines/     Routine management (Pro)
-    ├── settings/     Settings & billing
-    └── stats/        Weekly patterns (Pro)
+    ├── places/       Places list and map perimeter editor
+    ├── routines/     Routine list and editor
+    ├── settings/     Settings, appearance, backup, billing
+    ├── stats/        Patterns and check-ins per task
+    ├── theme/        Palettes and fonts
+    └── widget/       Home screen widget
 ```
 
-**Stack:** Kotlin · Room · DataStore · Coroutines + Flow · Material Design 3 · Google Play Billing 6.x · MVVM
+The source package is `com.example.goodintentions`; the published application ID is `com.cloudydaygames.goodintentions` (`.debug` for debug builds).
+
+**Stack:** Kotlin · Room · DataStore · Coroutines + Flow · Material Design 3 · Google Play Billing · Google Maps SDK · AndroidX App Functions · MVVM
 
 ---
 
 ## Free vs Pro
 
-**Right now everything is free.** `PRO_FOR_SALE` in `app/build.gradle.kts` is `false`, which unlocks every feature and hides the upgrade card in Settings. The table below is the planned split if Pro goes on sale.
+**Right now everything is free.** `PRO_FOR_SALE` in `app/build.gradle.kts` is `false`, which unlocks every feature and hides the upgrade card in Settings.
 
-| Feature | Free | Pro |
-|---|---|---|
-| Usage tracking + check-ins | ✅ | ✅ |
-| Background tracking + boot restart | ✅ | ✅ |
-| Intentions list | ✅ | ✅ |
-| Adaptive timing suggestions | ✅ | ✅ |
-| Session summary notification | ✅ | ✅ |
-| Multiple simultaneous routines | ❌ | ✅ |
-| Routine inheritance (child routines) | ❌ | ✅ |
-| Auto-scheduling by day/time | ❌ | ✅ |
-| Intentional apps list | ❌ | ✅ |
-| Weekly patterns | ❌ | ✅ |
+When Pro goes on sale ($0.99, one-time), the only feature it locks today is **allowed apps** (apps that never trigger a check-in, globally or per routine). Everything else stays free.
 
 ---
 
 ## Setup
 
 ### Prerequisites
-- Android Studio Hedgehog or later
+- A recent Android Studio
 - JDK 17
-- Android SDK 34
+- Android SDK 37 (compile), targets 36
 - A device or emulator running Android 8.0+ (API 26+)
 
 ### Build
 
 ```bash
-git clone https://github.com/yourusername/good-intentions.git
-cd good-intentions
+git clone https://github.com/AlexanderBowers/Good-Intentions.git
+cd Good-Intentions
 ./gradlew assembleDebug
 ```
 
@@ -114,24 +118,26 @@ cd good-intentions
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` | Declared, no dialog | The tracking service (type `specialUse`) |
 | `POST_NOTIFICATIONS` | Optional | The service's ongoing notification |
 | `RECEIVE_BOOT_COMPLETED` | Declared, no dialog | Restart tracking after a reboot or app update |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Only if the user sets up home detection | Save the home point |
-| `ACCESS_BACKGROUND_LOCATION` ("Allow all the time") | Only for home detection | Geofence enter/exit while the app is closed |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Only if the user adds a place | Save the place and show it on the map |
+| `ACCESS_BACKGROUND_LOCATION` ("Allow all the time") | Only for places | Geofence arrive/leave while the app is closed |
 | `ACTIVITY_RECOGNITION` | Declared | Movement heuristics (optional) |
+| `INTERNET` | Declared, no dialog | Google Maps tiles for the place editor |
+| `BIND_QUICK_SETTINGS_TILE` / `BIND_APP_FUNCTION_SERVICE` | Declared, no dialog | Quick-add tile and the Gemini app function |
 
-Location is used only for the optional home geofence. The home point is stored on the device and never leaves it. No analytics, no server.
+Location is used only for optional places. Places are stored on the device and never leave it. No analytics, no server.
 
 ---
 
 ## How check-ins work
 
 1. `UsageTrackingService` (foreground service) ticks every 30 s.
-2. It skips the tick if check-ins are paused, snoozed, or a home is set and the user is away.
-3. `ActiveRoutineSelector` picks what applies now: routines scheduled for today (inheritance resolved by `RoutineResolver`) and inside their hours (overnight ranges like 23 to 2 wrap). Overlaps use the strictest threshold and combine excluded / on-open apps.
+2. It skips the tick if check-ins are paused or snoozed, or no routine is active. There are no check-ins without active tasks.
+3. `ActiveRoutineSelector` picks what applies now: routines scheduled for today (inheritance resolved by `RoutineResolver`), inside their hours (overnight ranges like 23 to 2 wrap) and at their place if they have one. Overlaps use the strictest threshold and combine allowed / on-open apps.
 4. `ForegroundAppTracker` folds `UsageEvents` RESUMED/PAUSED into the current foreground app.
-5. `UsageSessionEvaluator` decides: on-open prompt, threshold reached, grace-period resume (90 s), resets for the launcher and excluded apps; this app's own screens are ignored.
-6. An alert opens `AlertActivity` (own task, light palette) with the app label, routine badge and top intention. Responses feed `ReAlertTracker` for the gentle escalation wording.
+5. `UsageSessionEvaluator` decides: on-open prompt, threshold reached, grace-period resume (90 s), resets for the launcher and allowed apps; this app's own screens are ignored. `ExtraCheckIns` adds the daily-limit, pickup and set-time check-ins.
+6. A check-in opens `AlertActivity` (own task) with the app label, routine and top intention. Any response, including Home or the app switcher, counts as acknowledging it; what's tracked is how many check-ins a task needs before it's done.
 
-Home detection: `HomeLocationManager` saves the home point and registers a 150 m geofence; `GeofenceBroadcastReceiver` flips an at-home flag. Geofences are re-registered at app start and after boot.
+Places: `PlaceManager` registers a geofence per place; `GeofenceBroadcastReceiver` and `PlaceVisitHandler` handle arrive/leave (routine on/off, notes). Geofences are re-registered at app start and after boot.
 
 ---
 
@@ -147,21 +153,15 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1 -UnitOnly  # no
 The script installs the APKs with `adb install -r` and runs `am instrument`, because Gradle's
 `connectedAndroidTest` uninstalls the app afterwards and wipes its data.
 
-| Test | Location | Covers |
-|---|---|---|
-| `UsageEvaluatorTest` | `src/test/` | Threshold, on-open, grace period, A to B to A, launcher/excluded resets, check-in screen not resetting |
-| `ForegroundAppTrackerTest` | `src/test/` | Foreground app from RESUMED/PAUSED events |
-| `ActiveRoutineSelectorTest` | `src/test/` | Overnight hours, weekday/weekend, manual, overlaps, inheritance |
-| `RoutineResolverTest` | `src/test/` | Inheritance chains, validation, merge |
-| `TrackingStatusTest` | `src/test/` | Main-screen status priority |
-| `AlertActivityTest` | `src/androidTest/` | Check-in screen content (Espresso, on device) |
-| `ActivityEventDaoTest` | `src/androidTest/` | Room DAO (in-memory) |
+Unit tests (`src/test/`, no phone needed) cover the pure logic: `UsageEvaluatorTest`, `ForegroundAppTrackerTest`, `ExtraCheckInsTest`, `ActiveRoutineSelectorTest`, `RoutineResolverTest`, `RoutineDefaultsTest`, `RoutineTimeAutomationTest`, `PlaceAutomationTest`, `GeoCircleTest`, `TrackingStatusTest`, `TaskStatsTest`, `RhythmInsightTest`, `IntentionBatchTest`, `FormEntriesTest` and `BackupTest`.
+
+On-device tests (`src/androidTest/`): `AlertActivityTest` (check-in screen, Espresso), `ActivityEventDaoTest` (Room DAO, in-memory) and `MigrationTest` (database migrations).
 
 ### Debug-only helpers (never in release builds)
 
 - **Personal routines** (`src/debug/.../dev/DevRoutines.kt`): seed or refresh them with
   `adb shell am broadcast -n com.example.goodintentions.debug/com.example.goodintentions.dev.DevSeedReceiver`
-- **Home detection log**: `adb shell run-as com.example.goodintentions.debug cat files/home_events.log`
+- **Places log**: `adb shell run-as com.example.goodintentions.debug cat files/home_events.log`
 - **Emulator**: usage access is pre-granted there, so `PermissionManager.devUsageGranted` simulates a fresh install (emulator only).
 
 ---
