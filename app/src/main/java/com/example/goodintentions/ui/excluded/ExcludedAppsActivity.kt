@@ -8,6 +8,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.*
 import android.widget.*
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -17,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
 import com.example.goodintentions.databinding.ActivityExcludedAppsBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,6 +28,7 @@ import com.example.goodintentions.utils.applySystemBarPadding
 /**
  * Pro-only screen: "Allowed apps" — apps that never trigger check-ins, in any routine.
  * Also used in pick mode by the routine editor (on-open apps, the routine's allowed apps).
+ * Leaving with Back or Up after changing the selection asks whether to save it.
  *
  * Key architectural decision: We use queryIntentActivities(ACTION_MAIN + CATEGORY_LAUNCHER)
  * instead of getInstalledApplications(). This approach:
@@ -46,12 +49,18 @@ class ExcludedAppsActivity : AppCompatActivity() {
         const val EXTRA_SELECTED  = "selected_packages"
         const val EXTRA_TITLE     = "title"
         const val EXTRA_SUBTITLE  = "subtitle"
+        /** What a screen reader says for each checkbox (default: allowing the app). */
+        const val EXTRA_CHECK_DESCRIPTION = "check_description"
 
-        fun pickIntent(context: android.content.Context, title: String, selected: Set<String>, subtitle: String? = null): Intent =
+        fun pickIntent(
+            context: android.content.Context, title: String, selected: Set<String>,
+            subtitle: String? = null, checkDescription: String? = null
+        ): Intent =
             Intent(context, ExcludedAppsActivity::class.java)
                 .putExtra(EXTRA_PICK_MODE, true)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_SUBTITLE, subtitle)
+                .putExtra(EXTRA_CHECK_DESCRIPTION, checkDescription)
                 .putStringArrayListExtra(EXTRA_SELECTED, ArrayList(selected))
     }
 
@@ -69,6 +78,8 @@ class ExcludedAppsActivity : AppCompatActivity() {
 
     private val allApps = mutableListOf<AppItem>()
     private var savedExclusions = emptySet<String>()
+    /** True once Save was tapped, so Back during the save doesn't ask again. */
+    private var saving = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,7 +93,8 @@ class ExcludedAppsActivity : AppCompatActivity() {
         if (pickMode) binding.tvSubtitle.text =
             intent.getStringExtra(EXTRA_SUBTITLE) ?: getString(R.string.excluded_pick_subtitle)
 
-        adapter = AppAdapter { app, isChecked ->
+        val checkDescription = intent.getStringExtra(EXTRA_CHECK_DESCRIPTION) ?: getString(R.string.cd_check_excluded)
+        adapter = AppAdapter(checkDescription) { app, isChecked ->
             app.isExcluded = isChecked
         }
 
@@ -96,6 +108,23 @@ class ExcludedAppsActivity : AppCompatActivity() {
         binding.btnSaveExcluded.setOnClickListener {
             saveAndFinish()
         }
+
+        // Back / Up: don't drop a changed selection without asking
+        onBackPressedDispatcher.addCallback(this) {
+            if (!saving && hasUnsavedChanges()) confirmLeave() else finish()
+        }
+    }
+
+    private fun currentSelection(): Set<String> = allApps.filter { it.isExcluded }.map { it.packageName }.toSet()
+
+    private fun hasUnsavedChanges(): Boolean = allApps.isNotEmpty() && currentSelection() != savedExclusions
+
+    private fun confirmLeave() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.excluded_unsaved_title)
+            .setPositiveButton(R.string.excluded_unsaved_save) { _, _ -> saveAndFinish() }
+            .setNegativeButton(R.string.excluded_unsaved_discard) { _, _ -> finish() }
+            .show()
     }
 
     private fun loadApps() {
@@ -168,6 +197,7 @@ class ExcludedAppsActivity : AppCompatActivity() {
     }
 
     private fun saveAndFinish() {
+        saving = true
         if (pickMode) {
             val selected = allApps.filter { it.isExcluded }.map { it.packageName }
             setResult(RESULT_OK, Intent().putStringArrayListExtra(EXTRA_SELECTED, ArrayList(selected)))
@@ -202,6 +232,7 @@ class ExcludedAppsActivity : AppCompatActivity() {
     // ─── Adapter ──────────────────────────────────────────────────────────────
 
     class AppAdapter(
+        private val checkDescription: String,
         private val onCheckedChanged: (AppItem, Boolean) -> Unit
     ) : ListAdapter<AppItem, AppAdapter.ViewHolder>(DIFF_CALLBACK) {
 
@@ -236,8 +267,7 @@ class ExcludedAppsActivity : AppCompatActivity() {
             // Remove listener before setting value to avoid phantom callbacks
             holder.cbExclude.setOnCheckedChangeListener(null)
             holder.cbExclude.isChecked = app.isExcluded
-            holder.cbExclude.contentDescription = holder.itemView.context
-                .getString(R.string.cd_check_excluded)
+            holder.cbExclude.contentDescription = checkDescription
 
             holder.cbExclude.setOnCheckedChangeListener { _, isChecked ->
                 onCheckedChanged(app, isChecked)

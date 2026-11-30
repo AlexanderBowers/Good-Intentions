@@ -100,6 +100,8 @@ class MainActivityTest {
         seedQueue("Read a chapter", "Call a friend")
         ActivityScenario.launch(MainActivity::class.java).use {
             awaitUi { onView(withId(R.id.tvSpotlightText)).check(matches(withText("Read a chapter"))) }
+            // The queue is a recycling list: its rows exist only once scrolled into view
+            onView(withId(R.id.recyclerViewIntentions)).perform(scrollListTo(1))
             onView(withId(R.id.btnPromote)).perform(scrollIntoView(), click())
 
             awaitSavedOrder("Call a friend", "Read a chapter")
@@ -147,7 +149,17 @@ class MainActivityTest {
         }
     }
 
-    /** Works through both NestedScrollView and the non-scrolling queue RecyclerView. */
+    /** Scrolls the Focus list (header at 0, then the Up next rows) to [position]. */
+    private fun scrollListTo(position: Int) = object : ViewAction {
+        override fun getConstraints(): Matcher<View> = withEffectiveVisibility(Visibility.VISIBLE)
+        override fun getDescription() = "scroll the Focus list to position $position"
+        override fun perform(uiController: UiController, view: View) {
+            (view as androidx.recyclerview.widget.RecyclerView).scrollToPosition(position)
+            uiController.loopMainThreadUntilIdle()
+        }
+    }
+
+    /** Brings a control fully on screen inside the Focus list. */
     private fun scrollIntoView() = object : ViewAction {
         override fun getConstraints(): Matcher<View> = withEffectiveVisibility(Visibility.VISIBLE)
         override fun getDescription() = "scroll the control into view"

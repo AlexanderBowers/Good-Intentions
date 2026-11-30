@@ -3,14 +3,16 @@
 #
 #   .\scripts\run-tests.ps1            unit tests + on-device tests
 #   .\scripts\run-tests.ps1 -UnitOnly  unit tests only (no phone needed)
+#   .\scripts\run-tests.ps1 -Serial emulator-5554   pick a device when several are connected
 
-param([switch]$UnitOnly)
+param([switch]$UnitOnly, [string]$Serial)
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr" }
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-$app = "com.example.goodintentions.debug"
+$app = "com.cloudydaygames.goodintentions.debug"   # applicationId + ".debug"
+if ($Serial) { $env:ANDROID_SERIAL = $Serial }   # adb uses this device
 
 Write-Host "== Unit tests" -ForegroundColor Cyan
 .\gradlew.bat testDebugUnitTest --console=plain -q

@@ -22,6 +22,13 @@ import com.example.goodintentions.data.LegacyStorageMigration
 // ─── DataStore singleton ──────────────────────────────────────────────────────
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = LegacyStorageMigration.DATASTORE_NAME)
 
+/**
+ * Reads stored lists. Ignores fields this version doesn't know, so data saved by a
+ * newer version (then a downgrade, e.g. an older debug build) still loads instead of
+ * reading as an empty list that the next save would write over.
+ */
+internal val storedJson = Json { ignoreUnknownKeys = true }
+
 class ConfigRepository(private val context: Context) {
 
     private object Keys {
@@ -372,7 +379,9 @@ class ConfigRepository(private val context: Context) {
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
     private inline fun <reified T> String.deserializeList(): List<T> =
-        runCatching { Json.decodeFromString<List<T>>(this) }.getOrDefault(emptyList())
+        runCatching { storedJson.decodeFromString<List<T>>(this) }
+            .onFailure { android.util.Log.e("ConfigRepository", "Stored list could not be read", it) }
+            .getOrDefault(emptyList())
 
     private fun Flow<Preferences>.catchIOException(): Flow<Preferences> =
         catch { if (it is IOException) emit(emptyPreferences()) else throw it }

@@ -59,6 +59,7 @@
         <item name="android:paddingStart">8dp</item>
         <item name="android:paddingEnd">8dp</item>
         <item name="android:fontFamily">?attr/giFontMono</item>
+        <item name="android:fontFeatureSettings">tnum</item>
         <item name="backgroundTint">?attr/colorSurfaceVariant</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>

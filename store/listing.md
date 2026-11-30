@@ -6,7 +6,7 @@
 Gentle check-ins when you drift into an app, and a reminder of what you meant to do.
 
 **Full description:**
-You open your phone to look something up, and 40 minutes later you're still scrolling. Good Intentions notices when you've been in an app longer than you planned and shows a calm check-in with the one thing you meant to do next.
+You open your phone to look something up, and 40 minutes later you're still scrolling. Good Intentions notices when you've been on your phone longer than you planned, even if you've been hopping between apps and shows a calm check-in with the one thing you meant to do next.
 
 No guilt, no alarms, no streaks to break. Just a quiet "time check."
 

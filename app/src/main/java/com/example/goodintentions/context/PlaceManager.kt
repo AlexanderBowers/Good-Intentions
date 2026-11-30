@@ -113,11 +113,21 @@ class PlaceManager(context: Context) {
         return SaveResult.Saved(place, geofenceActive = registerGeofences())
     }
 
-    /** Registers (or re-registers) a geofence for every place. Returns true if they are active. */
+    /**
+     * Registers (or re-registers) a geofence for every place. Returns true if they are active.
+     * Never throws: this runs on every process start, so an exception here would crash
+     * the app each time it opens. Places Play services can't use are skipped (see
+     * [Place.isValid]), and only the first [Place.MAX_GEOFENCES] are registered.
+     */
     @SuppressLint("MissingPermission")
     suspend fun registerGeofences(): Boolean {
         val places = config.getPlaces()
-        if (places.isEmpty()) {
+        val usable = places.filter { it.isValid }.take(Place.MAX_GEOFENCES)
+        if (usable.size < places.size) {
+            Log.w(TAG, "Skipping ${places.size - usable.size} place(s) that can't have a geofence")
+            HomeEventLog.add(appContext, "Geofences: skipped ${places.size - usable.size} unusable place(s)")
+        }
+        if (usable.isEmpty()) {
             runCatching { geofenceClient.removeGeofences(geofencePendingIntent).awaitTask() }
             return false
         }
@@ -127,26 +137,27 @@ class PlaceManager(context: Context) {
             return false
         }
 
-        val fences = places.map { place ->
-            Geofence.Builder()
-                .setRequestId(geofenceId(place.id))
-                .setCircularRegion(place.latitude, place.longitude, place.radiusMeters)
-                .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
-                .build()
-        }
-        // INITIAL_TRIGGER_ENTER | EXIT: report the current side right away, so "inside"
-        // is correct immediately (e.g. after a reboot somewhere else).
-        val request = GeofencingRequest.Builder()
-            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER or GeofencingRequest.INITIAL_TRIGGER_EXIT)
-            .addGeofences(fences)
-            .build()
-
         return try {
+            val fences = usable.map { place ->
+                Geofence.Builder()
+                    .setRequestId(geofenceId(place.id))
+                    .setCircularRegion(place.latitude, place.longitude, place.radiusMeters)
+                    .setExpirationDuration(Geofence.NEVER_EXPIRE)
+                    .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
+                    .build()
+            }
+            // INITIAL_TRIGGER_ENTER | EXIT: report the current side right away, so "inside"
+            // is correct immediately (e.g. after a reboot somewhere else).
+            val request = GeofencingRequest.Builder()
+                .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER or GeofencingRequest.INITIAL_TRIGGER_EXIT)
+                .addGeofences(fences)
+                .build()
             geofenceClient.removeGeofences(geofencePendingIntent).awaitTask() // incl. the old "home" fence
             geofenceClient.addGeofences(request, geofencePendingIntent).awaitTask()
-            HomeEventLog.add(appContext, "Geofences registered (${places.size})")
+            HomeEventLog.add(appContext, "Geofences registered (${usable.size})")
             true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to register geofences", e)
             HomeEventLog.add(appContext, "Geofence registration FAILED: ${e.message}")

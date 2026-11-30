@@ -68,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         TaskListController(
             activity = this,
             views = TaskListController.Views(
+                header          = binding.focusHeader,
                 emptyView       = binding.tvEmpty,
                 spotlightCard   = binding.cardSpotlight,
                 spotlightText   = binding.tvSpotlightText,
@@ -77,6 +78,8 @@ class MainActivity : AppCompatActivity() {
                 spotlightRemove = binding.btnSpotlightRemove,
                 upNextHeader    = binding.layoutUpNextHeader,
                 upNextLabel     = binding.tvUpNext,
+                upNextPeek      = binding.btnUpNextPeek,
+                composer        = binding.layoutComposer,
                 recycler        = binding.recyclerViewIntentions,
                 input           = binding.etNewIntention,
                 addButton       = binding.btnAddIntention
@@ -92,6 +95,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.cardStatus.setOnClickListener { startActivity(Intent(this, RoutineListActivity::class.java)) }
         setupDevTools()
+        com.example.goodintentions.utils.LocationState.watch(this, this) {
+            lifecycleScope.launch { updateTrackingStatus() }
+        }
         observeTasksForStatus()
         refreshStatusWhileVisible()
         handleDevIntent(intent)
@@ -233,9 +239,23 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
-        binding.tvStatusEmoji.text = v.emoji
-        binding.tvStatusTitle.text = v.title
-        binding.tvTrackingStatus.text = v.detail
+        // Location off: places can't notice arriving or leaving, so say so and offer the fix
+        val locationOff = !com.example.goodintentions.utils.LocationState.isOn(this)
+        val placeLabel = when (status) {
+            is TrackingStatus.NotAtPlace -> status.placeLabel
+            is TrackingStatus.Active -> enforced?.placeId?.let { id -> configRepository.getPlaces().firstOrNull { it.id == id }?.label }
+            else -> null
+        }
+        val shown = if (locationOff && status is TrackingStatus.NotAtPlace) v.copy(
+            emoji = "📍",
+            title = getString(R.string.location_off_title),
+            detail = getString(R.string.main_status_detail_location_off, status.routineLabel, status.placeLabel)
+        ) else if (locationOff && status is TrackingStatus.Active && placeLabel != null) v.copy(
+            detail = v.detail + "\n" + getString(R.string.location_off_leaving, placeLabel)
+        ) else v
+        binding.tvStatusEmoji.text = shown.emoji
+        binding.tvStatusTitle.text = shown.title
+        binding.tvTrackingStatus.text = shown.detail
         binding.viewStatusDot.setBackgroundResource(
             if (v.active) R.drawable.indicator_dot_active else R.drawable.indicator_dot_inactive
         )
@@ -246,6 +266,11 @@ class MainActivity : AppCompatActivity() {
         } else if (v.snooze == false) {
             binding.btnSnooze.setText(R.string.main_resume)
             binding.btnSnooze.setOnClickListener { setSnooze(0) }
+        }
+        if (locationOff && status is TrackingStatus.NotAtPlace) {
+            binding.btnSnooze.visibility = View.VISIBLE
+            binding.btnSnooze.setText(R.string.location_turn_on)
+            binding.btnSnooze.setOnClickListener { com.example.goodintentions.utils.LocationState.openSettings(this) }
         }
     }
 

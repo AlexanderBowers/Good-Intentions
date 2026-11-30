@@ -14,6 +14,11 @@ import com.example.goodintentions.config.IntentionItem
  * Dad" (one), so it splits on "and" too and the quick-add screen shows one task per
  * line for the user to fix before saving. Gemini does its own splitting and calls
  * [newItems] directly through the app function.
+ *
+ * A leading "add" / "put" is only taken as the command (and dropped) when the phrase
+ * reads like one: "please add…", "…to my list", or several tasks said in one line.
+ * On its own, "Add oil to the car" or "Put away laundry" is the task itself, and so
+ * is the first line of a shared list ("Put the laundry in the dryer\nWash the dishes").
  */
 object IntentionBatch {
 
@@ -23,39 +28,57 @@ object IntentionBatch {
     /** "Please add" / "add" at the start of a phrase. */
     private val LEADING_COMMAND = Regex("^(?:(?:please|can you|could you)\\s+)?(?:add|put)\\s+", RegexOption.IGNORE_CASE)
 
+    /** "Please add" / "can you put": a command even for a single task. */
+    private val POLITE_COMMAND = Regex("^(?:please|can you|could you)\\s+(?:add|put)\\s+", RegexOption.IGNORE_CASE)
+
     /** "to my list of intentions", "to my intentions", "to my list" at the end. */
     private val TRAILING_TARGET = Regex(
         "\\s+(?:to|on(?:to)?)\\s+(?:my|the)\\s+(?:list\\s+of\\s+intentions|intentions?\\s+list|intentions?|tasks?|task\\s+list|to-?do\\s+list|list)\\s*[.!?]*$",
         RegexOption.IGNORE_CASE
     )
 
-    /** Commas, semicolons, line breaks, bullets, and the words "and" / "then" between tasks. */
-    private val SEPARATORS = Regex("\\s*(?:[,;\\n•]|\\band then\\b|\\bthen\\b|\\band\\b|&)\\s*", RegexOption.IGNORE_CASE)
+    /**
+     * Commas, semicolons, line breaks, bullets, and the words "and" / "then" between
+     * tasks. "&" only with spaces around it, so "R&D" and "AT&T" stay whole.
+     */
+    private val SEPARATORS = Regex("\\s*(?:[,;\\n•]|\\band then\\b|\\bthen\\b|\\band\\b|(?<=\\s)&(?=\\s))\\s*", RegexOption.IGNORE_CASE)
 
     /** A list marker left at the start of a line: "-", "*", "1.", "2)". */
     private val LIST_MARKER = Regex("^(?:[-*–]|\\d+[.)])\\s+")
 
     /** The separate tasks in [phrase], cleaned up and without repeats. */
     fun split(phrase: String): List<String> {
-        var text = phrase.trim()
-        text = LEADING_COMMAND.replace(text, "")
-        text = TRAILING_TARGET.replace(text, "")
-        return text.split(SEPARATORS)
+        val trimmed = phrase.trim()
+        val withoutTarget = TRAILING_TARGET.replace(trimmed, "")
+        val isCommand = withoutTarget != trimmed ||
+            POLITE_COMMAND.containsMatchIn(trimmed) ||
+            ('\n' !in withoutTarget && tasksIn(withoutTarget).size > 1)
+        return tasksIn(if (isCommand) LEADING_COMMAND.replace(withoutTarget, "") else withoutTarget)
+    }
+
+    private fun tasksIn(text: String): List<String> =
+        text.split(SEPARATORS)
             .map { clean(it) }
             .filter { it.isNotEmpty() }
             .distinctBy { key(it) }
-    }
 
     /** One task as it will be saved: trimmed, no list marker or end punctuation, capitalized. */
     fun clean(task: String): String {
-        val t = LIST_MARKER.replace(task.trim(), "")
-            .trim()
-            .trimEnd('.', '!', '?', ',', ';', ':')
-            .trim()
-            .replace(Regex("\\s+"), " ")
-            .take(MAX_LENGTH)
-            .trim()
+        val t = truncate(
+            LIST_MARKER.replace(task.trim(), "")
+                .trim()
+                .trimEnd('.', '!', '?', ',', ';', ':')
+                .trim()
+                .replace(Regex("\\s+"), " ")
+        ).trim()
         return t.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+    }
+
+    /** [text] cut to [max] characters without leaving half an emoji (a lone surrogate) at the end. */
+    fun truncate(text: String, max: Int = MAX_LENGTH): String {
+        if (text.length <= max) return text
+        val cut = text.take(max)
+        return if (cut.last().isHighSurrogate()) cut.dropLast(1) else cut
     }
 
     /**

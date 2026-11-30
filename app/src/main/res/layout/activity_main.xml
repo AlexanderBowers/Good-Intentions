@@ -7,18 +7,18 @@
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+
+    <!--
+      Everything above "Up next" scrolls with the list: TaskListController moves this
+      block into recyclerViewIntentions as its first item at runtime, so the list
+      recycles its rows. (Inside a NestedScrollView every task got a row up front, and
+      ~1,400 tasks ran the app out of memory.) Horizontal padding is on the list.
+    -->
         <LinearLayout
+            android:id="@+id/focusHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/screen_gutter"
             android:paddingTop="24dp"
             android:paddingBottom="24dp">
             <LinearLayout
@@ -320,14 +320,45 @@
                     android:textSize="14sp"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerViewIntentions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
+
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerViewIntentions"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/screen_gutter"
+            android:paddingBottom="12dp" />
+
+        <!-- "Up next: Wash the dishes · 3 more ↓" floats over the bottom of the list while
+             the queue is below the fold; tapping scrolls to it (TaskListController). -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUpNextPeek"
+            style="@style/Widget.GoodIntentions.Button.TonalSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginHorizontal="@dimen/screen_gutter"
+            android:layout_marginBottom="8dp"
+            android:elevation="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:visibility="gone"
+            app:icon="@drawable/ic_arrow_down"
+            app:iconGravity="end"
+            app:iconSize="18dp" />
+    </FrameLayout>
+
+    <!-- Add a task -->
     <LinearLayout
+        android:id="@+id/layoutComposer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/screen_gutter"

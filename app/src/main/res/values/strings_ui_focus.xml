@@ -17,4 +17,23 @@
     <string name="focus_done_description">Mark %1$s done</string>
     <string name="focus_remove_description">Remove %1$s without marking it done</string>
     <string name="focus_add_button">Add</string>
+    <string name="focus_up_next_peek">Up next: %1$s</string>
+    <plurals name="focus_up_next_peek_more">
+        <item quantity="one">Up next: %1$s · %2$d more</item>
+        <item quantity="other">Up next: %1$s · %2$d more</item>
+    </plurals>
+    <string name="focus_added_up_next">“%1$s” added to Up next</string>
+    <string name="focus_added_show">Show</string>
+    <plurals name="stats_tile_average_detail_n">
+        <item quantity="one">Average of %1$d finished</item>
+        <item quantity="other">Average of %1$d finished</item>
+    </plurals>
+    <string name="stats_tile_average_none">None finished yet</string>
+    <string name="location_off_title">Location is off</string>
+    <string name="location_turn_on">Turn on location</string>
+    <string name="main_status_detail_location_off">%1$s can\'t tell when you get to %2$s.</string>
+    <string name="location_off_leaving">Location is off, so leaving %1$s won\'t be noticed.</string>
+    <string name="routines_resolver_location_off">Location is off: %1$s can\'t tell when you get to %2$s</string>
+    <string name="routines_resolver_location_off_detail">Turn location on (quick settings or Android settings) so routines can start when you arrive.</string>
+    <string name="places_location_off">Location is off, so places can\'t tell when you arrive or leave. Here and Away show where you were last.</string>
 </resources>

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -69,6 +70,12 @@ class OnboardingActivity : AppCompatActivity() {
         binding.root.applySystemBarPadding()
         setupViewPager()
         setupButtons()
+        // System Back steps back through the pages instead of leaving setup half done
+        // (after step 2 the app counts as set up, so leaving there skips the routine page for good).
+        onBackPressedDispatcher.addCallback(this) {
+            val page = binding.viewPager.currentItem
+            if (page > 0) advanceTo(page - 1) else finish()
+        }
         setupIndicators()
         updateButtonLabel(0)
         // Debug preview only: open on a given page (0-3) for screenshots
@@ -124,7 +131,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun handleUsageAccessPage() {
         if (permissionManager.hasUsageStatsPermission()) {
             showUsageGrantedStatus()
-            askNotificationsThenAdvance()
+            askNotificationsThenAdvance(fromButton = true)
         } else {
             // Order matters: set the debug flag first, then open the real system
             // settings screen. When the user comes back, onResume() runs the real
@@ -144,11 +151,12 @@ class OnboardingActivity : AppCompatActivity() {
     ) { markCompleteAndAdvance() } // allowed or not, onboarding goes on; Settings can grant it later
 
     /**
-     * Android 13+: ask to post notifications (the quiet routine status and notes
+     * Android 13+: ask to post notifications (the quiet routine status and note
      * reminders), then advance. Older versions, or already granted: just advance.
      */
-    private fun askNotificationsThenAdvance() {
-        if (notificationsAsked) return
+    private fun askNotificationsThenAdvance(fromButton: Boolean = false) {
+        // Already asked: onResume stays put, but the button (e.g. after Back) moves on.
+        if (notificationsAsked) { if (fromButton) markCompleteAndAdvance(); return }
         notificationsAsked = true
         if (android.os.Build.VERSION.SDK_INT >= 33 && !permissionManager.hasNotificationPermission()) {
             notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -194,8 +202,13 @@ class OnboardingActivity : AppCompatActivity() {
                     configRepository.updateRoutineList(existing + preset)
                 }
             }
-            // Home saved on the location page: the starting routine runs there
-            configRepository.getPlaces().firstOrNull()?.let { configRepository.assignPlaceToRoutinesWithoutOne(it.id) }
+            // Home saved on the location page: the starting routine runs there. Not the Gym
+            // preset, which pinned to Home would never run at the gym.
+            configRepository.getPlaces().firstOrNull()?.let { home ->
+                configRepository.updateRoutineList(configRepository.routineListFlow.first().map {
+                    if (it.isRoot && it.placeId == null && it.id != RoutinePresets.GYM.id) it.copy(placeId = home.id) else it
+                })
+            }
             goToMain()
         }
     }
@@ -265,6 +278,7 @@ class OnboardingActivity : AppCompatActivity() {
     class LocationFragment : Fragment(R.layout.fragment_onboarding_location) {
 
         private var geofenceRegistered = false
+        private var askedForLocation = false
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
@@ -276,7 +290,19 @@ class OnboardingActivity : AppCompatActivity() {
             val activity = requireActivity()
             val pm = PermissionManager(activity)
             if (!pm.hasLocationPermission()) {
-                pm.requestLocationPermission(activity)
+                // Denied twice: Android stops showing the prompt and the request returns at once,
+                // so the button would do nothing. Send them to the app's settings instead.
+                val blocked = askedForLocation && !shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                if (blocked) {
+                    Toast.makeText(activity, R.string.onboarding_location_blocked, Toast.LENGTH_LONG).show()
+                    runCatching {
+                        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package", activity.packageName, null)))
+                    }
+                } else {
+                    askedForLocation = true
+                    pm.requestLocationPermission(activity)
+                }
                 return
             }
             val btn = view?.findViewById<MaterialButton>(R.id.btnEnableLocation) ?: return

@@ -89,7 +89,7 @@
     <string name="settings_permissions_eyebrow">System permissions health</string>
     <string name="settings_perm_usage">📊  Usage Access</string>
     <string name="settings_perm_overlay">🪟  Display over other apps</string>
-    <string name="settings_perm_notifications">🔔  Notifications (notes reminders)</string>
+    <string name="settings_perm_notifications">🔔  Notifications (note reminders)</string>
     <string name="settings_perm_location">🧭  Background location</string>
     <string name="settings_perm_granted">Granted ✓</string>
     <string name="settings_perm_grant">Grant</string>
@@ -133,14 +133,14 @@
     <string name="stats_tile_checkins_detail">This week</string>
     <string name="stats_tile_done">Tasks done</string>
     <string name="stats_tile_done_detail">Completed</string>
-    <string name="stats_tile_average">Avg / task</string>
+    <string name="stats_tile_average">Check-ins per task</string>
     <string name="stats_tile_average_detail">Check-ins</string>
     <string name="stats_insight_eyebrow">🌿 Rhythm insight</string>
     <string name="stats_insight_title">%1$s sittings usually run about %2$d min</string>
     <string name="stats_insight_body">That\'s about %1$s check-ins per sitting at every %2$d min. A %3$d-minute interval would check in once, around when you usually wrap up. Your call.</string>
     <string name="stats_insight_try">Try %1$dm</string>
     <string name="stats_insight_applied">%1$s now checks in every %2$d min</string>
-    <string name="stats_tap_bar">Tap a bar</string>
+    <string name="stats_tap_bar">Tap a bar to see that day.</string>
     <plurals name="stats_day_checkins">
         <item quantity="one">%1$s: %2$d check-in</item>
         <item quantity="other">%1$s: %2$d check-ins</item>
@@ -165,7 +165,7 @@
     <string name="onboarding_step_1">Step 1 of 4 · Philosophy</string>
     <string name="onboarding_step_2">Step 2 of 4 · Permissions</string>
     <string name="onboarding_notifications_label">Then: notifications</string>
-    <string name="onboarding_notifications_body">After Usage Access, Android will ask to allow notifications. They\'re for a quiet status of the running routine, and your notes reminders when you arrive at or leave a place.</string>
+    <string name="onboarding_notifications_body">After Usage Access, Android will ask to allow notifications. They\'re for a quiet status of the running routine, and your note reminders when you arrive at or leave a place.</string>
     <string name="onboarding_step_3">Step 3 of 4 · Places (optional)</string>
     <string name="onboarding_step_4">Step 4 of 4 · First routine</string>
 
@@ -217,4 +217,5 @@
         <item quantity="one">+%d more</item>
         <item quantity="other">+%d more</item>
     </plurals>
+    <string name="onboarding_location_blocked">Location is blocked for Good Intentions. Turn it on under Permissions → Location.</string>
 </resources>

@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.goodintentions.BuildConfig
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
+import com.example.goodintentions.ui.theme.themeColor
 import com.example.goodintentions.billing.BillingManager
 import com.example.goodintentions.context.PlaceManager
 import com.example.goodintentions.ui.places.PlaceDialogs
@@ -86,7 +87,13 @@ class SettingsActivity : AppCompatActivity() {
         observeBillingState()
     }
 
+    private var watchingLocation = false
+
     override fun onResume() {
+        if (!watchingLocation) {
+            watchingLocation = true
+            com.example.goodintentions.utils.LocationState.watch(this, this) { lifecycleScope.launch { refreshPlaces() } }
+        }
         super.onResume()
         showPermission(binding.btnOverlayPermission, permissionManager.hasOverlayPermission())
         showPermission(binding.btnGrantUsageAccess, permissionManager.hasUsageStatsPermission())
@@ -125,8 +132,32 @@ class SettingsActivity : AppCompatActivity() {
     /** "Granted ✓" as a quiet confirmation, or "Grant" as the action. */
     private fun showPermission(button: com.google.android.material.button.MaterialButton, granted: Boolean) {
         button.setText(if (granted) R.string.settings_perm_granted else R.string.settings_perm_grant)
-        button.isClickable = !granted
+        styleAsStatus(button, granted)
         button.alpha = 1f
+    }
+
+    /** Each permission button's own colors, to restore when it turns back into an action. */
+    private val actionLooks = HashMap<com.google.android.material.button.MaterialButton,
+        Pair<android.content.res.ColorStateList?, android.content.res.ColorStateList?>>()
+
+    /**
+     * A status ("Granted ✓", "Not needed") reads as plain text, not a button, so only
+     * the things that still need doing ("Grant") look tappable.
+     */
+    private fun styleAsStatus(button: com.google.android.material.button.MaterialButton, isStatus: Boolean) {
+        val look = actionLooks.getOrPut(button) { button.backgroundTintList to button.textColors }
+        if (isStatus) {
+            button.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+            button.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
+            button.rippleColor = null
+        } else {
+            button.backgroundTintList = look.first
+            look.second?.let { button.setTextColor(it) }
+            button.rippleColor = android.content.res.ColorStateList.valueOf(
+                themeColor(android.R.attr.colorControlHighlight))
+        }
+        button.isClickable = !isStatus
+        button.isFocusable = !isStatus
     }
 
     override fun onDestroy() {
@@ -290,19 +321,29 @@ class SettingsActivity : AppCompatActivity() {
             binding.layoutPlaces.addView(row.root)
         }
 
+        val locationOff = !com.example.goodintentions.utils.LocationState.isOn(this)
         binding.tvPlacesStatus.visibility = when {
             places.isEmpty() -> { binding.tvPlacesStatus.setText(R.string.places_none); View.VISIBLE }
+            locationOff      -> { binding.tvPlacesStatus.setText(R.string.places_location_off); View.VISIBLE }
             !background      -> { binding.tvPlacesStatus.setText(R.string.places_need_background); View.VISIBLE }
             else             -> View.GONE
         }
-        binding.btnAllowAllTheTime.visibility = if (places.isNotEmpty() && !background) View.VISIBLE else View.GONE
+        // One button for whichever fix comes first: location on, then "Allow all the time"
+        if (places.isNotEmpty() && locationOff) {
+            binding.btnAllowAllTheTime.setText(R.string.location_turn_on)
+            binding.btnAllowAllTheTime.setOnClickListener { com.example.goodintentions.utils.LocationState.openSettings(this) }
+        } else {
+            binding.btnAllowAllTheTime.setText(R.string.settings_home_allow_always)
+            binding.btnAllowAllTheTime.setOnClickListener { showBackgroundLocationRationale() }
+        }
+        binding.btnAllowAllTheTime.visibility = if (places.isNotEmpty() && (locationOff || !background)) View.VISIBLE else View.GONE
         // Permission health row: only needed once there are places
         binding.btnBackgroundLocation.setText(when {
             background        -> R.string.settings_perm_granted
             places.isEmpty()  -> R.string.settings_perm_not_needed
             else              -> R.string.settings_perm_allow_always
         })
-        binding.btnBackgroundLocation.isClickable = !background && places.isNotEmpty()
+        styleAsStatus(binding.btnBackgroundLocation, background || places.isEmpty())
     }
 
     private fun showPlaceMenu(anchor: View, place: com.example.goodintentions.config.Place) {

@@ -17,4 +17,25 @@
     <string name="focus_done_description">Marcar %1$s como completada</string>
     <string name="focus_remove_description">Eliminar %1$s sin marcarla como completada</string>
     <string name="focus_add_button">Añadir</string>
+    <string name="focus_up_next_peek">Siguiente: %1$s</string>
+    <plurals name="focus_up_next_peek_more">
+        <item quantity="one">Siguiente: %1$s · %2$d más</item>
+        <item quantity="many">Siguiente: %1$s · %2$d más</item>
+        <item quantity="other">Siguiente: %1$s · %2$d más</item>
+    </plurals>
+    <string name="focus_added_up_next">«%1$s» añadida a Siguientes</string>
+    <string name="focus_added_show">Ver</string>
+    <plurals name="stats_tile_average_detail_n">
+        <item quantity="one">Promedio de %1$d terminada</item>
+        <item quantity="many">Promedio de %1$d terminadas</item>
+        <item quantity="other">Promedio de %1$d terminadas</item>
+    </plurals>
+    <string name="stats_tile_average_none">Aún no hay terminadas</string>
+    <string name="location_off_title">La ubicación está desactivada</string>
+    <string name="location_turn_on">Activar ubicación</string>
+    <string name="main_status_detail_location_off">%1$s no puede saber cuándo llegas a %2$s.</string>
+    <string name="location_off_leaving">La ubicación está desactivada, así que no se notará si sales de %1$s.</string>
+    <string name="routines_resolver_location_off">Ubicación desactivada: %1$s no puede saber cuándo llegas a %2$s</string>
+    <string name="routines_resolver_location_off_detail">Activa la ubicación (ajustes rápidos o ajustes de Android) para que las rutinas empiecen al llegar.</string>
+    <string name="places_location_off">La ubicación está desactivada, así que los lugares no saben cuándo llegas o te vas. Aquí y Fuera muestran dónde estuviste por última vez.</string>
 </resources>

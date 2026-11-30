@@ -13,6 +13,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.goodintentions.GoodIntentionsApplication
@@ -24,6 +25,7 @@ import com.example.goodintentions.config.Routine
 import com.example.goodintentions.config.RoutineForm
 import com.example.goodintentions.config.RoutineSchedule
 import com.example.goodintentions.config.RoutineTime
+import com.example.goodintentions.domain.AppClashes
 import com.example.goodintentions.domain.RoutineResolver
 import com.example.goodintentions.tracking.ExtraCheckInRules
 import com.example.goodintentions.databinding.ActivityEditRoutineBinding
@@ -108,6 +110,9 @@ class EditRoutineActivity : AppCompatActivity() {
 
     // Notes form, edited in FormBuilderActivity and saved with the routine
     private var form: RoutineForm? = null
+
+    /** [editorState] once the screen has loaded; Back asks before dropping changes from it. */
+    private var initialState: List<Any?>? = null
 
     private val editForm = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -208,7 +213,32 @@ class EditRoutineActivity : AppCompatActivity() {
             }
             updatePlaceLabel()
             updateAppSummaries()
+            initialState = editorState()
         }
+
+        // Back / Up: don't drop edits without asking
+        onBackPressedDispatcher.addCallback(this) {
+            val initial = initialState
+            if (initial != null && editorState() != initial) confirmLeave() else finish()
+        }
+    }
+
+    /** Everything the user can change here, to tell whether anything was. */
+    private fun editorState(): List<Any?> = listOf(
+        binding.etName.text?.toString()?.trim(), selectedEmoji, iconImage,
+        setTimes, selectedDays.toSet(), startHour, endHour, binding.sliderThreshold.value.toInt(),
+        placeId, form, defaultIntentions.toList(),
+        dailyLimitMinutes, pickupLimit, checkInHours.toSet(),
+        onOpenPackages, allowedPackages
+    )
+
+    /** Save runs the normal Save (with its checks); Discard leaves without saving. */
+    private fun confirmLeave() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.excluded_unsaved_title)
+            .setPositiveButton(R.string.excluded_unsaved_save) { _, _ -> binding.btnSave.performClick() }
+            .setNegativeButton(R.string.excluded_unsaved_discard) { _, _ -> finish() }
+            .show()
     }
 
     private fun showRoutine(routine: Routine) {
@@ -337,8 +367,30 @@ class EditRoutineActivity : AppCompatActivity() {
         chipStartPadding = 0f; chipEndPadding = 0f
         textAlignment = View.TEXT_ALIGNMENT_CENTER
         setTypeface(typeface, android.graphics.Typeface.BOLD)
-        shapeAppearanceModel = shapeAppearanceModel.withCornerSize(18 * d)
-        layoutParams = android.view.ViewGroup.LayoutParams((36 * d).toInt(), (36 * d).toInt())
+        shapeAppearanceModel = shapeAppearanceModel.withCornerSize(20 * d)
+        // Final size is set by sizeDayChips() once the row's width is known
+        layoutParams = android.view.ViewGroup.LayoutParams((40 * d).toInt(), (40 * d).toInt())
+    }
+
+    /**
+     * Each day gets an equal share of the row, up to 48 dp, and 48 dp of height, so the
+     * chips are comfortable touch targets (seven 48 dp chips don't fit a narrow phone,
+     * so there they're as large as the row allows).
+     */
+    private fun sizeDayChips() {
+        val group = binding.chipGroupSchedule
+        val n = group.childCount
+        val available = group.width - group.paddingLeft - group.paddingRight - group.chipSpacingHorizontal * (n - 1)
+        if (n == 0 || available <= 0) return
+        val d = resources.displayMetrics.density
+        val cell = minOf((48 * d).toInt(), available / n)
+        val height = (48 * d).toInt()
+        for (i in 0 until n) {
+            val chip = group.getChildAt(i) as Chip
+            chip.chipMinHeight = height.toFloat()
+            chip.shapeAppearanceModel = chip.shapeAppearanceModel.withCornerSize(minOf(cell, height) / 2f)
+            chip.layoutParams = android.view.ViewGroup.LayoutParams(cell, height)
+        }
     }
 
     // ─── When ─────────────────────────────────────────────────────────────────
@@ -358,6 +410,7 @@ class EditRoutineActivity : AppCompatActivity() {
             }
             binding.chipGroupSchedule.addView(chip)
         }
+        binding.chipGroupSchedule.post { sizeDayChips() }
     }
 
     private fun setupTimePickers() {
@@ -519,7 +572,8 @@ class EditRoutineActivity : AppCompatActivity() {
             pickOnOpenApps.launch(
                 ExcludedAppsActivity.pickIntent(
                     this, getString(R.string.edit_routine_on_open_picker_title), onOpenPackages,
-                    getString(R.string.excluded_pick_subtitle)
+                    getString(R.string.excluded_pick_subtitle),
+                    checkDescription = getString(R.string.cd_check_on_open)
                 )
             )
         }
@@ -547,6 +601,34 @@ class EditRoutineActivity : AppCompatActivity() {
         binding.tvAllowedEverywhere.visibility = if (isPro && everywhere.isNotEmpty()) View.VISIBLE else View.GONE
         if (everywhere.isNotEmpty()) {
             binding.tvAllowedEverywhere.text = getString(R.string.edit_routine_allowed_everywhere, labels(everywhere))
+        }
+        updateAppClashes()
+    }
+
+    /**
+     * Warns when an app is on-open here but allowed elsewhere (or the reverse): when both
+     * routines run, allowed wins and the app gets no check-in at all.
+     */
+    private fun updateAppClashes() {
+        // Allowed apps only apply in Pro; without them nothing can clash.
+        val clashes = if (!isPro) emptyList() else AppClashes.find(
+            onOpenHere    = onOpenPackages,
+            allowedHere   = allowedPackages,
+            globalAllowed = globalAllowed,
+            others        = allRoutines
+                .filter { it.id != existingId && (existingId == null || it.parentId != existingId) }
+                .mapNotNull { RoutineResolver.resolve(it, allRoutines) }
+        )
+        binding.tvAppClash.visibility = if (clashes.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvAppClash.text = clashes.joinToString("\n") { c ->
+            val apps  = labels(c.packages)
+            val other = "${c.otherEmoji.orEmpty()} ${c.otherName.orEmpty()}".trim()
+            when (c.kind) {
+                AppClashes.Kind.ON_OPEN_HERE_ALLOWED_THERE      -> getString(R.string.edit_routine_clash_allowed_there, apps, other)
+                AppClashes.Kind.ALLOWED_HERE_ON_OPEN_THERE      -> getString(R.string.edit_routine_clash_on_open_there, apps, other)
+                AppClashes.Kind.ON_OPEN_HERE_ALLOWED_EVERYWHERE -> getString(R.string.edit_routine_clash_allowed_everywhere, apps)
+                AppClashes.Kind.BOTH_HERE                       -> getString(R.string.edit_routine_clash_both_here, apps)
+            }
         }
     }
 

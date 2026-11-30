@@ -21,7 +21,7 @@ Good Intentions is an Android app that helps you notice when you drift into dist
 | Data | Why |
 |---|---|
 | Your intentions (tasks), routines, notes and settings | So the app can show and remind you of them |
-| Which apps you open and for how long (through Android's Usage Access) | To notice when you've spent longer than planned in an app and show a check-in |
+| Which apps you open and for how long (through Android's Usage Access) | To notice when you've spent longer than planned in apps and show a check-in |
 | Places you save, with their location and radius | So a routine can apply only while you're at that place |
 | Your current location, checked by Android's geofencing (including in the background, if you allow it) | To know when you arrive at or leave a saved place |
 | Physical activity, such as walking or still (Activity Recognition) | To adjust check-ins to what you're doing |

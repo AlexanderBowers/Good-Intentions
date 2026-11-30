@@ -27,7 +27,7 @@
 
     <string name="alert_greeting_many">Extended session</string>
     <string name="alert_emoji_many">🌿</string>
-    <string name="alert_message_many">You\'ve been on this app for a while.&lt;br>Here is where things stand whenever you want to return to your plan.</string>
+    <string name="alert_message_many">You\'ve been on your phone for a while.&lt;br>Here is where things stand whenever you want to return to your plan.</string>
 
     <string name="alert_greeting_on_open">Quick intention check</string>
     <string name="alert_message_on_open">Opening &lt;b>%1$s&lt;/b>.&lt;br>Take a moment to note what you\'re here for.</string>
@@ -133,6 +133,10 @@
     <string name="excluded_empty">No apps added yet. Tap + to add one.</string>
 
     <string name="cd_check_excluded">Allow app — it won\'t trigger check-ins</string>
+    <string name="cd_check_on_open">Check in as soon as this app opens</string>
+    <string name="excluded_unsaved_title">Save your changes?</string>
+    <string name="excluded_unsaved_save">Save</string>
+    <string name="excluded_unsaved_discard">Discard</string>
     <string name="cd_exclude_toggle">Allow app — it won\'t trigger check-ins</string>
     <string name="cd_drag_handle">Drag to reorder intention</string>
     <string name="cd_routine_toggle">Toggle routine active</string>
@@ -162,7 +166,7 @@
     <string name="onboarding_optional_badge">Optional</string>
 
     <string name="onboarding_welcome_title">Quiet time awareness,\nwithout judgment</string>
-    <string name="onboarding_welcome_body">Good Intentions offers a calm check-in when you\'ve spent longer in an app than you planned, and a reminder of what you meant to do next.</string>
+    <string name="onboarding_welcome_body">Good Intentions offers a calm check-in when you\'ve spent longer on your phone than you planned, and a reminder of what you meant to do next.</string>
     <string name="onboarding_privacy_note">Everything stays on this phone. No accounts, no servers, no analytics, no ads.</string>
 
     <string name="onboarding_usage_title">Enable Usage Access</string>
@@ -297,6 +301,7 @@
     <string name="main_status_next_day">No routine right now · %1$s starts %2$s at %3$s.</string>
     <string name="alert_btn_acknowledge">Got it</string>
     <string name="alert_acknowledge_hint">Next check-in in %1$d min if you\'re still here.</string>
+    <string name="alert_acknowledge_hint_list_clear">Check-ins pause until you add another task.</string>
     <plurals name="alert_task_checkins">
         <item quantity="one">%d check-in for this task so far</item>
         <item quantity="other">%d check-ins for this task so far</item>
@@ -476,14 +481,18 @@
     <string name="edit_routine_defaults_add_title">Default intention</string>
     <string name="edit_routine_defaults_remove_cd">Remove %1$s</string>
     <string name="edit_routine_checkins_label">Check-ins</string>
-    <string name="edit_routine_threshold_desc">Minutes in one app before a check-in.</string>
-    <string name="edit_routine_threshold_help">How long you can stay in one app before a check-in. Leaving for under 90 seconds and coming back keeps the count going. If several routines are on at once, the shortest interval wins.</string>
+    <string name="edit_routine_threshold_desc">Minutes on your phone before a check-in.</string>
+    <string name="edit_routine_threshold_help">How long you can use apps before a check-in, even when you switch between them. A break of under 90 seconds (home screen, screen off, an allowed app) keeps the count going; a longer one starts it over. If several routines are on at once, the shortest interval wins.</string>
     <string name="edit_routine_on_open_help">When one of these apps opens during this routine, you get a check-in right away, before the regular timer starts. Coming back to it within 90 seconds doesn\'t ask again.</string>
     <string name="edit_routine_allowed_label">Allowed apps</string>
     <string name="edit_routine_allowed_desc">Never trigger check-ins in this routine.</string>
     <string name="edit_routine_allowed_help">Some phone use is part of the routine, like YouTube at the gym. Apps here never trigger check-ins while this routine is on. Apps in Settings › Allowed apps are allowed in every routine.</string>
     <string name="edit_routine_allowed_picker_title">Allowed in this routine</string>
     <string name="edit_routine_allowed_everywhere">Also allowed everywhere: %1$s</string>
+    <string name="edit_routine_clash_allowed_there">⚠️ %1$s: checks in on open here, but %2$s allows it. When both run, it\'s allowed and gets no check-in.</string>
+    <string name="edit_routine_clash_on_open_there">⚠️ %1$s: allowed here, but %2$s checks in when it opens. When both run, it\'s allowed and gets no check-in.</string>
+    <string name="edit_routine_clash_allowed_everywhere">⚠️ %1$s: checks in on open here, but it\'s allowed everywhere in Settings, so it never gets a check-in.</string>
+    <string name="edit_routine_clash_both_here">⚠️ %1$s: both checks in on open and is allowed here. Allowed wins, so it gets no check-in.</string>
     <string name="edit_routine_allowed_pro">Pro</string>
     <string name="edit_routine_notes_help">Keep your own notes for this routine, like what you covered in class or your sets and weights. If you want, it can also show last time\'s notes when the routine starts, or remind you to fill them in when it ends.</string>
     <string name="help_got_it">Got it</string>

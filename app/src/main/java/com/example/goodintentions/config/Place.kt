@@ -21,8 +21,22 @@ data class Place(
 ) {
     val label: String get() = "$emoji $name"
 
+    /**
+     * True when Play services can put a geofence here: a real coordinate and a
+     * positive radius. Places drawn or saved in the app always are; a hand-edited or
+     * damaged backup may not be, and one bad place would stop every geofence.
+     */
+    val isValid: Boolean get() =
+        latitude.isFinite() && longitude.isFinite() &&
+            latitude in -90.0..90.0 && longitude in -180.0..180.0 &&
+            radiusMeters.isFinite() && radiusMeters > 0f
+
     companion object {
         const val DEFAULT_RADIUS_METERS = 150f
+        /** Play services allows at most 100 geofences per app. */
+        const val MAX_GEOFENCES = 100
+        /** Same limit as the name field when adding a place. */
+        const val NAME_MAX_LENGTH = 40
         /** The place created from the old single "home" setting. */
         const val HOME_ID = 1L
     }

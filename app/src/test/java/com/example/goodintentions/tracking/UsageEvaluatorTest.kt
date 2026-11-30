@@ -10,14 +10,17 @@ import org.junit.Test
 
 /**
  * Functional tests for the check-in decision logic, driven tick by tick the way
- * UsageTrackingService drives it (one evaluate() call per 30 s tick).
+ * UsageTrackingService drives it (one evaluate() call per 30 s tick). The interval
+ * counts a sitting: time in any counted apps until a break longer than 90 s.
  */
 class UsageEvaluatorTest {
 
-    private val youtube  = "com.google.android.youtube"
-    private val reddit   = "com.reddit.frontpage"
-    private val launcher = "com.sec.android.app.launcher"
-    private val self     = "com.example.goodintentions"
+    private val youtube   = "com.google.android.youtube"
+    private val reddit    = "com.reddit.frontpage"
+    private val instagram = "com.instagram.android"
+    private val maps      = "com.google.android.apps.maps"
+    private val launcher  = "com.sec.android.app.launcher"
+    private val self      = "com.example.goodintentions"
 
     private val minute = 60_000L
     private val tick   = 30_000L
@@ -25,7 +28,7 @@ class UsageEvaluatorTest {
     private lateinit var evaluator: UsageSessionEvaluator
     private val fiveMinutes = Rules(
         thresholdMs         = 5 * minute,
-        ignoredPackages     = setOf(launcher),
+        ignoredPackages     = setOf(launcher, maps),   // maps: an allowed app
         transparentPackages = setOf(self)
     )
 
@@ -42,6 +45,8 @@ class UsageEvaluatorTest {
         return alerts
     }
 
+    // ─── One app ─────────────────────────────────────────────────────────────
+
     @Test
     fun `usage below threshold does not alert`() {
         assertTrue(run(youtube, 0, 4 * minute).isEmpty())
@@ -56,24 +61,9 @@ class UsageEvaluatorTest {
     }
 
     @Test
-    fun `timer restarts after an alert`() {
-        // 5 min -> alert, then the next alert needs another full 5 min
-        val alerts = run(youtube, 0, 10 * minute + tick)
-        assertEquals(2, alerts.size)
-    }
-
-    @Test
-    fun `switching apps starts a new session`() {
-        run(youtube, 0, 4 * minute)
-        assertTrue(run(reddit, 4 * minute + tick, 4 * minute).isEmpty())
-    }
-
-    @Test
-    fun `excluded apps and the launcher reset the timer`() {
-        run(youtube, 0, 4 * minute)
-        evaluator.evaluate(4 * minute + tick, launcher, fiveMinutes)
-        // Back in YouTube: a fresh 5 minutes is needed, not 1
-        assertTrue(run(youtube, 4 * minute + 2 * tick, 4 * minute).isEmpty())
+    fun `check-ins keep a steady interval and report the whole sitting`() {
+        val alerts = run(youtube, 0, 20 * minute)
+        assertEquals(listOf(5, 10, 15, 20).map { it * minute }, alerts.map { it.durationMs })
     }
 
     @Test
@@ -81,28 +71,74 @@ class UsageEvaluatorTest {
         assertTrue(run(self, 0, 30 * minute).isEmpty())
     }
 
+    // ─── Switching apps ──────────────────────────────────────────────────────
+
     @Test
-    fun `returning within the grace period continues the session`() {
-        run(youtube, 0, 3 * minute)                                  // 3 min in
-        evaluator.evaluate(3 * minute + tick, reddit, fiveMinutes)   // quick detour (30 s)
-        val alerts = run(youtube, 3 * minute + 2 * tick, 2 * minute) // 2 more min
+    fun `switching apps keeps counting the sitting`() {
+        run(youtube, 0, 3 * minute)
+        val alerts = run(reddit, 3 * minute + tick, 3 * minute)
+        assertEquals(1, alerts.size)
+        assertEquals(reddit, alerts[0].packageName)
+        assertEquals(5 * minute, alerts[0].durationMs)
+    }
+
+    @Test
+    fun `hopping between apps every minute still checks in`() {
+        var t = 0L; val alerts = mutableListOf<Decision.Alert>()
+        repeat(20) { for (p in listOf(youtube, instagram, reddit)) { alerts += run(p, t, minute - tick); t += minute } }
+        assertEquals(11, alerts.size)   // at 5, 10 … 55 minutes (the last tick is 59:30)
+    }
+
+    @Test
+    fun `switching apps every tick still checks in`() {
+        var t = 0L; var alerts = 0
+        repeat(12) { for (p in listOf(youtube, reddit)) {
+            if (evaluator.evaluate(t, p, fiveMinutes) is Decision.Alert) alerts++; t += tick
+        } }
+        assertEquals(2, alerts)   // 12 minutes
+    }
+
+    // ─── Breaks ──────────────────────────────────────────────────────────────
+
+    @Test
+    fun `a quick trip to the home screen keeps the count`() {
+        run(youtube, 0, 4 * minute)
+        evaluator.evaluate(4 * minute + tick, launcher, fiveMinutes)     // 30 s on the home screen
+        val alerts = run(youtube, 4 * minute + 2 * tick, 2 * minute)
+        assertEquals(1, alerts.size)
+        assertEquals(5 * minute, alerts[0].durationMs)                    // the break isn't counted
+    }
+
+    @Test
+    fun `a long break starts a new sitting`() {
+        run(youtube, 0, 4 * minute)
+        run(launcher, 4 * minute + tick, 2 * minute)                      // > 90 s away
+        assertTrue(run(youtube, 7 * minute, 4 * minute).isEmpty())
+    }
+
+    @Test
+    fun `an allowed app is a break, not usage`() {
+        run(youtube, 0, 4 * minute)
+        run(maps, 4 * minute + tick, 10 * minute)                         // navigating
+        assertTrue(run(youtube, 15 * minute, 4 * minute).isEmpty())
+    }
+
+    @Test
+    fun `screen off then back within grace continues the sitting`() {
+        run(youtube, 0, 3 * minute)
+        evaluator.evaluate(3 * minute + tick, null, fiveMinutes)         // screen off 30 s
+        val alerts = run(youtube, 3 * minute + 2 * tick, 2 * minute + tick)
         assertEquals(1, alerts.size)
     }
 
     @Test
-    fun `returning after the grace period starts over`() {
-        run(youtube, 0, 3 * minute)
-        run(reddit, 3 * minute + tick, 2 * minute)                   // > 90 s away
-        assertTrue(run(youtube, 6 * minute, 4 * minute).isEmpty())
+    fun `reset forgets the sitting`() {
+        run(youtube, 0, 4 * minute)
+        evaluator.reset()
+        assertTrue(run(youtube, 4 * minute + tick, 4 * minute).isEmpty())
     }
 
-    @Test
-    fun `screen off then back within grace continues the session`() {
-        run(youtube, 0, 3 * minute)
-        evaluator.evaluate(3 * minute + tick, null, fiveMinutes)     // screen off 30 s
-        val alerts = run(youtube, 3 * minute + 2 * tick, 2 * minute)
-        assertEquals(1, alerts.size)
-    }
+    // ─── On open ─────────────────────────────────────────────────────────────
 
     @Test
     fun `on-open app alerts immediately`() {
@@ -112,11 +148,21 @@ class UsageEvaluatorTest {
     }
 
     @Test
-    fun `on-open does not repeat when resuming within the grace period`() {
+    fun `on-open alerts when switched to mid-sitting`() {
+        val rules = fiveMinutes.copy(onOpenPackages = setOf(youtube))
+        run(reddit, 0, 2 * minute, rules)
+        val decision = evaluator.evaluate(2 * minute + tick, youtube, rules)
+        assertTrue(decision is Decision.Alert && decision.trigger == Trigger.ON_OPEN)
+    }
+
+    @Test
+    fun `on-open does not repeat when coming straight back`() {
         val rules = fiveMinutes.copy(onOpenPackages = setOf(youtube))
         evaluator.evaluate(0, youtube, rules)
         evaluator.evaluate(tick, reddit, rules)
         assertEquals(Decision.None, evaluator.evaluate(2 * tick, youtube, rules))
+        evaluator.evaluate(3 * tick, launcher, rules)
+        assertEquals(Decision.None, evaluator.evaluate(4 * tick, youtube, rules))
     }
 
     @Test
@@ -136,15 +182,38 @@ class UsageEvaluatorTest {
     }
 
     @Test
-    fun `check-in screen does not reset the session it interrupted`() {
+    fun `on-open app does not get a second check-in after the threshold one`() {
+        val rules = fiveMinutes.copy(onOpenPackages = setOf(youtube))
+        val alerts = run(youtube, 0, 5 * minute, rules)                // on-open, then threshold
+        assertEquals(listOf(Trigger.ON_OPEN, Trigger.THRESHOLD), alerts.map { it.trigger })
+        assertEquals(Decision.None, evaluator.evaluate(5 * minute + tick, youtube, rules))
+        evaluator.evaluate(5 * minute + 2 * tick, self, rules)
+        assertEquals(Decision.None, evaluator.evaluate(5 * minute + 3 * tick, youtube, rules))
+    }
+
+    // ─── The check-in screen ─────────────────────────────────────────────────
+
+    @Test
+    fun `check-in screen does not reset the sitting it interrupted`() {
         val rules = fiveMinutes.copy(onOpenPackages = setOf(youtube))
         evaluator.evaluate(0, youtube, rules)                       // on-open alert
         evaluator.evaluate(tick, self, rules)                       // alert screen showing
-        // "Keep going": back to YouTube, no second on-open prompt...
+        // "Got it": back to YouTube, no second on-open prompt...
         assertEquals(Decision.None, evaluator.evaluate(2 * tick, youtube, rules))
-        // ...and the threshold still counts from when YouTube was opened
-        val alerts = run(youtube, 3 * tick, 5 * minute - 3 * tick, rules)
+        // ...and the threshold counts from when YouTube was opened, minus the 30 s
+        // spent reading the check-in
+        val alerts = run(youtube, 3 * tick, 5 * minute - 2 * tick, rules)
         assertEquals(listOf(Trigger.THRESHOLD), alerts.map { it.trigger })
+        assertEquals(5 * minute, alerts[0].durationMs)
+    }
+
+    @Test
+    fun `time on the check-in screen does not count toward the next check-in`() {
+        run(youtube, 0, 4 * minute)                                    // 4 min in
+        run(self, 4 * minute + tick, 3 * minute)                       // 3 min on a check-in screen
+        assertEquals(Decision.None, evaluator.evaluate(7 * minute + 2 * tick, youtube, fiveMinutes))
+        val alerts = run(youtube, 7 * minute + 3 * tick, 2 * minute)
+        assertEquals(1, alerts.size)
         assertEquals(5 * minute, alerts[0].durationMs)
     }
 }

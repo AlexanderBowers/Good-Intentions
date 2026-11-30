@@ -193,11 +193,11 @@
                             android:accessibilityLiveRegion="polite" />
 
                         <TextView
-                            style="@style/Widget.GoodIntentions.Pill.Muted"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stats_tap_bar"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="4dp"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="14sp" />
 
                     </LinearLayout>

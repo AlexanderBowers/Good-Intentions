@@ -29,7 +29,7 @@
 
     <string name="alert_greeting_many">Sesión prolongada</string>
     <string name="alert_emoji_many">🌿</string>
-    <string name="alert_message_many">Llevas un buen rato en esta app.&lt;br>Aquí tienes tu plan cuando quieras volver a él.</string>
+    <string name="alert_message_many">Llevas un buen rato con el teléfono.&lt;br>Aquí tienes tu plan cuando quieras volver a él.</string>
 
 
 
@@ -165,7 +165,7 @@
 
     <!-- P&#225;gina 1 - Bienvenida -->
     <string name="onboarding_welcome_title">Conciencia del tiempo,\nsin juicios</string>
-    <string name="onboarding_welcome_body">Good Intentions ofrece una revisión tranquila cuando llevas en una app más tiempo del previsto, y te recuerda lo que querías hacer después.</string>
+    <string name="onboarding_welcome_body">Good Intentions ofrece una revisión tranquila cuando llevas con el teléfono más tiempo del previsto, y te recuerda lo que querías hacer después.</string>
     <string name="onboarding_privacy_note">Todo se queda en este teléfono. Sin cuentas, sin servidores, sin analíticas, sin anuncios.</string>
 
     <!-- P&#225;gina 2 - Acceso de uso -->
@@ -208,6 +208,10 @@
     <string name="edit_routine_threshold_label">Intervalo de revisión</string>
     <string name="edit_routine_save">Guardar rutina</string>
     <string name="cd_check_excluded">Permitir app: no activará revisiones</string>
+    <string name="cd_check_on_open">Revisar en cuanto se abra esta app</string>
+    <string name="excluded_unsaved_title">¿Guardar los cambios?</string>
+    <string name="excluded_unsaved_save">Guardar</string>
+    <string name="excluded_unsaved_discard">Descartar</string>
     <string name="onboarding_btn_skip_permission">Omitir por ahora</string>
     <string name="onboarding_usage_return_hint">Vuelve aquí cuando termines; continuaré automáticamente ✓</string>
     <string name="settings_home_title">Lugares</string>
@@ -303,6 +307,7 @@
     <string name="main_status_next_day">Ninguna rutina ahora · %1$s empieza el %2$s a las %3$s.</string>
     <string name="alert_btn_acknowledge">Entendido</string>
     <string name="alert_acknowledge_hint">Próxima revisión en %1$d min si sigues aquí.</string>
+    <string name="alert_acknowledge_hint_list_clear">Las revisiones se pausan hasta que añadas otra tarea.</string>
     <plurals name="alert_task_checkins">
         <item quantity="one">%d revisión para esta tarea hasta ahora</item>
         <item quantity="other">%d revisiones para esta tarea hasta ahora</item>
@@ -481,14 +486,18 @@
     <string name="edit_routine_defaults_add_title">Intención predeterminada</string>
     <string name="edit_routine_defaults_remove_cd">Quitar %1$s</string>
     <string name="edit_routine_checkins_label">Revisiones</string>
-    <string name="edit_routine_threshold_desc">Minutos en una app antes de revisar.</string>
-    <string name="edit_routine_threshold_help">Cuánto tiempo puedes estar en una app antes de una revisión. Si sales menos de 90 segundos y vuelves, la cuenta sigue. Si hay varias rutinas activas, gana el intervalo más corto.</string>
+    <string name="edit_routine_threshold_desc">Minutos con el teléfono antes de revisar.</string>
+    <string name="edit_routine_threshold_help">Cuánto tiempo puedes usar apps antes de una revisión, aunque cambies de una a otra. Una pausa de menos de 90 segundos (pantalla de inicio, pantalla apagada, una app permitida) mantiene la cuenta; una más larga la reinicia. Si hay varias rutinas activas, gana el intervalo más corto.</string>
     <string name="edit_routine_on_open_help">Cuando una de estas apps se abre durante esta rutina, recibes una revisión de inmediato, antes del temporizador normal. Si vuelves a ella en menos de 90 segundos, no vuelve a preguntar.</string>
     <string name="edit_routine_allowed_label">Apps permitidas</string>
     <string name="edit_routine_allowed_desc">Nunca activan revisiones en esta rutina.</string>
     <string name="edit_routine_allowed_help">A veces usar el teléfono es parte de la rutina, como YouTube en el gimnasio. Estas apps nunca activan revisiones mientras la rutina está activa. Las apps de Configuración › Apps permitidas se permiten en todas las rutinas.</string>
     <string name="edit_routine_allowed_picker_title">Permitidas en esta rutina</string>
     <string name="edit_routine_allowed_everywhere">También permitidas siempre: %1$s</string>
+    <string name="edit_routine_clash_allowed_there">⚠️ %1$s: aquí hace una revisión al abrirse, pero %2$s la permite. Cuando ambas están activas, queda permitida y no hay revisión.</string>
+    <string name="edit_routine_clash_on_open_there">⚠️ %1$s: aquí está permitida, pero %2$s hace una revisión al abrirse. Cuando ambas están activas, queda permitida y no hay revisión.</string>
+    <string name="edit_routine_clash_allowed_everywhere">⚠️ %1$s: aquí hace una revisión al abrirse, pero está permitida siempre en Ajustes, así que nunca hay revisión.</string>
+    <string name="edit_routine_clash_both_here">⚠️ %1$s: aquí hace una revisión al abrirse y también está permitida. Gana permitida, así que no hay revisión.</string>
     <string name="edit_routine_allowed_pro">Pro</string>
     <string name="edit_routine_notes_help">Guarda tus propias notas para esta rutina, como lo que viste en clase o tus series y pesos. Si quieres, también puede mostrarte las notas de la última vez al empezar la rutina o recordarte completarlas al terminar.</string>
     <string name="help_got_it">Entendido</string>

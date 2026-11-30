@@ -73,6 +73,11 @@ class RoutineListActivity : AppCompatActivity() {
 
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
+        com.example.goodintentions.utils.LocationState.watch(this, this) {
+            lifecycleScope.launch {
+                showResolver(lastActiveCount, configRepository.getActiveResolvedRoutine(), configRepository.getPlaces())
+            }
+        }
 
         binding.fabAddRoutine.setOnClickListener {
             startActivity(
@@ -105,6 +110,7 @@ class RoutineListActivity : AppCompatActivity() {
                 }.toSet()
 
                 adapter.submitRoutines(routines, activeIds, brokenIds)
+                lastActiveCount = activeRoutines.size
                 showResolver(activeRoutines.size, configRepository.getActiveResolvedRoutine(), places)
 
                 binding.emptyText.visibility = if (routines.isEmpty()) View.VISIBLE else View.GONE
@@ -112,6 +118,9 @@ class RoutineListActivity : AppCompatActivity() {
             }
         }
     }
+
+    /** Active routines at the last refresh, to redraw "Running now" when location changes. */
+    private var lastActiveCount = 0
 
     /** "Running now": the routine in charge (after merging overlaps) and how merging works. */
     private suspend fun showResolver(
@@ -123,10 +132,17 @@ class RoutineListActivity : AppCompatActivity() {
         if (enforced == null) {
             val waiting = configRepository.getRoutinesWaitingForPlace().firstOrNull()
             val waitPlace = waiting?.placeId?.let { id -> places.firstOrNull { it.id == id }?.label }
-            binding.tvResolverTitle.text = if (waiting != null && waitPlace != null)
-                getString(R.string.routines_resolver_waiting, "${waiting.emoji} ${waiting.name}", waitPlace)
-            else getString(R.string.routines_resolver_none)
-            binding.tvResolverDetail.setText(R.string.routines_resolver_detail)
+            val locationOff = !com.example.goodintentions.utils.LocationState.isOn(this)
+            binding.tvResolverTitle.text = when {
+                waiting != null && waitPlace != null && locationOff ->
+                    getString(R.string.routines_resolver_location_off, "${waiting.emoji} ${waiting.name}", waitPlace)
+                waiting != null && waitPlace != null ->
+                    getString(R.string.routines_resolver_waiting, "${waiting.emoji} ${waiting.name}", waitPlace)
+                else -> getString(R.string.routines_resolver_none)
+            }
+            binding.tvResolverDetail.text = if (waiting != null && waitPlace != null && locationOff)
+                getString(R.string.routines_resolver_location_off_detail)
+            else getString(R.string.routines_resolver_detail)
             return
         }
         val name = "${enforced.emoji} ${enforced.name}"
@@ -137,6 +153,9 @@ class RoutineListActivity : AppCompatActivity() {
         binding.tvResolverDetail.text = if (activeCount > 1)
             getString(R.string.routines_resolver_merged, activeCount.toString())
         else getString(R.string.routines_resolver_detail)
+        if (place != null && !com.example.goodintentions.utils.LocationState.isOn(this)) {
+            binding.tvResolverDetail.text = getString(R.string.location_off_leaving, place)
+        }
     }
 
     private fun confirmDelete(routine: Routine) {

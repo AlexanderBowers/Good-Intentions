@@ -167,6 +167,7 @@
         <item name="itemIconTint">@color/nav_item_tint</item>
         <item name="itemTextColor">@color/nav_item_tint</item>
         <item name="labelVisibilityMode">labeled</item>
+        <item name="labelFontScalingEnabled">true</item>
         <item name="elevation">0dp</item>
     </style>
     <style name="Widget.GoodIntentions.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
@@ -309,6 +310,7 @@
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">?attr/giFontMono</item>
         <item name="fontFamily">?attr/giFontMono</item>
+        <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 

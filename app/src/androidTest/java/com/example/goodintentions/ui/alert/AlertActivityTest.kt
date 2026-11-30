@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
  *
  * Run without uninstalling the app (connectedAndroidTest would uninstall it):
  *   gradlew assembleDebug assembleDebugAndroidTest, adb install -r both APKs, then
- *   adb shell am instrument -w com.example.goodintentions.debug.test/androidx.test.runner.AndroidJUnitRunner
+ *   adb shell am instrument -w com.cloudydaygames.goodintentions.debug.test/androidx.test.runner.AndroidJUnitRunner
  */
 @RunWith(AndroidJUnit4::class)
 class AlertActivityTest {

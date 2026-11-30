@@ -91,6 +91,9 @@ class StatsActivity : AppCompatActivity() {
             binding.statDone.tvStatValue.text = completions.size.toString()
             binding.statAverage.tvStatValue.text =
                 TaskStats.averageCheckIns(completions.map { it.checkInCount })?.let { TaskStats.format(it) } ?: "—"
+            // "Average of 2 finished": says what the number is based on (0 is a real answer)
+            binding.statAverage.tvStatDetail.text = if (completions.isEmpty()) getString(R.string.stats_tile_average_none)
+                else resources.getQuantityString(R.plurals.stats_tile_average_detail_n, completions.size, completions.size)
 
             binding.cardFinished.visibility = if (completions.isEmpty()) View.GONE else View.VISIBLE
             fillTaskRows(binding.layoutFinished, completions.take(10).map { it.text to it.checkInCount }, finished = true)

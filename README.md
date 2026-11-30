@@ -2,7 +2,7 @@
 
 > A friendly nudge, when you need it.
 
-A free Android app for people who open their phone to Google something and find themselves on TikTok 45 minutes later. Good Intentions gently checks in when you've been on a single app longer than you planned — no judgment, no alarm, just a warm shoulder tap.
+A free Android app for people who open their phone to Google something and find themselves on TikTok 45 minutes later. Good Intentions gently checks in when you've been on your phone longer than you planned, even if you've been hopping between apps — no judgment, no alarm, just a warm shoulder tap.
 
 ---
 
@@ -160,8 +160,8 @@ On-device tests (`src/androidTest/`): `AlertActivityTest` (check-in screen, Espr
 ### Debug-only helpers (never in release builds)
 
 - **Personal routines** (`src/debug/.../dev/DevRoutines.kt`): seed or refresh them with
-  `adb shell am broadcast -n com.example.goodintentions.debug/com.example.goodintentions.dev.DevSeedReceiver`
-- **Places log**: `adb shell run-as com.example.goodintentions.debug cat files/home_events.log`
+  `adb shell am broadcast -n com.cloudydaygames.goodintentions.debug/com.example.goodintentions.dev.DevSeedReceiver`
+- **Places log**: `adb shell run-as com.cloudydaygames.goodintentions.debug cat files/home_events.log`
 - **Emulator**: usage access is pre-granted there, so `PermissionManager.devUsageGranted` simulates a fresh install (emulator only).
 
 ---

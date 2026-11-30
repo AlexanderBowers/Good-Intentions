@@ -70,4 +70,42 @@ class IntentionBatchTest {
         val long = "a".repeat(200)
         assertEquals(IntentionBatch.MAX_LENGTH, IntentionBatch.clean(long).length)
     }
+
+    // ─── Tasks that start with add / put, names with &, emoji at the limit ───
+
+    @Test
+    fun `a single task keeps its add or put`() {
+        assertEquals(listOf("Add oil to the car"), IntentionBatch.split("Add oil to the car"))
+        assertEquals(listOf("Put away laundry"), IntentionBatch.split("put away laundry"))
+    }
+
+    @Test
+    fun `add is dropped when the phrase is a command`() {
+        assertEquals(listOf("Milk"), IntentionBatch.split("please add milk"))
+        assertEquals(listOf("Milk"), IntentionBatch.split("can you put milk"))
+        assertEquals(listOf("Dishes", "Laundry"), IntentionBatch.split("add dishes and laundry"))
+    }
+
+    @Test
+    fun `ampersand splits only between words`() {
+        assertEquals(listOf("Email R&D team"), IntentionBatch.split("email R&D team"))
+        assertEquals(listOf("Call AT&T"), IntentionBatch.split("call AT&T"))
+        assertEquals(listOf("Dishes", "Laundry"), IntentionBatch.split("dishes & laundry"))
+    }
+
+    @Test
+    fun `cutting to the limit never leaves half an emoji`() {
+        val cleaned = IntentionBatch.clean("A".repeat(119) + "😀")
+        assertEquals("A".repeat(119), cleaned)
+        assertEquals("A".repeat(118) + "😀", IntentionBatch.clean("A".repeat(118) + "😀b"))
+    }
+
+    @Test
+    fun `the first line of a shared list keeps its verb`() {
+        assertEquals(
+            listOf("Put the laundry in the dryer", "Wash the dishes"),
+            IntentionBatch.split("Put the laundry in the dryer\nWash the dishes")
+        )
+        assertEquals(listOf("Add oil", "Buy wipers"), IntentionBatch.split("add oil\nbuy wipers"))
+    }
 }

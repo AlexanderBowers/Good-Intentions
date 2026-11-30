@@ -84,6 +84,7 @@ class AlertActivity : AppCompatActivity() {
 
     /** The task currently shown on the card (top of the list). */
     private var task: IntentionItem? = null
+    private var hintMinutes = 5
     private var acknowledged = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -138,6 +139,7 @@ class AlertActivity : AppCompatActivity() {
         setupGreeting()
         setupTaskCard(intent.getStringExtra(EXTRA_INTENTION_TEXT))
 
+        hintMinutes = minutes
         binding.tvAcknowledgeHint.text = getString(R.string.alert_acknowledge_hint, minutes)
         binding.btnAcknowledge.setOnClickListener { acknowledge() }
         binding.btnStretch.setOnClickListener { stretchAndReset() }
@@ -153,8 +155,14 @@ class AlertActivity : AppCompatActivity() {
 
     private val breathing = mutableListOf<Animator>()
 
-    /** A slow 5-second in/out: the ring swells and fades, the core breathes with it. */
+    /**
+     * A slow 5-second in/out: the ring swells and fades, the core breathes with it.
+     * Skipped when animations are off in Android's settings ("Remove animations"):
+     * the screen stays still, which is what those users asked for and what UI test
+     * tools need to read it.
+     */
     private fun startBreathing() {
+        if (!ValueAnimator.areAnimatorsEnabled()) return
         fun breathe(target: View, vararg holders: PropertyValuesHolder) {
             breathing += ObjectAnimator.ofPropertyValuesHolder(target, *holders).apply {
                 duration = 2500L
@@ -302,6 +310,9 @@ class AlertActivity : AppCompatActivity() {
     /** Shows [item] on the card (with its check-in count), or "list clear" when null. */
     private suspend fun showTask(item: IntentionItem?, animate: Boolean) {
         task = item
+        // Check-ins only run while there's a task, so "next check-in in N min" is wrong once the list is clear.
+        binding.tvAcknowledgeHint.text = if (item != null) getString(R.string.alert_acknowledge_hint, hintMinutes)
+                                         else getString(R.string.alert_acknowledge_hint_list_clear)
         val count = item?.let { database.activityEventDao().countCheckInsForIntention(it.id) } ?: 0
         val apply = {
             binding.cardIntention.visibility = View.VISIBLE

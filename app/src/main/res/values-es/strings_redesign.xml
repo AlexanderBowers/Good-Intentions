@@ -74,7 +74,7 @@
 
     <!-- Ajustes -->
     <string name="settings_eyebrow">Preferencias y privacidad</string>
-    <string name="settings_privacy_title">Privacidad 100 % en el dispositivo</string>
+    <string name="settings_privacy_title" formatted="false">Privacidad 100 % en el dispositivo</string>
     <string name="settings_privacy_body">Tu uso de apps, tus tareas y tus lugares nunca salen de este teléfono. Sin cuentas, sin analíticas, sin servidores.</string>
     <string name="settings_apps_title">Apps permitidas</string>
     <plurals name="settings_apps_allowed">
@@ -133,14 +133,14 @@
     <string name="stats_tile_checkins_detail">Esta semana</string>
     <string name="stats_tile_done">Tareas hechas</string>
     <string name="stats_tile_done_detail">Completadas</string>
-    <string name="stats_tile_average">Prom. / tarea</string>
+    <string name="stats_tile_average">Revisiones por tarea</string>
     <string name="stats_tile_average_detail">Revisiones</string>
     <string name="stats_insight_eyebrow">🌿 Tu ritmo</string>
     <string name="stats_insight_title">Las sesiones de %1$s suelen durar unos %2$d min</string>
     <string name="stats_insight_body">Son unas %1$s revisiones por sesión con revisiones cada %2$d min. Con un intervalo de %3$d minutos tendrías una sola revisión, cerca de cuando sueles terminar. Tú decides.</string>
     <string name="stats_insight_try">Probar %1$d min</string>
     <string name="stats_insight_applied">%1$s ahora hace una revisión cada %2$d min</string>
-    <string name="stats_tap_bar">Toca una barra</string>
+    <string name="stats_tap_bar">Toca una barra para ver ese día.</string>
     <plurals name="stats_day_checkins">
         <item quantity="one">%1$s: %2$d revisión</item>
         <item quantity="other">%1$s: %2$d revisiones</item>
@@ -217,4 +217,5 @@
         <item quantity="one">+%d más</item>
         <item quantity="other">+%d más</item>
     </plurals>
+    <string name="onboarding_location_blocked">La ubicación está bloqueada para Good Intentions. Actívala en Permisos → Ubicación.</string>
 </resources>

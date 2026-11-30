@@ -47,7 +47,11 @@ class GoodIntentionsApplication : Application() {
         appScope.launch { com.example.goodintentions.ui.intentions.QuickAddShortcut.publish(this@GoodIntentionsApplication) }
         // Geofences are cleared by reboots, Play services updates and location toggles;
         // re-registering on every process start is cheap and keeps place detection alive.
-        appScope.launch { PlaceManager(this@GoodIntentionsApplication).registerGeofences() }
+        // runCatching: an exception here would crash every launch.
+        appScope.launch {
+            runCatching { PlaceManager(this@GoodIntentionsApplication).registerGeofences() }
+                .onFailure { android.util.Log.e("GoodIntentionsApp", "Geofence registration failed", it) }
+        }
         // Notes automations for routines without a place run on their start/end times.
         // Rescheduled whenever routines change (and on every process start, e.g. after boot).
         appScope.launch {

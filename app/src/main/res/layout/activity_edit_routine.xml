@@ -219,7 +219,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginBottom="4dp"
-                        app:chipSpacingHorizontal="4dp" />
+                        app:chipSpacingHorizontal="2dp"
+                        app:singleLine="true" />
 
                     <include
                         android:id="@+id/headerWindow"
@@ -379,6 +380,17 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:visibility="gone" />
+
+                    <!-- An app both checked on open and allowed (here, elsewhere or in Settings) -->
+                    <TextView
+                        android:id="@+id/tvAppClash"
+                        style="@style/TextAppearance.GoodIntentions.Helper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="?attr/colorError"
                         android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

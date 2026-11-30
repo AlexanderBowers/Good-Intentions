@@ -144,7 +144,7 @@ tasks.register<Exec>("nukeAndResetAppState") {
     val adbPath = "$sdkDir/platform-tools/adb"
 
     // Targets the correct debug package name dynamically incorporating the suffix
-    commandLine(adbPath, "shell", "pm", "uninstall", "com.example.goodintentions.debug")
+    commandLine(adbPath, "shell", "pm", "uninstall", "${androidExtension.defaultConfig.applicationId}.debug")
 
     // Prevents the build from failing if the app isn't installed yet
     isIgnoreExitValue = true

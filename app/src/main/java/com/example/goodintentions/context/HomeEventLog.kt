@@ -14,7 +14,7 @@ import java.util.Locale
  * like leaving the house can be checked afterwards. Never contains coordinates.
  *
  * Read on a debug build with:
- *   adb shell run-as com.example.goodintentions.debug cat files/home_events.log
+ *   adb shell run-as com.cloudydaygames.goodintentions.debug cat files/home_events.log
  */
 object HomeEventLog {
 

@@ -35,17 +35,35 @@ object RoutineResolver {
         return errors
     }
 
+    /**
+     * Routines whose schedule is on at [currentHour] on [currentDayOfWeek] (their hours
+     * are checked separately, see ActiveRoutineSelector). The early-morning part of an
+     * overnight window (1 AM in 11 PM–2 AM) belongs to the day the window started: a
+     * Friday-only 11 PM–2 AM routine runs until 2 AM Saturday, and not on Friday morning.
+     * Broken routines (missing parent, incomplete root) are left out.
+     */
     fun resolveCurrentlyActive(
         allRoutines: List<Routine>,
         currentDayOfWeek: Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK),
         currentHour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     ): List<Routine> = allRoutines.filter { routine ->
-        // A child with schedule == null inherits it, so look it up through the chain.
-        val schedule = routine.schedule
-            ?: resolve(routine, allRoutines)?.schedule
-            ?: return@filter false
-        isActiveNow(schedule, routine.isManuallyActive, currentDayOfWeek, currentHour)
+        // Resolved through the chain: a child inherits its schedule and hours.
+        val resolved = resolve(routine, allRoutines) ?: return@filter false
+        val afterMidnight = isAfterMidnightPart(resolved.startHour, resolved.endHour, currentHour)
+        val day  = if (afterMidnight) previousDay(currentDayOfWeek) else currentDayOfWeek
+        // As the previous day's hour 24+, so a TimedDays activation that day still counts
+        val hour = if (afterMidnight) currentHour + 24 else currentHour
+        isActiveNow(resolved.schedule, routine.isManuallyActive, day, hour)
     }
+
+    /** True when [hour] is in the part of an overnight window (start > end) after midnight. */
+    fun isAfterMidnightPart(startHour: Int, endHour: Int, hour: Int): Boolean {
+        val start = startHour % 24; val end = endHour % 24
+        return start != end && start > end && hour < end
+    }
+
+    /** Calendar.DAY_OF_WEEK before [dayOfWeek] (1 = Sunday … 7 = Saturday). */
+    private fun previousDay(dayOfWeek: Int): Int = (dayOfWeek + 5) % 7 + 1
 
     fun childrenOf(parentId: Long, allRoutines: List<Routine>): List<Routine> =
         allRoutines.filter { it.parentId == parentId }

@@ -40,6 +40,47 @@ class ActiveRoutineSelectorTest {
         assertNull(ActiveRoutineSelector.enforced(listOf(lateNight), THU, 22))
     }
 
+    // ─── Overnight on chosen days ────────────────────────────────────────────
+
+    private val FRI = 6
+    private val fridayNight = lateNight.copy(id = 201L, name = "Friday night", schedule = RoutineSchedule.DaysOfWeek(setOf(FRI)))
+
+    @Test
+    fun `friday-only overnight routine runs past midnight into Saturday`() {
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(fridayNight), FRI, 23))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(fridayNight), SAT, 0))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(fridayNight), SAT, 1))
+        assertNull(ActiveRoutineSelector.enforced(listOf(fridayNight), SAT, 2))
+    }
+
+    @Test
+    fun `friday-only overnight routine does not run early Friday morning`() {
+        assertNull(ActiveRoutineSelector.enforced(listOf(fridayNight), FRI, 0))
+        assertNull(ActiveRoutineSelector.enforced(listOf(fridayNight), FRI, 1))
+    }
+
+    @Test
+    fun `saturday-only overnight routine wraps the week into Sunday`() {
+        val sat = fridayNight.copy(schedule = RoutineSchedule.DaysOfWeek(setOf(SAT)))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(sat), SUN, 1))
+        assertNull(ActiveRoutineSelector.enforced(listOf(sat), SAT, 1))
+    }
+
+    @Test
+    fun `timed-days overnight routine keeps running after midnight`() {
+        val timed = fridayNight.copy(schedule = RoutineSchedule.TimedDays(setOf(FRI), activateHour = 23))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(timed), FRI, 23))
+        assertNotNull(ActiveRoutineSelector.enforced(listOf(timed), SAT, 1))
+        assertNull(ActiveRoutineSelector.enforced(listOf(timed), FRI, 1))
+    }
+
+    @Test
+    fun `next start of a friday-only overnight routine is Friday 11 PM`() {
+        val next = ActiveRoutineSelector.nextStart(listOf(fridayNight), SAT, 3)
+        assertEquals(FRI, next?.dayOfWeek)
+        assertEquals(23, next?.hour)
+    }
+
     @Test
     fun `weekday routine does not run on Saturday`() {
         assertNull(ActiveRoutineSelector.enforced(listOf(RoutinePresets.WEEKDAY), SAT, 12))

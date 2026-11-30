@@ -103,8 +103,11 @@ sealed class TriggerClause {
     fun toJson(): String = Json.encodeToString(this)
 
     companion object {
+        /** Tolerates fields added by newer versions (check-in history outlives app updates). */
+        private val lenientJson = Json { ignoreUnknownKeys = true }
+
         fun fromJson(json: String): TriggerClause? =
-            runCatching { Json.decodeFromString<TriggerClause>(json) }.getOrNull()
+            runCatching { lenientJson.decodeFromString<TriggerClause>(json) }.getOrNull()
 
         /**
          * Given a list of resolved routines that are all currently active,

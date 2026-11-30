@@ -7,15 +7,18 @@ package com.example.goodintentions.tracking
  * be unit tested. UsageTrackingService calls [evaluate] every tick with the current
  * foreground app and the rules from the active routine(s).
  *
- * Behaviour:
- *   - No foreground app (screen off / idle): pause the session but remember it, so
- *     coming back to the same app within [gracePeriodMs] continues the count.
- *   - This app (e.g. the check-in screen itself): ignored with no state change, so
- *     "Keep going" returns to the same session instead of starting a new one.
- *   - Excluded apps and the home screen: reset the session.
- *   - Switching to a new app starts a fresh session (or resumes within the grace period).
- *     Opening an app in [Rules.onOpenPackages] alerts immediately (not when resuming).
- *   - Staying in the same app past [Rules.thresholdMs] alerts, then resets.
+ * It counts a *sitting*: time in any apps that count, switching between them
+ * included, until a real break. Hopping YouTube → Instagram → TikTok is one sitting.
+ *
+ *   - Break: screen off / idle (no foreground app), the home screen, or an allowed
+ *     app. Back within [gracePeriodMs] and the sitting goes on (the break itself
+ *     isn't counted); a longer break ends it and the next app starts a new one.
+ *   - This app (e.g. the check-in screen itself): the clock stops and the sitting is
+ *     kept, so reading a check-in doesn't count toward the next one.
+ *   - Every [Rules.thresholdMs] of the sitting: check in, reporting the sitting's
+ *     whole length so far (5 min, then 10, 15…).
+ *   - Opening an app in [Rules.onOpenPackages] checks in right away, unless it's
+ *     the app the user was just in (back within the grace period).
  */
 class UsageSessionEvaluator(private val gracePeriodMs: Long = DEFAULT_GRACE_PERIOD_MS) {
 
@@ -26,9 +29,9 @@ class UsageSessionEvaluator(private val gracePeriodMs: Long = DEFAULT_GRACE_PERI
     data class Rules(
         val thresholdMs: Long,
         val onOpenPackages: Set<String> = emptySet(),
-        /** Apps that never count and end the session: user exclusions, the launcher. */
+        /** Apps that don't count and are a break: user exclusions, the launcher. */
         val ignoredPackages: Set<String> = emptySet(),
-        /** Apps that are skipped without touching the session: this app's own screens. */
+        /** Apps that stop the clock without being a break: this app's own screens. */
         val transparentPackages: Set<String> = emptySet()
     )
 
@@ -36,69 +39,89 @@ class UsageSessionEvaluator(private val gracePeriodMs: Long = DEFAULT_GRACE_PERI
 
     sealed class Decision {
         object None : Decision()
+        /** [durationMs]: the sitting so far (0 for an on-open check-in). */
         data class Alert(val packageName: String, val durationMs: Long, val trigger: Trigger) : Decision()
     }
 
-    // Current session
+    /** The counted app in front, or null on a break or before any sitting. */
     var currentPackage: String? = null
         private set
-    private var sessionStartMs = 0L
 
-    // Last session, kept for the grace period
-    private var savedPackage: String? = null
-    private var savedStartMs = 0L
-    private var savedEndMs = 0L
+    /** When the current sitting began (moved later by short breaks); null when there is none. */
+    private var sittingStartMs: Long? = null
+    /** The interval counts from here: the sitting's start, then each threshold check-in. */
+    private var countFromMs = 0L
+    /** When the current break began; null while an app is in use. */
+    private var breakStartMs: Long? = null
+    /** When one of this app's screens came in front (the clock is stopped). */
+    private var frozenAtMs: Long? = null
+    /** When each app was last left, so coming straight back isn't a new "open". */
+    private val leftAtMs = HashMap<String, Long>()
 
     fun evaluate(nowMs: Long, foregroundPackage: String?, rules: Rules): Decision {
-        if (foregroundPackage == null) {
-            pause(nowMs)
+        if (foregroundPackage != null && foregroundPackage in rules.transparentPackages) {
+            if (sittingStartMs != null && breakStartMs == null && frozenAtMs == null) frozenAtMs = nowMs
             return Decision.None
         }
-        if (foregroundPackage in rules.transparentPackages) return Decision.None
-        if (foregroundPackage in rules.ignoredPackages) {
-            reset()
+        unfreeze(nowMs)
+
+        if (foregroundPackage == null || foregroundPackage in rules.ignoredPackages) {
+            startBreak(nowMs)
             return Decision.None
         }
+
+        // A counted app is in front: continue the sitting or start a new one
+        val start = sittingStartMs
+        val breakStart = breakStartMs
+        if (start == null || (breakStart != null && nowMs - breakStart >= gracePeriodMs)) {
+            sittingStartMs = nowMs
+            countFromMs = nowMs
+        } else if (breakStart != null) {
+            val gap = nowMs - breakStart          // a short break doesn't count
+            sittingStartMs = start + gap
+            countFromMs += gap
+        }
+        breakStartMs = null
 
         if (foregroundPackage != currentPackage) {
-            // Check for a resume *before* pausing the app we're leaving, or that pause
-            // would overwrite the saved session we want to return to (A -> B -> A).
-            val resuming    = foregroundPackage == savedPackage && (nowMs - savedEndMs) < gracePeriodMs
-            val resumedMs   = savedEndMs - savedStartMs
-            pause(nowMs)
-            sessionStartMs = if (resuming) nowMs - resumedMs else nowMs
+            currentPackage?.let { leftAtMs[it] = nowMs }
             currentPackage = foregroundPackage
-
-            if (!resuming && foregroundPackage in rules.onOpenPackages) {
+            val returning = leftAtMs[foregroundPackage]?.let { nowMs - it < gracePeriodMs } == true
+            leftAtMs.entries.removeAll { nowMs - it.value >= gracePeriodMs }
+            if (!returning && foregroundPackage in rules.onOpenPackages) {
                 return Decision.Alert(foregroundPackage, 0L, Trigger.ON_OPEN)
             }
-            return Decision.None
         }
 
-        val durationMs = nowMs - sessionStartMs
-        if (durationMs >= rules.thresholdMs) {
-            reset()
-            return Decision.Alert(foregroundPackage, durationMs, Trigger.THRESHOLD)
+        if (nowMs - countFromMs >= rules.thresholdMs) {
+            countFromMs = nowMs
+            return Decision.Alert(foregroundPackage, nowMs - (sittingStartMs ?: nowMs), Trigger.THRESHOLD)
         }
         return Decision.None
     }
 
-    /** Forget everything, including the grace-period session. */
+    /** Forget everything: the sitting, any break, and recently left apps. */
     fun reset() {
         currentPackage = null
-        sessionStartMs = 0L
-        savedPackage   = null
-        savedStartMs   = 0L
-        savedEndMs     = 0L
+        sittingStartMs = null
+        countFromMs    = 0L
+        breakStartMs   = null
+        frozenAtMs     = null
+        leftAtMs.clear()
     }
 
-    /** End the current session but keep it resumable for the grace period. */
-    private fun pause(nowMs: Long) {
-        val pkg = currentPackage ?: return
-        savedPackage   = pkg
-        savedStartMs   = sessionStartMs
-        savedEndMs     = nowMs
+    private fun startBreak(nowMs: Long) {
+        currentPackage?.let { leftAtMs[it] = nowMs }
         currentPackage = null
-        sessionStartMs = 0L
+        if (sittingStartMs != null && breakStartMs == null) breakStartMs = nowMs
+    }
+
+    /** Restart the clock after this app's screens, leaving out the time it was stopped. */
+    private fun unfreeze(nowMs: Long) {
+        val frozenAt = frozenAtMs ?: return
+        frozenAtMs = null
+        val stopped = (nowMs - frozenAt).coerceAtLeast(0L)
+        sittingStartMs = sittingStartMs?.plus(stopped)
+        countFromMs += stopped
     }
 }

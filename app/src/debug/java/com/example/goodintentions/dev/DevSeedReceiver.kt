@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
  *
  * Debug-only. Adds (or refreshes) DevRoutines and puts the Critical Count intention
  * at the top of the list. Existing routines and intentions are kept. Trigger with:
- *   adb shell am broadcast -n com.example.goodintentions.debug/com.example.goodintentions.dev.DevSeedReceiver
+ *   adb shell am broadcast -n com.cloudydaygames.goodintentions.debug/com.example.goodintentions.dev.DevSeedReceiver
  */
 class DevSeedReceiver : BroadcastReceiver() {
 
