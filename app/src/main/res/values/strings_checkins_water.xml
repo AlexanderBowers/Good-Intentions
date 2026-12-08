@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Distinct check-in kinds (AlertActivity) and water reminders (HydrationReminder, Settings, widget). -->
+<resources>
+    <!-- Check-in kinds: the small line above the title -->
+    <string name="alert_kind_time_check">Time check · every %1$d min</string>
+    <string name="alert_kind_daily_limit">Daily limit</string>
+    <string name="alert_kind_opens">App switching</string>
+    <string name="alert_kind_set_time">Scheduled check-in</string>
+
+    <!-- Titles -->
+    <string name="alert_title_first">Pause for a moment</string>
+    <string name="alert_title_repeat">Still going</string>
+    <string name="alert_title_many">Time for a real break?</string>
+    <string name="alert_title_on_open">Opening %1$s</string>
+
+    <!-- Messages -->
+    <string name="alert_message_on_open_v2">What are you here for?&lt;br>Your top task is below if you\'d rather start there.</string>
+    <string name="alert_message_many_v2">About &lt;b>%1$s&lt;/b> on your phone this sitting.&lt;br>A stretch, some water or a short walk can help you reset.</string>
+
+    <!-- On open: button, hint and routine pill -->
+    <string name="alert_btn_continue_to">Continue to %1$s</string>
+    <string name="alert_acknowledge_hint_on_open">This shows each time %1$s opens during this routine.</string>
+    <string name="alert_routine_pill_on_open">%1$s · on open</string>
+
+    <!-- Halo center -->
+    <string name="alert_emoji_extended">🌿</string>
+    <string name="alert_halo_unit_min">min</string>
+    <string name="alert_halo_unit_hr">hr+</string>
+
+    <!-- Water reminders: notification -->
+    <string name="hydration_channel_name">Water reminders</string>
+    <string name="hydration_channel_desc">A gentle reminder to drink some water during the hours you choose.</string>
+    <string name="hydration_notif_title">💧 Time for some water</string>
+    <string name="hydration_notif_body_none">Nothing logged yet today.</string>
+    <plurals name="hydration_notif_body">
+        <item quantity="one">%d drink logged today.</item>
+        <item quantity="other">%d drinks logged today.</item>
+    </plurals>
+    <string name="hydration_action_drank">Drank some</string>
+    <string name="hydration_action_snooze">In %1$d min</string>
+
+    <!-- Water reminders: Settings -->
+    <string name="settings_water_title">Water reminders</string>
+    <string name="settings_water_desc">A gentle nudge to drink some water, separate from check-ins.</string>
+    <plurals name="settings_water_today">
+        <item quantity="one">%d drink logged today</item>
+        <item quantity="other">%d drinks logged today</item>
+    </plurals>
+    <string name="settings_water_every">Every %1$d min</string>
+    <string name="settings_water_hours">%1$s – %2$s</string>
+    <string name="settings_water_all_day">All day</string>
+    <string name="settings_water_interval_title">Remind me every</string>
+    <string name="settings_water_hours_title">Remind me between</string>
+
+    <!-- Water: widget -->
+    <string name="widget_water">💧 %1$d</string>
+    <plurals name="widget_water_cd">
+        <item quantity="one">Log a drink of water. %d so far today.</item>
+        <item quantity="other">Log a drink of water. %d so far today.</item>
+    </plurals>
+</resources>

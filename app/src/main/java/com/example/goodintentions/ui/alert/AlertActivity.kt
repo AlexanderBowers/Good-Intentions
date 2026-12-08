@@ -40,9 +40,11 @@ import kotlinx.coroutines.launch
  * task needs before it's done ([IntentionCompleter]), not how a check-in was
  * answered.
  *
- * Wording only reflects how long the sitting has run:
- *   FIRST "Time check", REPEAT "Session update", MANY "Extended session",
- *   ON_OPEN "Quick intention check" when a watched app opens.
+ * Each kind of check-in looks different at a glance (see [Look]): on open is the
+ * opened app's icon in the secondary color, the interval check-in shows the minutes
+ * so far in the primary color, and an extended session (MANY) is the tertiary color
+ * and leads with the 30s stretch. The extra check-ins (daily limit, lots of opens,
+ * set time) each get a color and emoji too.
  */
 class AlertActivity : AppCompatActivity() {
 
@@ -84,7 +86,6 @@ class AlertActivity : AppCompatActivity() {
 
     /** The task currently shown on the card (top of the list). */
     private var task: IntentionItem? = null
-    private var hintMinutes = 5
     private var acknowledged = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,20 +131,19 @@ class AlertActivity : AppCompatActivity() {
         triggerCount = intent.getIntExtra(EXTRA_TRIGGER_COUNT, 0)
 
         val minutes = intent.getIntExtra(EXTRA_THRESHOLD_MINUTES, 5).coerceAtLeast(1)
-        intent.getStringExtra(EXTRA_ROUTINE_LABEL)?.takeIf { it.isNotBlank() }?.let {
+        val routineLabel = intent.getStringExtra(EXTRA_ROUTINE_LABEL)?.takeIf { it.isNotBlank() }
+        routineLabel?.let {
             binding.tvRoutineLabel.text       = getString(R.string.alert_routine_pill, it, minutes)
             binding.tvRoutineLabel.visibility = View.VISIBLE
         }
 
         applyWindowInsets()
-        setupGreeting()
+        // Colors, halo, wording, buttons and motion for this kind of check-in
+        setupGreeting(minutes, routineLabel)
         setupTaskCard(intent.getStringExtra(EXTRA_INTENTION_TEXT))
 
-        hintMinutes = minutes
-        binding.tvAcknowledgeHint.text = getString(R.string.alert_acknowledge_hint, minutes)
         binding.btnAcknowledge.setOnClickListener { acknowledge() }
         binding.btnStretch.setOnClickListener { stretchAndReset() }
-        startBreathing()
     }
 
     override fun onDestroy() {
@@ -161,11 +161,11 @@ class AlertActivity : AppCompatActivity() {
      * the screen stays still, which is what those users asked for and what UI test
      * tools need to read it.
      */
-    private fun startBreathing() {
+    private fun startBreathing(halfBreathMs: Long) {
         if (!ValueAnimator.areAnimatorsEnabled()) return
         fun breathe(target: View, vararg holders: PropertyValuesHolder) {
             breathing += ObjectAnimator.ofPropertyValuesHolder(target, *holders).apply {
-                duration = 2500L
+                duration = halfBreathMs
                 repeatMode = ValueAnimator.REVERSE
                 repeatCount = ValueAnimator.INFINITE
                 interpolator = AccelerateDecelerateInterpolator()
@@ -228,54 +228,210 @@ class AlertActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupGreeting() {
-        data class Greeting(val emoji: String, val title: String, val message: String)
+    // ─── Kinds of check-in ────────────────────────────────────────────────────
 
-        val g = if (triggerType == TRIGGER_TYPE_DAILY_LIMIT) {
-            val h = triggerCount / 60; val m = triggerCount % 60
-            val used = if (h > 0) getString(R.string.alert_duration_hours, h, m) else getString(R.string.alert_duration_minutes, m)
-            Greeting(getString(R.string.alert_emoji_daily_limit), getString(R.string.alert_greeting_daily_limit),
-                getString(R.string.alert_message_daily_limit, used))
-        } else if (triggerType == TRIGGER_TYPE_OPENS) {
-            Greeting(getString(R.string.alert_emoji_opens), getString(R.string.alert_greeting_opens),
-                getString(R.string.alert_message_opens, triggerCount,
-                    com.example.goodintentions.tracking.ExtraCheckInRules.PICKUP_WINDOW_MINUTES))
-        } else if (triggerType == TRIGGER_TYPE_SET_TIME) {
-            Greeting(getString(R.string.alert_emoji_set_time), getString(R.string.alert_greeting_set_time),
-                getString(R.string.alert_message_set_time))
-        } else if (triggerType == TRIGGER_TYPE_ON_OPEN) {
-            val appLabel = runCatching {
-                packageManager.getApplicationLabel(packageManager.getApplicationInfo(appPackage, 0)).toString()
-            }.getOrElse { appPackage }
-            Greeting(
-                getString(R.string.alert_emoji_on_open),
-                getString(R.string.alert_greeting_on_open),
-                getString(R.string.alert_message_on_open, appLabel)
+    /** Palette role a check-in kind is drawn in, so kinds look different in every palette. */
+    private enum class Accent { PRIMARY, SECONDARY, TERTIARY }
+
+    /** What sits in the middle of the halo. */
+    private sealed class Center {
+        data class Emoji(val text: String) : Center()
+        object AppIcon : Center()
+        data class Minutes(val minutes: Long) : Center()
+    }
+
+    /**
+     * Everything that differs between kinds. Kept distinct on purpose (user feedback:
+     * on-open, the interval check-in and an extended session looked alike):
+     *   - On open: secondary color, the app's own icon, "Opening Instagram", a still halo
+     *     (it's a quick moment) and "Continue to Instagram"; no stretch button.
+     *   - Interval (first / repeat): primary color, the minutes so far in the halo, breathing.
+     *   - Extended session: tertiary color, 🌿, a slower breath, and the 30s stretch
+     *     promoted above "Got it".
+     */
+    private data class Look(
+        val accent: Accent,
+        val kind: String,
+        val title: String,
+        val message: String,
+        val center: Center,
+        val breathMs: Long? = 2500L,
+        val stretchFirst: Boolean = false,
+        val showStretch: Boolean = true,
+        val ackLabel: String? = null,
+        val hint: String? = null,
+        val pill: String? = null
+    )
+
+    /** The hint under the buttons while there's a task (see [showTask]). */
+    private var hintText = ""
+
+    private fun appLabel(): String = runCatching {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(appPackage, 0)).toString()
+    }.getOrElse { appPackage.substringAfterLast('.').replaceFirstChar { it.uppercaseChar() } }
+
+    private fun formatDuration(totalMinutes: Long): String {
+        val h = totalMinutes / 60; val m = totalMinutes % 60
+        return if (h > 0) getString(R.string.alert_duration_hours, h.toInt(), m.toInt())
+               else getString(R.string.alert_duration_minutes, m.toInt())
+    }
+
+    private fun lookFor(intervalMinutes: Int, routineLabel: String?): Look {
+        val minutes = (durationMs / 60_000).coerceAtLeast(1)
+        return when (triggerType) {
+            TRIGGER_TYPE_ON_OPEN -> {
+                val label = appLabel()
+                Look(
+                    accent = Accent.SECONDARY,
+                    kind = getString(R.string.alert_greeting_on_open),
+                    title = getString(R.string.alert_title_on_open, label),
+                    message = getString(R.string.alert_message_on_open_v2),
+                    center = Center.AppIcon,
+                    breathMs = null,
+                    showStretch = false,
+                    ackLabel = getString(R.string.alert_btn_continue_to, label),
+                    hint = getString(R.string.alert_acknowledge_hint_on_open, label),
+                    pill = routineLabel?.let { getString(R.string.alert_routine_pill_on_open, it) }
+                )
+            }
+            TRIGGER_TYPE_DAILY_LIMIT -> Look(
+                accent = Accent.TERTIARY,
+                kind = getString(R.string.alert_kind_daily_limit),
+                title = getString(R.string.alert_greeting_daily_limit),
+                message = getString(R.string.alert_message_daily_limit, formatDuration(triggerCount.toLong())),
+                center = Center.Emoji(getString(R.string.alert_emoji_daily_limit))
             )
-        } else {
-            val minutes = (durationMs / 60_000).coerceAtLeast(1)
-            when (alertLevel) {
-                ReAlertTracker.AlertLevel.FIRST -> Greeting(
-                    getString(R.string.alert_emoji_first),
-                    getString(R.string.alert_greeting_first),
-                    getString(R.string.alert_message_first, minutes.toString())
+            TRIGGER_TYPE_OPENS -> Look(
+                accent = Accent.SECONDARY,
+                kind = getString(R.string.alert_kind_opens),
+                title = getString(R.string.alert_greeting_opens),
+                message = getString(R.string.alert_message_opens, triggerCount,
+                    com.example.goodintentions.tracking.ExtraCheckInRules.PICKUP_WINDOW_MINUTES),
+                center = Center.Emoji(getString(R.string.alert_emoji_opens))
+            )
+            TRIGGER_TYPE_SET_TIME -> Look(
+                accent = Accent.PRIMARY,
+                kind = getString(R.string.alert_kind_set_time),
+                title = getString(R.string.alert_greeting_set_time),
+                message = getString(R.string.alert_message_set_time),
+                center = Center.Emoji(getString(R.string.alert_emoji_set_time))
+            )
+            else -> when (alertLevel) {
+                ReAlertTracker.AlertLevel.FIRST -> Look(
+                    accent = Accent.PRIMARY,
+                    kind = getString(R.string.alert_kind_time_check, intervalMinutes),
+                    title = getString(R.string.alert_title_first),
+                    message = getString(R.string.alert_message_first, minutes.toString()),
+                    center = Center.Minutes(minutes)
                 )
-                ReAlertTracker.AlertLevel.REPEAT -> Greeting(
-                    getString(R.string.alert_emoji_repeat),
-                    getString(R.string.alert_greeting_repeat),
-                    getString(R.string.alert_message_repeat, minutes.toString())
+                ReAlertTracker.AlertLevel.REPEAT -> Look(
+                    accent = Accent.PRIMARY,
+                    kind = getString(R.string.alert_greeting_repeat),
+                    title = getString(R.string.alert_title_repeat),
+                    message = getString(R.string.alert_message_repeat, minutes.toString()),
+                    center = Center.Minutes(minutes)
                 )
-                ReAlertTracker.AlertLevel.MANY -> Greeting(
-                    getString(R.string.alert_emoji_many),
-                    getString(R.string.alert_greeting_many),
-                    getString(R.string.alert_message_many)
+                ReAlertTracker.AlertLevel.MANY -> Look(
+                    accent = Accent.TERTIARY,
+                    kind = getString(R.string.alert_greeting_many),
+                    title = getString(R.string.alert_title_many),
+                    message = getString(R.string.alert_message_many_v2, formatDuration(minutes)),
+                    center = Center.Emoji(getString(R.string.alert_emoji_extended)),
+                    breathMs = 4000L,
+                    stretchFirst = true
                 )
             }
         }
-        binding.tvEmoji.text = g.emoji
-        binding.tvTitle.text = g.title
-        binding.tvMessage.text = android.text.Html.fromHtml(g.message, android.text.Html.FROM_HTML_MODE_COMPACT)
     }
+
+    private fun setupGreeting(intervalMinutes: Int, routineLabel: String?) {
+        val look = lookFor(intervalMinutes, routineLabel)
+
+        // Colors: ring, halo core, eyebrow and background wash all follow the accent
+        val (ringAttr, containerAttr) = when (look.accent) {
+            Accent.PRIMARY   -> androidx.appcompat.R.attr.colorPrimary to com.google.android.material.R.attr.colorPrimaryContainer
+            Accent.SECONDARY -> com.google.android.material.R.attr.colorSecondary to com.google.android.material.R.attr.colorSecondaryContainer
+            Accent.TERTIARY  -> com.google.android.material.R.attr.colorTertiary to com.google.android.material.R.attr.colorTertiaryContainer
+        }
+        val ring = themeColor(ringAttr)
+        val container = themeColor(containerAttr)
+        binding.viewHaloRing.ringColor = ring
+        binding.layoutHaloCore.backgroundTintList = android.content.res.ColorStateList.valueOf(container)
+        binding.tvKind.setTextColor(ring)
+        if (look.accent != Accent.PRIMARY) {
+            val surface = themeColor(com.google.android.material.R.attr.colorSurface)
+            window.decorView.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    androidx.core.graphics.ColorUtils.blendARGB(container, surface, 0.25f),
+                    androidx.core.graphics.ColorUtils.blendARGB(container, surface, 0.6f),
+                    surface
+                )
+            )
+        }
+
+        // Halo center
+        binding.tvEmoji.visibility = View.GONE
+        when (val c = look.center) {
+            is Center.Emoji -> {
+                binding.tvEmoji.text = c.text
+                binding.tvEmoji.visibility = View.VISIBLE
+            }
+            Center.AppIcon -> {
+                val icon = runCatching { packageManager.getApplicationIcon(appPackage) }.getOrNull()
+                if (icon != null) {
+                    binding.ivHaloIcon.setImageDrawable(icon)
+                    binding.layoutHaloIcon.visibility = View.VISIBLE
+                } else {
+                    binding.tvEmoji.text = getString(R.string.alert_emoji_on_open)
+                    binding.tvEmoji.visibility = View.VISIBLE
+                }
+            }
+            is Center.Minutes -> {
+                val (number, unit) = if (c.minutes < 100) c.minutes.toString() to getString(R.string.alert_halo_unit_min)
+                                     else (c.minutes / 60).toString() to getString(R.string.alert_halo_unit_hr)
+                binding.tvHaloNumber.text = number
+                binding.tvHaloUnit.text = unit
+                binding.layoutHaloMinutes.visibility = View.VISIBLE
+            }
+        }
+
+        // Text
+        binding.tvKind.text = look.kind
+        binding.tvTitle.text = look.title
+        binding.tvMessage.text = android.text.Html.fromHtml(look.message, android.text.Html.FROM_HTML_MODE_COMPACT)
+        look.pill?.let { binding.tvRoutineLabel.text = it }
+        look.ackLabel?.let { binding.btnAcknowledge.text = it }
+        hintText = look.hint ?: getString(R.string.alert_acknowledge_hint, intervalMinutes)
+        binding.tvAcknowledgeHint.text = hintText
+
+        // Buttons: on open has no stretch; an extended session leads with it
+        binding.btnStretch.visibility = if (look.showStretch) View.VISIBLE else View.GONE
+        if (look.stretchFirst) promoteStretch()
+
+        look.breathMs?.let { startBreathing(it) }
+    }
+
+    /** Extended session: the 30s stretch becomes the main button, "Got it" the quieter one. */
+    private fun promoteStretch() {
+        val parent = binding.layoutAlertContent
+        val stretch = binding.btnStretch
+        val ack = binding.btnAcknowledge
+        parent.removeView(stretch)
+        parent.addView(stretch, parent.indexOfChild(ack))
+        (stretch.layoutParams as android.widget.LinearLayout.LayoutParams).apply { topMargin = 0; bottomMargin = 8.dp }
+        stretch.minHeight = 56.dp
+        stretch.textSize = 16f
+        stretch.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            themeColor(com.google.android.material.R.attr.colorTertiaryContainer))
+        stretch.setTextColor(themeColor(com.google.android.material.R.attr.colorOnTertiaryContainer))
+        ack.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            themeColor(com.google.android.material.R.attr.colorSecondaryContainer))
+        ack.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSecondaryContainer))
+        ack.minHeight = 48.dp
+    }
+
+    private val Int.dp get() = (this * resources.displayMetrics.density).toInt()
 
     // ─── Task card ────────────────────────────────────────────────────────────
 
@@ -311,7 +467,7 @@ class AlertActivity : AppCompatActivity() {
     private suspend fun showTask(item: IntentionItem?, animate: Boolean) {
         task = item
         // Check-ins only run while there's a task, so "next check-in in N min" is wrong once the list is clear.
-        binding.tvAcknowledgeHint.text = if (item != null) getString(R.string.alert_acknowledge_hint, hintMinutes)
+        binding.tvAcknowledgeHint.text = if (item != null) hintText
                                          else getString(R.string.alert_acknowledge_hint_list_clear)
         val count = item?.let { database.activityEventDao().countCheckInsForIntention(it.id) } ?: 0
         val apply = {

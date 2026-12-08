@@ -16,6 +16,7 @@ import com.example.goodintentions.domain.ResolvedRoutine
 import com.example.goodintentions.domain.ActiveRoutineSelector
 import com.example.goodintentions.domain.RoutineDefaults
 import com.example.goodintentions.domain.IntentionBatch
+import com.example.goodintentions.domain.HydrationSchedule
 import java.util.Calendar
 import com.example.goodintentions.data.LegacyStorageMigration
 
@@ -48,6 +49,14 @@ class ConfigRepository(private val context: Context) {
         val PLACES_INSIDE                = stringSetPreferencesKey("places_inside")
         val PLACES_MIGRATED              = booleanPreferencesKey("places_migrated")
         val ROUTINES_APPLYING            = stringSetPreferencesKey("routines_applying")
+        val HYDRATION_ENABLED            = booleanPreferencesKey("hydration_enabled")
+        val HYDRATION_INTERVAL_MIN       = intPreferencesKey("hydration_interval_min")
+        val HYDRATION_START_HOUR         = intPreferencesKey("hydration_start_hour")
+        val HYDRATION_END_HOUR           = intPreferencesKey("hydration_end_hour")
+        val HYDRATION_LAST_MS            = longPreferencesKey("hydration_last_ms")
+        val HYDRATION_SNOOZED_UNTIL_MS   = longPreferencesKey("hydration_snoozed_until_ms")
+        val HYDRATION_DAY_KEY            = intPreferencesKey("hydration_day_key")
+        val HYDRATION_COUNT              = intPreferencesKey("hydration_count")
     }
 
     private val dataStore = context.dataStore
@@ -99,6 +108,81 @@ class ConfigRepository(private val context: Context) {
 
     suspend fun setSnoozedUntilMs(untilMs: Long) {
         dataStore.edit { it[Keys.SNOOZED_UNTIL_MS] = untilMs }
+    }
+
+    // ─── Hydration reminders ──────────────────────────────────────────────────
+
+    /**
+     * Water reminder settings plus today's count. [lastMs] is the later of the last
+     * drink and the last reminder shown; see [HydrationSchedule.next].
+     */
+    data class HydrationState(
+        val settings: HydrationSchedule.Settings,
+        val lastMs: Long?,
+        val snoozedUntilMs: Long,
+        val dayKey: Int,
+        val count: Int
+    ) {
+        /** Drinks logged on the day [todayKey] (0 once the stored day is over). */
+        fun countOn(todayKey: Int) = if (todayKey == dayKey) count else 0
+    }
+
+    val hydrationFlow: Flow<HydrationState> = dataStore.data
+        .catchIOException()
+        .map { p ->
+            HydrationState(
+                settings = HydrationSchedule.Settings(
+                    enabled         = p[Keys.HYDRATION_ENABLED] ?: false,
+                    intervalMinutes = p[Keys.HYDRATION_INTERVAL_MIN] ?: HydrationSchedule.DEFAULT_INTERVAL_MINUTES,
+                    startHour       = p[Keys.HYDRATION_START_HOUR] ?: HydrationSchedule.DEFAULT_START_HOUR,
+                    endHour         = p[Keys.HYDRATION_END_HOUR] ?: HydrationSchedule.DEFAULT_END_HOUR
+                ),
+                lastMs         = p[Keys.HYDRATION_LAST_MS],
+                snoozedUntilMs = p[Keys.HYDRATION_SNOOZED_UNTIL_MS] ?: 0L,
+                dayKey         = p[Keys.HYDRATION_DAY_KEY] ?: 0,
+                count          = p[Keys.HYDRATION_COUNT] ?: 0
+            )
+        }
+
+    /** Saves the settings. Turning reminders on starts the interval over from now. */
+    suspend fun setHydrationSettings(settings: HydrationSchedule.Settings, nowMs: Long = System.currentTimeMillis()) {
+        dataStore.edit {
+            val wasEnabled = it[Keys.HYDRATION_ENABLED] ?: false
+            it[Keys.HYDRATION_ENABLED]      = settings.enabled
+            it[Keys.HYDRATION_INTERVAL_MIN] = settings.intervalMinutes
+            it[Keys.HYDRATION_START_HOUR]   = settings.startHour
+            it[Keys.HYDRATION_END_HOUR]     = settings.endHour
+            if (settings.enabled && !wasEnabled) {
+                it[Keys.HYDRATION_LAST_MS] = nowMs
+                it.remove(Keys.HYDRATION_SNOOZED_UNTIL_MS)
+            }
+        }
+    }
+
+    /** Logs a drink: counts it for today and restarts the interval. Returns today's count. */
+    suspend fun recordDrink(nowMs: Long = System.currentTimeMillis()): Int {
+        val today = HydrationSchedule.dayKey(nowMs)
+        var count = 0
+        dataStore.edit {
+            count = (if (it[Keys.HYDRATION_DAY_KEY] == today) it[Keys.HYDRATION_COUNT] ?: 0 else 0) + 1
+            it[Keys.HYDRATION_DAY_KEY] = today
+            it[Keys.HYDRATION_COUNT]   = count
+            it[Keys.HYDRATION_LAST_MS] = nowMs
+            it.remove(Keys.HYDRATION_SNOOZED_UNTIL_MS)
+        }
+        return count
+    }
+
+    /** A reminder was shown: the next one is an interval from now. */
+    suspend fun recordHydrationReminder(nowMs: Long = System.currentTimeMillis()) {
+        dataStore.edit {
+            it[Keys.HYDRATION_LAST_MS] = nowMs
+            it.remove(Keys.HYDRATION_SNOOZED_UNTIL_MS)
+        }
+    }
+
+    suspend fun snoozeHydration(untilMs: Long) {
+        dataStore.edit { it[Keys.HYDRATION_SNOOZED_UNTIL_MS] = untilMs }
     }
 
     // ─── Places ───────────────────────────────────────────────────────────────

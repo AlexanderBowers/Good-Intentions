@@ -31,6 +31,9 @@ import com.example.goodintentions.utils.PermissionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.goodintentions.config.Backup
 import com.example.goodintentions.ui.routines.RoutineIcons
+import com.example.goodintentions.domain.HydrationSchedule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
@@ -82,6 +85,7 @@ class SettingsActivity : AppCompatActivity() {
         applyWindowInsets()
         setupUI()
         setupPlaces()
+        setupWater()
         setupBackup()
         observeProStatus()
         observeBillingState()
@@ -222,6 +226,77 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // ─── Places ───────────────────────────────────────────────────────────────
+
+    // ─── Water reminders ──────────────────────────────────────────────────────
+
+    private var waterSettings = HydrationSchedule.Settings()
+
+    private fun setupWater() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                configRepository.hydrationFlow.collect { state ->
+                    waterSettings = state.settings
+                    val s = state.settings
+                    binding.switchWater.isChecked = s.enabled
+                    binding.layoutWaterOptions.visibility = if (s.enabled) View.VISIBLE else View.GONE
+                    binding.btnWaterInterval.text = getString(R.string.settings_water_every, s.intervalMinutes)
+                    binding.btnWaterHours.text = hoursLabel(s.startHour, s.endHour)
+                    val today = state.countOn(HydrationSchedule.dayKey(System.currentTimeMillis()))
+                    binding.tvWaterDetail.text = if (!s.enabled) getString(R.string.settings_water_desc)
+                        else resources.getQuantityString(R.plurals.settings_water_today, today, today)
+                }
+            }
+        }
+
+        binding.switchWater.setOnCheckedChangeListener { button, isChecked ->
+            if (!button.isPressed) return@setOnCheckedChangeListener // ignore programmatic changes
+            lifecycleScope.launch { configRepository.setHydrationSettings(waterSettings.copy(enabled = isChecked)) }
+            // A reminder is a notification: ask now, while the reason is obvious
+            if (isChecked && !permissionManager.hasNotificationPermission()) askForNotifications()
+        }
+
+        binding.btnWaterInterval.setOnClickListener {
+            val options = HydrationSchedule.INTERVAL_OPTIONS
+            val labels = options.map { getString(R.string.settings_water_every, it) }.toTypedArray()
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_water_interval_title)
+                .setSingleChoiceItems(labels, options.indexOf(waterSettings.intervalMinutes)) { dialog, which ->
+                    lifecycleScope.launch {
+                        configRepository.setHydrationSettings(waterSettings.copy(intervalMinutes = options[which]))
+                    }
+                    dialog.dismiss()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+
+        binding.btnWaterHours.setOnClickListener {
+            val options = HydrationSchedule.HOURS_OPTIONS
+            val labels = options.map { (start, end) -> hoursLabel(start, end) }.toTypedArray()
+            val current = options.indexOf(waterSettings.startHour to waterSettings.endHour)
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_water_hours_title)
+                .setSingleChoiceItems(labels, current) { dialog, which ->
+                    val (start, end) = options[which]
+                    lifecycleScope.launch {
+                        configRepository.setHydrationSettings(waterSettings.copy(startHour = start, endHour = end))
+                    }
+                    dialog.dismiss()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    /** "8 AM – 10 PM" in the phone's 12/24-hour format, or "All day". */
+    private fun hoursLabel(start: Int, end: Int): String {
+        if (start == end) return getString(R.string.settings_water_all_day)
+        val format = android.text.format.DateFormat.getTimeFormat(this)
+        fun at(hour: Int) = format.format(java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, hour); set(java.util.Calendar.MINUTE, 0)
+        }.time)
+        return getString(R.string.settings_water_hours, at(start), at(end))
+    }
 
     // ─── Backup ───────────────────────────────────────────────────────────────
 

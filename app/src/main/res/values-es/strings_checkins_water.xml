@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tipos de revisión (AlertActivity) y recordatorios de agua (HydrationReminder, Ajustes, widget). -->
+<resources>
+    <!-- Tipos de revisión: la línea pequeña sobre el título -->
+    <string name="alert_kind_time_check">Revisión · cada %1$d min</string>
+    <string name="alert_kind_daily_limit">Límite diario</string>
+    <string name="alert_kind_opens">Cambio de apps</string>
+    <string name="alert_kind_set_time">Revisión programada</string>
+
+    <!-- Títulos -->
+    <string name="alert_title_first">Haz una pausa</string>
+    <string name="alert_title_repeat">Sigues aquí</string>
+    <string name="alert_title_many">¿Toca un descanso de verdad?</string>
+    <string name="alert_title_on_open">Abriendo %1$s</string>
+
+    <!-- Mensajes -->
+    <string name="alert_message_on_open_v2">¿A qué vienes?&lt;br>Tu tarea principal está abajo si prefieres empezar por ahí.</string>
+    <string name="alert_message_many_v2">Unos &lt;b>%1$s&lt;/b> con el teléfono en esta sesión.&lt;br>Estirarte, beber agua o dar un paseo corto puede ayudarte a reiniciar.</string>
+
+    <!-- Al abrir: botón, pista y etiqueta de rutina -->
+    <string name="alert_btn_continue_to">Continuar a %1$s</string>
+    <string name="alert_acknowledge_hint_on_open">Aparece cada vez que abres %1$s durante esta rutina.</string>
+    <string name="alert_routine_pill_on_open">%1$s · al abrir</string>
+
+    <!-- Centro del halo -->
+    <string name="alert_emoji_extended">🌿</string>
+    <string name="alert_halo_unit_min">min</string>
+    <string name="alert_halo_unit_hr">h+</string>
+
+    <!-- Recordatorios de agua: notificación -->
+    <string name="hydration_channel_name">Recordatorios de agua</string>
+    <string name="hydration_channel_desc">Un recordatorio suave para beber agua en las horas que elijas.</string>
+    <string name="hydration_notif_title">💧 Hora de beber agua</string>
+    <string name="hydration_notif_body_none">Aún no has registrado nada hoy.</string>
+    <plurals name="hydration_notif_body">
+        <item quantity="one">%d vaso registrado hoy.</item>
+        <item quantity="other">%d vasos registrados hoy.</item>
+    </plurals>
+    <string name="hydration_action_drank">Ya bebí</string>
+    <string name="hydration_action_snooze">En %1$d min</string>
+
+    <!-- Recordatorios de agua: Ajustes -->
+    <string name="settings_water_title">Recordatorios de agua</string>
+    <string name="settings_water_desc">Un aviso suave para beber agua, aparte de las revisiones.</string>
+    <plurals name="settings_water_today">
+        <item quantity="one">%d vaso registrado hoy</item>
+        <item quantity="other">%d vasos registrados hoy</item>
+    </plurals>
+    <string name="settings_water_every">Cada %1$d min</string>
+    <string name="settings_water_hours">%1$s – %2$s</string>
+    <string name="settings_water_all_day">Todo el día</string>
+    <string name="settings_water_interval_title">Recordarme cada</string>
+    <string name="settings_water_hours_title">Recordarme entre</string>
+
+    <!-- Agua: widget -->
+    <string name="widget_water">💧 %1$d</string>
+    <plurals name="widget_water_cd">
+        <item quantity="one">Registrar un vaso de agua. %d hoy.</item>
+        <item quantity="other">Registrar un vaso de agua. %d hoy.</item>
+    </plurals>
+</resources>

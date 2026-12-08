@@ -10,7 +10,10 @@ import android.view.View
 import android.widget.RemoteViews
 import com.example.goodintentions.GoodIntentionsApplication
 import com.example.goodintentions.R
+import com.example.goodintentions.config.ConfigRepository
 import com.example.goodintentions.config.IntentionItem
+import com.example.goodintentions.domain.HydrationSchedule
+import com.example.goodintentions.hydration.HydrationReminder
 import com.example.goodintentions.data.AppDatabase
 import com.example.goodintentions.data.IntentionCompleter
 import com.example.goodintentions.ui.intentions.QuickAddActivity
@@ -70,12 +73,25 @@ class IntentionWidget : AppWidgetProvider() {
             if (ids.isEmpty()) return
             val app = context.applicationContext as GoodIntentionsApplication
             val items = app.configRepository.intentionListFlow.first()
-            manager.updateAppWidget(ids, render(context, items))
+            val water = app.configRepository.hydrationFlow.first()
+            manager.updateAppWidget(ids, render(context, items, water))
         }
 
-        private fun render(context: Context, items: List<IntentionItem>): RemoteViews {
+        private fun render(context: Context, items: List<IntentionItem>, water: ConfigRepository.HydrationState): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_intentions)
             val top = items.firstOrNull()
+
+            // 💧 + today's count, while water reminders are on. Tapping logs a drink.
+            if (water.settings.enabled) {
+                val today = water.countOn(HydrationSchedule.dayKey(System.currentTimeMillis()))
+                views.setTextViewText(R.id.widgetWater, context.getString(R.string.widget_water, today))
+                views.setContentDescription(R.id.widgetWater,
+                    context.resources.getQuantityString(R.plurals.widget_water_cd, today, today))
+                views.setOnClickPendingIntent(R.id.widgetWater, HydrationReminder.drankIntent(context, 3))
+                views.setViewVisibility(R.id.widgetWater, View.VISIBLE)
+            } else {
+                views.setViewVisibility(R.id.widgetWater, View.GONE)
+            }
 
             views.setTextViewText(R.id.widgetTop, top?.text ?: context.getString(R.string.widget_empty))
 

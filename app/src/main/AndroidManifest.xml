@@ -158,6 +158,9 @@
         <receiver android:name=".tracking.ActivityTransitionReceiver" android:exported="false" />
         <receiver android:name=".context.GeofenceBroadcastReceiver" android:exported="false" />
         <receiver android:name=".context.RoutineAlarms$Receiver" android:exported="false" />
+        <!-- Water reminders: the alarm, and the notification / widget buttons -->
+        <receiver android:name=".hydration.HydrationReminder$AlarmReceiver" android:exported="false" />
+        <receiver android:name=".hydration.HydrationReminder$ActionReceiver" android:exported="false" />
 
         <!-- Home screen widget: top intention, Done and Add -->
         <receiver

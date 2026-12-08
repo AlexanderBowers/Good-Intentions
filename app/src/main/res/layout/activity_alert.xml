@@ -57,6 +57,8 @@
                 android:layout_gravity="center"
                 android:background="@drawable/bg_halo_core">
 
+                <!-- One of three centers, by check-in kind: emoji, the opened app's
+                     icon (on open), or the minutes so far (time-based). -->
                 <TextView
                     android:id="@+id/tvEmoji"
                     android:layout_width="64dp"
@@ -66,14 +68,69 @@
                     android:gravity="center"
                     android:importantForAccessibility="no"
                     android:textSize="30sp" />
+
+                <FrameLayout
+                    android:id="@+id/layoutHaloIcon"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_halo_inner"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/ivHaloIcon"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/layoutHaloMinutes"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_halo_inner"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvHaloNumber"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:textAppearance="@style/TextAppearance.GoodIntentions.Display"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="24sp" />
+
+                    <TextView
+                        android:id="@+id/tvHaloUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="11sp" />
+                </LinearLayout>
             </FrameLayout>
         </FrameLayout>
+
+        <!-- What kind of check-in this is, in the kind's accent color -->
+        <TextView
+            android:id="@+id/tvKind"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="6dp"
             android:accessibilityHeading="true"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.GoodIntentions.Display"

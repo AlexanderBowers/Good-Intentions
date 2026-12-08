@@ -65,6 +65,14 @@ class GoodIntentionsApplication : Application() {
                 runCatching { com.example.goodintentions.ui.widget.IntentionWidget.update(this@GoodIntentionsApplication) }
             }
         }
+        // Water reminders: reschedule when the settings or log change (and on every process
+        // start, e.g. after boot, which clears alarms). The widget shows today's count.
+        appScope.launch {
+            configRepository.hydrationFlow.distinctUntilChanged().collect {
+                runCatching { com.example.goodintentions.hydration.HydrationReminder.reschedule(this@GoodIntentionsApplication) }
+                runCatching { com.example.goodintentions.ui.widget.IntentionWidget.update(this@GoodIntentionsApplication) }
+            }
+        }
         // Whatever woke the process (update, boot, reopening a screen), make sure tracking
         // is running. Update/boot broadcasts alone proved unreliable on Samsung.
         appScope.launch {

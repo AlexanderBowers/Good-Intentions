@@ -52,8 +52,27 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:gravity="end"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <!-- Water: logs a drink; shows today's count. Hidden while water reminders are off. -->
+        <Button
+            android:id="@+id/widgetWater"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_widget_button"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:textAllCaps="false"
+            android:textColor="@color/on_primary_container"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Spacer (RemoteViews has no Space before API 31) -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <Button
             android:id="@+id/widgetDone"
