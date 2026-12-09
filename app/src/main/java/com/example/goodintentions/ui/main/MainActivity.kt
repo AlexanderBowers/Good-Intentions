@@ -355,6 +355,7 @@ class MainActivity : AppCompatActivity() {
     /**
      * Debug builds: adb hooks for screenshots without tapping around.
      *   --es dev_open routines|insights|settings|checkin|pause|edit_routine|notes|form|places|apps|onboarding
+     *   --es dev_kind first|repeat|many|on_open   with dev_open checkin: which kind of check-in
      *   --es dev_demo on|off   adds / removes three "Demo:" tasks at the top of the list
      */
     private fun handleDevIntent(intent: Intent?) {
@@ -391,21 +392,31 @@ class MainActivity : AppCompatActivity() {
                 "apps" -> Intent(this@MainActivity, com.example.goodintentions.ui.excluded.ExcludedAppsActivity::class.java)
                 "onboarding" -> Intent(this@MainActivity, OnboardingActivity::class.java).putExtra("dev_preview", true)
                     .putExtra("dev_page", intent.getIntExtra("dev_page", 0))
-                "checkin" -> { devPreviewCheckIn(); null }
+                "checkin" -> { devPreviewCheckIn(intent.getStringExtra("dev_kind")); null }
                 else -> null
             }
             open?.let { startActivity(it) }
         }
     }
 
-    /** Shows the real check-in screen with sample data (no tracking involved). */
-    private fun devPreviewCheckIn() {
+    /**
+     * Shows the real check-in screen with sample data (no tracking involved).
+     * [kind] (adb: --es dev_kind): first (default), repeat, many, on_open.
+     */
+    private fun devPreviewCheckIn(kind: String? = null) {
         lifecycleScope.launch {
             val routine = configRepository.getActiveResolvedRoutine()
+            val (trigger, level, minutes) = when (kind) {
+                "on_open" -> Triple(AlertActivity.TRIGGER_TYPE_ON_OPEN, "FIRST", 0L)
+                "repeat"  -> Triple(AlertActivity.TRIGGER_TYPE_THRESHOLD, "REPEAT", 15L)
+                "many"    -> Triple(AlertActivity.TRIGGER_TYPE_THRESHOLD, "MANY", 47L)
+                else      -> Triple(AlertActivity.TRIGGER_TYPE_THRESHOLD, "FIRST", 5L)
+            }
             startActivity(
                 Intent(this@MainActivity, AlertActivity::class.java)
-                    .putExtra(AlertActivity.EXTRA_TRIGGER_TYPE, AlertActivity.TRIGGER_TYPE_THRESHOLD)
-                    .putExtra(AlertActivity.EXTRA_DURATION_MS, 5 * 60_000L)
+                    .putExtra(AlertActivity.EXTRA_TRIGGER_TYPE, trigger)
+                    .putExtra(AlertActivity.EXTRA_ALERT_LEVEL, level)
+                    .putExtra(AlertActivity.EXTRA_DURATION_MS, minutes * 60_000L)
                     .putExtra(AlertActivity.EXTRA_APP_PACKAGE, "com.google.android.youtube")
                     .putExtra(AlertActivity.EXTRA_INTENTION_TEXT, configRepository.getTopIntention()?.text)
                     .putExtra(AlertActivity.EXTRA_ROUTINE_ID, routine?.id ?: -1L)
