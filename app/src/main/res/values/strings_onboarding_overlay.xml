@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding, Permissions step: "Display over other apps" after usage access and notifications. -->
+<resources>
+    <string name="onboarding_overlay_label">Last: show check-ins on top</string>
+    <string name="onboarding_overlay_body">Android only lets a check-in appear over the app you\'re using if you allow \"Display over other apps\". Find Good Intentions in the list and turn it on.</string>
+    <string name="onboarding_overlay_granted">Check-ins can appear ✓</string>
+</resources>

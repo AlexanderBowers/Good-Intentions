@@ -57,7 +57,10 @@ class OnboardingActivity : AppCompatActivity() {
         super.onResume()
         if (!::binding.isInitialized) return
         val page = binding.viewPager.currentItem
-        if (page == 1 && permissionManager.hasUsageStatsPermission()) {
+        if (page == 1 && overlayStep) {
+            // Back from "Display over other apps": move on only if it was turned on
+            if (permissionManager.hasOverlayPermission()) { showOverlayGrantedStatus(); advanceTo(2) }
+        } else if (page == 1 && permissionManager.hasUsageStatsPermission()) {
             showUsageGrantedStatus()
             askNotificationsThenAdvance()
         }
@@ -100,13 +103,14 @@ class OnboardingActivity : AppCompatActivity() {
         binding.btnNext.setOnClickListener {
             when (binding.viewPager.currentItem) {
                 0 -> advanceTo(1)
-                1 -> handleUsageAccessPage()
+                1 -> if (overlayStep) handleOverlayStep() else handleUsageAccessPage()
                 2 -> advanceTo(3)
                 3 -> finishOnboarding()
             }
         }
         binding.btnSkip.setOnClickListener {
             when (binding.viewPager.currentItem) {
+                1 -> if (overlayStep) advanceTo(2) // Main screen's banner keeps asking
                 2 -> advanceTo(3)
                 3 -> { selectedRoutineId = null; finishOnboarding() }
                 else -> { }
@@ -117,12 +121,13 @@ class OnboardingActivity : AppCompatActivity() {
     private fun updateButtonLabel(page: Int) {
         binding.btnNext.text = when (page) {
             0    -> getString(R.string.onboarding_btn_next)
-            1    -> getString(R.string.onboarding_btn_grant_usage)
+            1    -> getString(if (overlayStep) R.string.permission_overlay_button else R.string.onboarding_btn_grant_usage)
             2    -> getString(R.string.onboarding_btn_continue)
             else -> getString(R.string.onboarding_btn_finish)
         }
-        // Skip NOT shown on page 1 — usage access is required
-        binding.btnSkip.visibility = if (page >= 2) View.VISIBLE else View.GONE
+        // Skip NOT shown for usage access (required). Shown for the overlay in case a
+        // phone's settings screen misbehaves; the main screen's banner asks again.
+        binding.btnSkip.visibility = if (page >= 2 || (page == 1 && overlayStep)) View.VISIBLE else View.GONE
         binding.btnSkip.text = getString(R.string.onboarding_btn_skip)
     }
 
@@ -171,9 +176,39 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
+    /** After usage access and notifications: the app counts as set up; then the overlay, if needed. */
     private fun markCompleteAndAdvance() {
         lifecycleScope.launch { configRepository.setOnboardingComplete() }
-        advanceTo(2)
+        if (permissionManager.hasOverlayPermission()) {
+            advanceTo(2)
+        } else {
+            overlayStep = true
+            updateButtonLabel(1)
+        }
+    }
+
+    // ─── Display over other apps (same step, last) ────────────────────────────
+
+    /**
+     * True once usage access and notifications are done and the page is asking for
+     * "Display over other apps". Without it Android blocks the check-in screen from
+     * opening over the app in use, so check-ins never show.
+     */
+    private var overlayStep = false
+
+    private fun handleOverlayStep() {
+        if (permissionManager.hasOverlayPermission()) {
+            showOverlayGrantedStatus()
+            advanceTo(2)
+        } else {
+            permissionManager.requestOverlayPermission(this) // onResume advances once it's on
+        }
+    }
+
+    private fun showOverlayGrantedStatus() {
+        supportFragmentManager.fragments.forEach { frag ->
+            frag.view?.findViewById<TextView>(R.id.tvOverlayStatus)?.visibility = View.VISIBLE
+        }
     }
 
     private fun refreshLocationPage() {

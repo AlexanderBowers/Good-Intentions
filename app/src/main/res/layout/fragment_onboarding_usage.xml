@@ -133,12 +133,55 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Last: display over other apps, without which check-ins can't appear -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.GoodIntentions.Card.Info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/onboarding_overlay_label"
+                    android:textAppearance="@style/TextAppearance.GoodIntentions.Eyebrow"
+                    android:textColor="?attr/colorOnSecondaryContainer"
+                    android:textSize="14sp"
+                    android:textAllCaps="false"
+                    android:letterSpacing="0" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingMultiplier="1.3"
+                    android:text="@string/onboarding_overlay_body"
+                    android:textColor="?attr/colorOnSecondaryContainer"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:id="@+id/tvUsageStatus"
             style="@style/Widget.GoodIntentions.Pill.Primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/onboarding_usage_granted"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvOverlayStatus"
+            style="@style/Widget.GoodIntentions.Pill.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/onboarding_overlay_granted"
             android:textSize="14sp"
             android:visibility="gone" />
 
