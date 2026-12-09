@@ -289,6 +289,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
+                        android:baselineAligned="false"
                         android:orientation="horizontal"
                         android:visibility="gone">
 
@@ -310,6 +311,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:maxLines="1"
+                            android:ellipsize="end"
                             android:minHeight="48dp"
                             android:textColor="?attr/colorPrimary"
                             android:textSize="14sp"

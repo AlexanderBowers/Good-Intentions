@@ -288,10 +288,16 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    /** "8 AM – 10 PM" in the phone's 12/24-hour format, or "All day". */
+    /**
+     * "8 AM – 10 PM" (or "08 – 22" with 24-hour time), or "All day". Hours only, so it
+     * fits on one line in the half-width button.
+     */
     private fun hoursLabel(start: Int, end: Int): String {
         if (start == end) return getString(R.string.settings_water_all_day)
-        val format = android.text.format.DateFormat.getTimeFormat(this)
+        val locale = resources.configuration.locales[0]
+        val skeleton = if (android.text.format.DateFormat.is24HourFormat(this)) "HH" else "ha"
+        val format = java.text.SimpleDateFormat(
+            android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale)
         fun at(hour: Int) = format.format(java.util.Calendar.getInstance().apply {
             set(java.util.Calendar.HOUR_OF_DAY, hour); set(java.util.Calendar.MINUTE, 0)
         }.time)

@@ -4,4 +4,9 @@
     <string name="onboarding_overlay_label">Last: show check-ins on top</string>
     <string name="onboarding_overlay_body">Android only lets a check-in appear over the app you\'re using if you allow \"Display over other apps\". Find Good Intentions in the list and turn it on.</string>
     <string name="onboarding_overlay_granted">Check-ins can appear ✓</string>
+
+    <!-- The same page once usage access and notifications are done -->
+    <string name="onboarding_overlay_title">Show check-ins on top</string>
+    <string name="onboarding_overlay_page_body">A check-in opens over the app you\'re using. Android only allows that for apps you let \"Display over other apps\". Without it, check-ins can\'t appear.</string>
+    <string name="onboarding_overlay_steps">1. Tap \"Allow check-ins to appear\"\n2. Find \"Good Intentions\" in the list\n3. Turn on \"Allow display over other apps\"\n4. Come back here to continue</string>
 </resources>

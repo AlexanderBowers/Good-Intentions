@@ -57,6 +57,7 @@
             android:textAppearance="@style/TextAppearance.GoodIntentions.Display" />
 
         <TextView
+            android:id="@+id/tvUsageBody"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
@@ -90,6 +91,7 @@
                     android:letterSpacing="0" />
 
                 <TextView
+                    android:id="@+id/tvUsageSteps"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="?attr/giFontBody"
@@ -102,6 +104,7 @@
 
         <!-- What comes next: the notification prompt -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardNotificationsNext"
             style="@style/Widget.GoodIntentions.Card.Info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -135,6 +138,7 @@
 
         <!-- Last: display over other apps, without which check-ins can't appear -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardOverlayNext"
             style="@style/Widget.GoodIntentions.Card.Info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

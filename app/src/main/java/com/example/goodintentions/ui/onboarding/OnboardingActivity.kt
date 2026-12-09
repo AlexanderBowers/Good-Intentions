@@ -184,6 +184,7 @@ class OnboardingActivity : AppCompatActivity() {
         } else {
             overlayStep = true
             updateButtonLabel(1)
+            supportFragmentManager.fragments.filterIsInstance<UsageAccessFragment>().forEach { it.showOverlayStep() }
         }
     }
 
@@ -194,7 +195,8 @@ class OnboardingActivity : AppCompatActivity() {
      * "Display over other apps". Without it Android blocks the check-in screen from
      * opening over the app in use, so check-ins never show.
      */
-    private var overlayStep = false
+    var overlayStep = false
+        private set
 
     private fun handleOverlayStep() {
         if (permissionManager.hasOverlayPermission()) {
@@ -300,6 +302,21 @@ class OnboardingActivity : AppCompatActivity() {
             if (PermissionManager.devUsageGranted) {
                 view?.findViewById<TextView>(R.id.tvUsageStatus)?.visibility = View.VISIBLE
             }
+            if ((activity as? OnboardingActivity)?.overlayStep == true) showOverlayStep()
+        }
+
+        /**
+         * Usage access and notifications are done: the page becomes about "Display over
+         * other apps", so its title and steps match the button.
+         */
+        fun showOverlayStep() {
+            val v = view ?: return
+            v.findViewById<TextView>(R.id.tvUsageTitle)?.setText(R.string.onboarding_overlay_title)
+            v.findViewById<TextView>(R.id.tvUsageBody)?.setText(R.string.onboarding_overlay_page_body)
+            v.findViewById<TextView>(R.id.tvUsageSteps)?.setText(R.string.onboarding_overlay_steps)
+            v.findViewById<View>(R.id.cardNotificationsNext)?.visibility = View.GONE
+            v.findViewById<View>(R.id.cardOverlayNext)?.visibility = View.GONE
+            v.findViewById<TextView>(R.id.tvUsageStatus)?.visibility = View.VISIBLE
         }
     }
 

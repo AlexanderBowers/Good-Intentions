@@ -4,4 +4,9 @@
     <string name="onboarding_overlay_label">Por último: revisiones encima</string>
     <string name="onboarding_overlay_body">Android solo deja que una revisión aparezca sobre la app que estás usando si permites \"Mostrar sobre otras apps\". Busca Good Intentions en la lista y actívalo.</string>
     <string name="onboarding_overlay_granted">Las revisiones pueden aparecer ✓</string>
+
+    <!-- La misma página tras el acceso de uso y las notificaciones -->
+    <string name="onboarding_overlay_title">Revisiones encima</string>
+    <string name="onboarding_overlay_page_body">Una revisión se abre sobre la app que estás usando. Android solo lo permite a las apps que pueden \"Mostrar sobre otras apps\". Sin este permiso, las revisiones no pueden aparecer.</string>
+    <string name="onboarding_overlay_steps">1. Toca \"Permitir que aparezcan las revisiones\"\n2. Busca \"Good Intentions\" en la lista\n3. Activa \"Mostrar sobre otras apps\"\n4. Vuelve aquí para continuar</string>
 </resources>
